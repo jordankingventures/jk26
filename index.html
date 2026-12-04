@@ -377,7 +377,6 @@
     .hc-verdict.ok { color: var(--green); }
     .hc-verdict.warn { border-color: #e0a030; color: #e0a030; }
     .hc-verdict.bad { border-color: var(--accent2); color: var(--accent2); }
-    .hc-verdict a { color: inherit; }
     .hc-legend { display: flex; gap: 12px; flex-wrap: wrap; color: var(--muted); margin-bottom: 4px; }
     .hc-legend i { display: inline-block; width: 16px; height: 0; vertical-align: middle; margin-right: 5px; }
     .hc-chart { position: relative; }
@@ -2932,12 +2931,6 @@ function renderDailyView() {
   const est = kdEstimate(day);
 
   const buttons = days.map(d => `<button class="hc-btn ${d === day ? 'active' : ''}" onclick="setKdDay('${d}')">${hcDayLabel(d)}${d === today ? ' (vandaag)' : ''}${markets.some(m => m.date === d) ? ' •' : ''}</button>`).join('');
-  const dayInfo = rollInfo();
-  const slots = rollDaySlots(day, Infinity).filter(s => rollBlocks(activeArtist).get(s)?.actual != null);
-  const off = dayInfo ? slots.filter(s => rollCls(rollPlatform(dayInfo.all, [s]))) : [];
-  const warn = off.length && est?.kind !== 'official'
-    ? `<div class="hc-verdict warn">! De teller wijkt op deze dag bij alle artiesten af (${off.map(hcHH).join(', ')}): deze verwachting is minder zeker. <a href="#" onclick="hcDay='${day}';switchView('health');return false">Health Check</a></div>` : '';
-
   const M = v => (floor1000(v) / 1e6).toFixed(2).replace('.', ',') + 'M';
   const card = !est ? '<div class="log-empty">Nog geen verwachting voor deze dag.</div>' : `<div class="kd-card">
       <div class="k">${est.kind === 'official' ? 'Uitslag' : 'Verwachting'} ${hcDayLabel(day)}</div>
@@ -2964,7 +2957,7 @@ function renderDailyView() {
       <div class="hc-controls" style="margin-top:8px"><button class="hc-btn" onclick="toggleKdAll()">${kdAll ? 'Alleen strikes rond de verwachting' : `Alle ${all.length} strikes`}</button>
       <span style="color:var(--muted)">${age != null ? `prijzen ${age} min oud` : ''}${market.close_time ? ` · sluit uiterlijk ${esc(ptShortLabel(market.close_time))}` : ''}</span></div>`;
   }
-  el.innerHTML = `<div class="hc-controls">${buttons}</div>${card}${warn}${table}`;
+  el.innerHTML = `<div class="hc-controls">${buttons}</div>${card}${table}`;
 }
 
 let hcResizeTimer = null;
