@@ -638,11 +638,24 @@
           "own_counter": 11292000,
           "global_charts": 13772000,
           "factor": 1.2196245129295076
+        },
+        {
+          "date": "2026-12-01",
+          "own_counter": 11641000,
+          "global_charts": 14224000,
+          "factor": 1.221888153938665,
+          "backfill": true
+        },
+        {
+          "date": "2026-12-02",
+          "own_counter": 11062000,
+          "global_charts": 14652000,
+          "factor": 1.3245344422346772
         }
       ],
       "min": 1.1013500784929355,
-      "max": 1.3128205128205128,
-      "avg": 1.2110261604352817,
+      "max": 1.3245344422346772,
+      "avg": 1.2122454768598188,
       "excluded_dates": {
         "2026-09-24": "Livestream 'The Life of a Showgirl: The Encore STATION' werd als gewone video meegeteld en blies het dagtotaal kunstmatig op (voor fetch_views.py's is_live()-fix, actief sinds 28 sep 2026 ~16:55 UTC).",
         "2026-09-25": "Livestream 'The Life of a Showgirl: The Encore STATION' werd als gewone video meegeteld en blies het dagtotaal kunstmatig op (voor fetch_views.py's is_live()-fix, actief sinds 28 sep 2026 ~16:55 UTC).",
@@ -1292,11 +1305,24 @@
           "own_counter": 9867000,
           "global_charts": 11600000,
           "factor": 1.1756359582446538
+        },
+        {
+          "date": "2026-12-01",
+          "own_counter": 10266000,
+          "global_charts": 12115000,
+          "factor": 1.1801090979933762,
+          "backfill": true
+        },
+        {
+          "date": "2026-12-02",
+          "own_counter": 9921000,
+          "global_charts": 12606000,
+          "factor": 1.2706380405201088
         }
       ],
       "min": 1.0183307039290812,
       "max": 1.2725324078799634,
-      "avg": 1.170023851846738,
+      "avg": 1.1710986036411069,
       "excluded_dates": {
         "2026-10-31": "Gat in de eigen counter door uitval van fetch_views.py (31 okt 2026).",
         "2026-11-01": "Eigen counter te laag: Topic-video's waren niet gevolgd (31 okt - 5 nov 2026).",
@@ -1964,11 +1990,24 @@
           "own_counter": 3595000,
           "global_charts": 4094000,
           "factor": 1.1388038942976355
+        },
+        {
+          "date": "2026-12-01",
+          "own_counter": 3718000,
+          "global_charts": 4253000,
+          "factor": 1.14389456697149,
+          "backfill": true
+        },
+        {
+          "date": "2026-12-02",
+          "own_counter": 3634000,
+          "global_charts": 4386000,
+          "factor": 1.2069345074298294
         }
       ],
       "min": 1.0760812923397602,
       "max": 1.2332798287854467,
-      "avg": 1.117678042313663,
+      "avg": 1.1187674101417193,
       "excluded_dates": {
         "2026-11-05": "Eigen counter te laag: Topic-video's waren tijdelijk uit de tracking verdwenen (3-5 nov 2026)."
       }
@@ -2599,11 +2638,24 @@
           "own_counter": 17217000,
           "global_charts": 27359000,
           "factor": 1.5890689434860894
+        },
+        {
+          "date": "2026-12-01",
+          "own_counter": 17801000,
+          "global_charts": 28393000,
+          "factor": 1.5950227515308129,
+          "backfill": true
+        },
+        {
+          "date": "2026-12-02",
+          "own_counter": 17424000,
+          "global_charts": 29036000,
+          "factor": 1.66643709825528
         }
       ],
       "min": 1.561262707330123,
       "max": 1.753676924978371,
-      "avg": 1.6303343767620824,
+      "avg": 1.630342209398339,
       "excluded_dates": {
         "2026-10-31": "Gat in de eigen counter door uitval van fetch_views.py (31 okt 2026).",
         "2026-11-01": "Eigen counter te laag: Topic-video's waren niet gevolgd (31 okt - 5 nov 2026).",
@@ -3266,11 +3318,24 @@
           "own_counter": 11422000,
           "global_charts": 15334000,
           "factor": 1.3424969357380494
+        },
+        {
+          "date": "2026-12-01",
+          "own_counter": 12042000,
+          "global_charts": 15804000,
+          "factor": 1.312406576980568,
+          "backfill": true
+        },
+        {
+          "date": "2026-12-02",
+          "own_counter": 11260000,
+          "global_charts": 16155000,
+          "factor": 1.4347246891651866
         }
       ],
       "min": 1.168424468602953,
-      "max": 1.403381860927751,
-      "avg": 1.3105011757312468,
+      "max": 1.4347246891651866,
+      "avg": 1.311702403490135,
       "excluded_dates": {
         "2026-10-30": "Gat in de eigen counter door uitval van fetch_views.py (31 okt 2026).",
         "2026-10-31": "Gat in de eigen counter door uitval van fetch_views.py (31 okt 2026)."
@@ -3937,11 +4002,24 @@
           "own_counter": 5970000,
           "global_charts": 6519000,
           "factor": 1.091959798994975
+        },
+        {
+          "date": "2026-12-01",
+          "own_counter": 6191000,
+          "global_charts": 6784000,
+          "factor": 1.0957842028751414,
+          "backfill": true
+        },
+        {
+          "date": "2026-12-02",
+          "own_counter": 5799000,
+          "global_charts": 6914000,
+          "factor": 1.192274530091395
         }
       ],
       "min": 1.0248181429182712,
-      "max": 1.135753176043557,
-      "avg": 1.078321453885304,
+      "max": 1.192274530091395,
+      "avg": 1.0795612258211147,
       "excluded_dates": {
         "2026-11-05": "Eigen counter te laag: Topic-video's waren tijdelijk uit de tracking verdwenen (3-5 nov 2026)."
       }
@@ -4601,11 +4679,24 @@
           "own_counter": 11210000,
           "global_charts": 16357000,
           "factor": 1.45914362176628
+        },
+        {
+          "date": "2026-12-01",
+          "own_counter": 11659000,
+          "global_charts": 16962000,
+          "factor": 1.4548417531520714,
+          "backfill": true
+        },
+        {
+          "date": "2026-12-02",
+          "own_counter": 11028000,
+          "global_charts": 17366000,
+          "factor": 1.5747188973521944
         }
       ],
       "min": 1.361630829377269,
-      "max": 1.550448314954138,
-      "avg": 1.4549390946386727,
+      "max": 1.5747188973521944,
+      "avg": 1.4560681744615682,
       "excluded_dates": {
         "2026-10-31": "Gat in de eigen counter door uitval van fetch_views.py (31 okt 2026)."
       }
@@ -5084,11 +5175,24 @@
           "own_counter": 14080000,
           "global_charts": 27184000,
           "factor": 1.9306818181818182
+        },
+        {
+          "date": "2026-12-01",
+          "own_counter": 14391000,
+          "global_charts": 28463000,
+          "factor": 1.9778333680772706,
+          "backfill": true
+        },
+        {
+          "date": "2026-12-02",
+          "own_counter": 13943000,
+          "global_charts": 28631000,
+          "factor": 2.05343182959191
         }
       ],
       "min": 1.7824023056709333,
       "max": 2.0895086862106407,
-      "avg": 1.9037043336022623,
+      "avg": 1.906649814266271,
       "excluded_dates": {
         "2026-09-07": "Eerste (halve) dag dat de eigen counter live stond -- factor kunstmatig hoog.",
         "2026-10-31": "Gat in de eigen counter door uitval van fetch_views.py (31 okt 2026).",
@@ -5610,11 +5714,24 @@
           "own_counter": 3941000,
           "global_charts": 5723000,
           "factor": 1.4521695001268713
+        },
+        {
+          "date": "2026-12-01",
+          "own_counter": 4145000,
+          "global_charts": 6061000,
+          "factor": 1.4622436670687575,
+          "backfill": true
+        },
+        {
+          "date": "2026-12-02",
+          "own_counter": 3941000,
+          "global_charts": 6185000,
+          "factor": 1.5693986297893936
         }
       ],
       "min": 1.3172264780986054,
-      "max": 1.5302083333333334,
-      "avg": 1.4468111438585058,
+      "max": 1.5693986297893936,
+      "avg": 1.4485150945886434,
       "excluded_dates": {
         "2026-09-07": "Eerste (halve) dag dat de eigen counter live stond -- factor kunstmatig hoog.",
         "2026-11-05": "Eigen counter te laag: Topic-video's waren tijdelijk uit de tracking verdwenen (3-5 nov 2026)."
@@ -6123,11 +6240,24 @@
           "own_counter": 3684000,
           "global_charts": 4752000,
           "factor": 1.289902280130293
+        },
+        {
+          "date": "2026-12-01",
+          "own_counter": 3858000,
+          "global_charts": 4986000,
+          "factor": 1.2923794712286159,
+          "backfill": true
+        },
+        {
+          "date": "2026-12-02",
+          "own_counter": 3703000,
+          "global_charts": 5147000,
+          "factor": 1.3899540912773427
         }
       ],
       "min": 1.1928934010152283,
-      "max": 1.3776709401709402,
-      "avg": 1.2786727691355786,
+      "max": 1.3899540912773427,
+      "avg": 1.2802351194385138,
       "excluded_dates": {
         "2026-09-07": "Eerste (halve) dag dat de eigen counter live stond -- factor kunstmatig hoog.",
         "2026-10-30": "Gat in de eigen counter door uitval van fetch_views.py (31 okt 2026).",
@@ -6609,11 +6739,24 @@
           "own_counter": 8179000,
           "global_charts": 14706000,
           "factor": 1.798019317765008
+        },
+        {
+          "date": "2026-12-01",
+          "own_counter": 8375000,
+          "global_charts": 15100000,
+          "factor": 1.8029850746268656,
+          "backfill": true
+        },
+        {
+          "date": "2026-12-02",
+          "own_counter": 8234000,
+          "global_charts": 15622000,
+          "factor": 1.8972552829730387
         }
       ],
       "min": 1.675373655538483,
       "max": 2.231873321603852,
-      "avg": 1.9227841585775791,
+      "avg": 1.9208719485834311,
       "excluded_dates": {
         "2026-09-07": "Eerste (halve) dag dat de eigen counter live stond -- factor kunstmatig hoog.",
         "2026-10-31": "Gat in de eigen counter door uitval van fetch_views.py (31 okt 2026).",
@@ -7111,11 +7254,24 @@
           "own_counter": 4524000,
           "global_charts": 5270000,
           "factor": 1.164898320070734
+        },
+        {
+          "date": "2026-12-01",
+          "own_counter": 4620000,
+          "global_charts": 5399000,
+          "factor": 1.1686147186147187,
+          "backfill": true
+        },
+        {
+          "date": "2026-12-02",
+          "own_counter": 4372000,
+          "global_charts": 5509000,
+          "factor": 1.260064043915828
         }
       ],
       "min": 1.0848178137651823,
-      "max": 1.2364990689013036,
-      "avg": 1.1628599839268996,
+      "max": 1.260064043915828,
+      "avg": 1.1641799684740373,
       "excluded_dates": {
         "2026-09-07": "Eerste (halve) dag dat de eigen counter live stond -- factor kunstmatig hoog.",
         "2026-10-31": "Gat in de eigen counter door uitval van fetch_views.py (31 okt 2026).",
@@ -7635,11 +7791,24 @@
           "own_counter": 6775000,
           "global_charts": 8612000,
           "factor": 1.2711439114391143
+        },
+        {
+          "date": "2026-12-01",
+          "own_counter": 7021000,
+          "global_charts": 8938000,
+          "factor": 1.2730380287708303,
+          "backfill": true
+        },
+        {
+          "date": "2026-12-02",
+          "own_counter": 6740000,
+          "global_charts": 9394000,
+          "factor": 1.3937685459940652
         }
       ],
       "min": 1.1144982615023853,
-      "max": 1.3743439009027925,
-      "avg": 1.2629785317756355,
+      "max": 1.3937685459940652,
+      "avg": 1.2647174146301248,
       "excluded_dates": {
         "2026-09-07": "Eerste (halve) dag dat de eigen counter live stond -- factor kunstmatig hoog.",
         "2026-11-05": "Eigen counter te laag: Topic-video's waren tijdelijk uit de tracking verdwenen (3-5 nov 2026)."
@@ -8156,11 +8325,24 @@
           "own_counter": 5465000,
           "global_charts": 6064000,
           "factor": 1.1096065873741994
+        },
+        {
+          "date": "2026-12-01",
+          "own_counter": 5603000,
+          "global_charts": 6241000,
+          "factor": 1.113867570944137,
+          "backfill": true
+        },
+        {
+          "date": "2026-12-02",
+          "own_counter": 5265000,
+          "global_charts": 6307000,
+          "factor": 1.1979107312440647
         }
       ],
       "min": 1.0497888810696692,
       "max": 1.244602048857368,
-      "avg": 1.1368610569639088,
+      "avg": 1.137330886448605,
       "excluded_dates": {
         "2026-09-07": "Eerste (halve) dag dat de eigen counter live stond -- factor kunstmatig hoog.",
         "2026-11-05": "Eigen counter te laag: Topic-video's waren tijdelijk uit de tracking verdwenen (3-5 nov 2026)."
@@ -8677,11 +8859,24 @@
           "own_counter": 3010000,
           "global_charts": 3754000,
           "factor": 1.2471760797342193
+        },
+        {
+          "date": "2026-12-01",
+          "own_counter": 3067000,
+          "global_charts": 3813000,
+          "factor": 1.2432344310401042,
+          "backfill": true
+        },
+        {
+          "date": "2026-12-02",
+          "own_counter": 2894000,
+          "global_charts": 3874000,
+          "factor": 1.3386316516931582
         }
       ],
       "min": 1.1167411058062529,
       "max": 1.408994708994709,
-      "avg": 1.272977129523108,
+      "avg": 1.2734204853710962,
       "excluded_dates": {
         "2026-09-07": "Eerste (halve) dag dat de eigen counter live stond -- factor kunstmatig hoog.",
         "2026-11-05": "Eigen counter te laag: Topic-video's waren tijdelijk uit de tracking verdwenen (3-5 nov 2026)."
@@ -9197,11 +9392,24 @@
           "own_counter": 15470000,
           "global_charts": 19386000,
           "factor": 1.2531351001939237
+        },
+        {
+          "date": "2026-12-01",
+          "own_counter": 15633000,
+          "global_charts": 19679000,
+          "factor": 1.258811488517879,
+          "backfill": true
+        },
+        {
+          "date": "2026-12-02",
+          "own_counter": 14658000,
+          "global_charts": 20018000,
+          "factor": 1.3656706235502798
         }
       ],
       "min": 1.1804335742078933,
-      "max": 1.3330507756209207,
-      "avg": 1.248997616354611,
+      "max": 1.3656706235502798,
+      "avg": 1.2505591827664497,
       "excluded_dates": {
         "2026-09-07": "Eerste (halve) dag dat de eigen counter live stond -- factor kunstmatig hoog.",
         "2026-11-05": "Eigen counter te laag: Topic-video's waren tijdelijk uit de tracking verdwenen (3-5 nov 2026)."
@@ -9310,7 +9518,9 @@
       "2026-11-27": 14078000,
       "2026-11-28": 13696000,
       "2026-11-29": 13042000,
-      "2026-11-30": 13772000
+      "2026-11-30": 13772000,
+      "2026-12-01": 14224000,
+      "2026-12-02": 14652000
     },
     "drake": {
       "2026-08-14": 12544000,
@@ -9417,7 +9627,9 @@
       "2026-11-27": 12100000,
       "2026-11-28": 12010000,
       "2026-11-29": 10701000,
-      "2026-11-30": 11600000
+      "2026-11-30": 11600000,
+      "2026-12-01": 12115000,
+      "2026-12-02": 12606000
     },
     "wallen": {
       "2026-08-14": 5345000,
@@ -9524,7 +9736,9 @@
       "2026-11-27": 4200000,
       "2026-11-28": 4230000,
       "2026-11-29": 3637000,
-      "2026-11-30": 4094000
+      "2026-11-30": 4094000,
+      "2026-12-01": 4253000,
+      "2026-12-02": 4386000
     },
     "badbunny": {
       "2026-08-14": 27698000,
@@ -9631,7 +9845,9 @@
       "2026-11-27": 29871000,
       "2026-11-28": 30472000,
       "2026-11-29": 25232000,
-      "2026-11-30": 27359000
+      "2026-11-30": 27359000,
+      "2026-12-01": 28393000,
+      "2026-12-02": 29036000
     },
     "ariana": {
       "2026-08-14": 16154000,
@@ -9738,7 +9954,9 @@
       "2026-11-27": 15557000,
       "2026-11-28": 15520000,
       "2026-11-29": 14828000,
-      "2026-11-30": 15334000
+      "2026-11-30": 15334000,
+      "2026-12-01": 15804000,
+      "2026-12-02": 16155000
     },
     "youngboy": {
       "2026-08-14": 7279000,
@@ -9845,7 +10063,9 @@
       "2026-11-27": 6762000,
       "2026-11-28": 6920000,
       "2026-11-29": 6176000,
-      "2026-11-30": 6519000
+      "2026-11-30": 6519000,
+      "2026-12-01": 6784000,
+      "2026-12-02": 6914000
     },
     "bieber": {
       "2026-08-14": 15686000,
@@ -9952,7 +10172,9 @@
       "2026-11-27": 17832000,
       "2026-11-28": 17660000,
       "2026-11-29": 16158000,
-      "2026-11-30": 16357000
+      "2026-11-30": 16357000,
+      "2026-12-01": 16962000,
+      "2026-12-02": 17366000
     },
     "fuerzaregida": {
       "2026-09-08": 18833000,
@@ -10034,7 +10256,9 @@
       "2026-11-27": 28757000,
       "2026-11-28": 31181000,
       "2026-11-29": 26894000,
-      "2026-11-30": 27184000
+      "2026-11-30": 27184000,
+      "2026-12-01": 28463000,
+      "2026-12-02": 28631000
     },
     "future": {
       "2026-09-08": 6001000,
@@ -10116,7 +10340,9 @@
       "2026-11-27": 6024000,
       "2026-11-28": 6130000,
       "2026-11-29": 5240000,
-      "2026-11-30": 5723000
+      "2026-11-30": 5723000,
+      "2026-12-01": 6061000,
+      "2026-12-02": 6185000
     },
     "kanye": {
       "2026-09-08": 5243000,
@@ -10198,7 +10424,9 @@
       "2026-11-27": 5484000,
       "2026-11-28": 5144000,
       "2026-11-29": 4442000,
-      "2026-11-30": 4752000
+      "2026-11-30": 4752000,
+      "2026-12-01": 4986000,
+      "2026-12-02": 5147000
     },
     "katseye": {
       "2026-09-08": 17845000,
@@ -10280,7 +10508,9 @@
       "2026-11-27": 18367000,
       "2026-11-28": 20135000,
       "2026-11-29": 17011000,
-      "2026-11-30": 14706000
+      "2026-11-30": 14706000,
+      "2026-12-01": 15100000,
+      "2026-12-02": 15622000
     },
     "kendrick": {
       "2026-09-08": 5416000,
@@ -10362,7 +10592,9 @@
       "2026-11-27": 5457000,
       "2026-11-28": 5325000,
       "2026-11-29": 4878000,
-      "2026-11-30": 5270000
+      "2026-11-30": 5270000,
+      "2026-12-01": 5399000,
+      "2026-12-02": 5509000
     },
     "olivia": {
       "2026-09-08": 6683000,
@@ -10444,7 +10676,9 @@
       "2026-11-27": 9001000,
       "2026-11-28": 8972000,
       "2026-11-29": 8592000,
-      "2026-11-30": 8612000
+      "2026-11-30": 8612000,
+      "2026-12-01": 8938000,
+      "2026-12-02": 9394000
     },
     "postmalone": {
       "2026-09-08": 7272000,
@@ -10526,7 +10760,9 @@
       "2026-11-27": 6443000,
       "2026-11-28": 6422000,
       "2026-11-29": 5854000,
-      "2026-11-30": 6064000
+      "2026-11-30": 6064000,
+      "2026-12-01": 6241000,
+      "2026-12-02": 6307000
     },
     "tatemcrae": {
       "2026-09-08": 2658000,
@@ -10608,7 +10844,9 @@
       "2026-11-27": 3827000,
       "2026-11-28": 3738000,
       "2026-11-29": 3601000,
-      "2026-11-30": 3754000
+      "2026-11-30": 3754000,
+      "2026-12-01": 3813000,
+      "2026-12-02": 3874000
     },
     "weeknd": {
       "2026-09-08": 16145000,
@@ -10690,7 +10928,9 @@
       "2026-11-27": 20769000,
       "2026-11-28": 20308000,
       "2026-11-29": 18501000,
-      "2026-11-30": 19386000
+      "2026-11-30": 19386000,
+      "2026-12-01": 19679000,
+      "2026-12-02": 20018000
     }
   }
 }
