@@ -357,35 +357,28 @@
     }
     /* API-tempo: verwacht vs. werkelijk per 2 uur */
     .badge.warn { color: #e0a030; border-color: #e0a030; }
-    .roll-wrap { padding: 0 16px 6px; }
-    .roll-wrap details { border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 0.72rem; }
-    .roll-wrap details.warn { border-color: #e0a030; }
-    .roll-wrap details.bad { border-color: var(--accent2); }
-    .roll-wrap summary { cursor: pointer; color: var(--muted); }
-    .roll-wrap summary b { color: inherit; }
-    .roll-flag.warn { color: #e0a030; font-weight: 700; }
-    .roll-flag.bad { color: var(--accent2); font-weight: 700; }
-    .roll-line { margin-top: 8px; line-height: 1.5; }
-    .roll-scroll { overflow-x: auto; }
-    .roll-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-variant-numeric: tabular-nums; }
-    .roll-table th, .roll-table td { text-align: right; padding: 3px 6px; border-bottom: 1px solid var(--border); white-space: nowrap; }
-    .roll-table th:first-child, .roll-table td:first-child { text-align: left; }
-    .roll-table th { color: var(--muted); font-weight: 600; }
     .roll-off.warn { color: #e0a030; font-weight: 700; }
     .roll-off.bad { color: var(--accent2); font-weight: 700; }
-    .roll-note { color: var(--muted); margin-top: 6px; line-height: 1.45; }
-    /* Health check OD */
+    /* Health Check en Kalshi Daily */
     .hc-body { padding: 10px 14px 14px; font-size: 0.74rem; }
     .hc-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
     .hc-controls select, .hc-btn { background: var(--surface2); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 5px 9px; font: inherit; cursor: pointer; }
     .hc-btn.active { border-color: var(--accent); color: #fff; background: var(--accent); }
     .hc-btn:disabled { opacity: 0.35; cursor: default; }
-    .hc-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 12px; }
-    .hc-tile { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; background: var(--surface2); }
-    .hc-tile .k { color: var(--muted); font-size: 0.64rem; text-transform: uppercase; letter-spacing: .04em; }
+    .hc-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .hc-tile, .kd-card { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; background: var(--surface2); }
+    .hc-tile .k, .kd-card .k { color: var(--muted); font-size: 0.64rem; text-transform: uppercase; letter-spacing: .04em; }
     .hc-tile .v { font-size: 1.05rem; font-weight: 700; margin-top: 2px; }
-    .hc-tile .s { color: var(--muted); font-size: 0.66rem; margin-top: 1px; }
-    .hc-title { margin: 14px 0 4px; font-weight: 700; color: var(--text); }
+    .hc-tile .s, .kd-card .s { color: var(--muted); font-size: 0.66rem; margin-top: 2px; }
+    .kd-card { margin-bottom: 10px; }
+    .kd-card .v { font-size: 1.7rem; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .kd-card .r { font-size: 0.9rem; font-weight: 600; }
+    .kd-card .r span { color: var(--muted); font-size: 0.66rem; font-weight: 400; margin-left: 6px; }
+    .hc-verdict { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; line-height: 1.6; }
+    .hc-verdict.ok { color: var(--green); }
+    .hc-verdict.warn { border-color: #e0a030; color: #e0a030; }
+    .hc-verdict.bad { border-color: var(--accent2); color: var(--accent2); }
+    .hc-verdict a { color: inherit; }
     .hc-legend { display: flex; gap: 12px; flex-wrap: wrap; color: var(--muted); margin-bottom: 4px; }
     .hc-legend i { display: inline-block; width: 16px; height: 0; vertical-align: middle; margin-right: 5px; }
     .hc-chart { position: relative; }
@@ -393,6 +386,8 @@
     .hc-chart svg text { fill: var(--muted); font-size: 10px; }
     .hc-chart svg text.lbl { fill: var(--text); font-weight: 700; }
     .hc-tip { position: absolute; pointer-events: none; display: none; background: #0f0f13; border: 1px solid var(--border); border-radius: 6px; padding: 7px 9px; white-space: nowrap; z-index: 5; line-height: 1.5; }
+    .hc-more { margin-top: 12px; }
+    .hc-more summary { cursor: pointer; color: var(--muted); margin-bottom: 6px; }
     .hc-scroll { overflow-x: auto; }
     .hc-map { table-layout: fixed; border-collapse: separate; border-spacing: 2px; width: 100%; min-width: 560px; font-variant-numeric: tabular-nums; }
     .hc-map th { color: var(--muted); font-weight: 600; font-size: 0.64rem; padding: 2px; }
@@ -402,8 +397,16 @@
     .hc-map td.day { text-align: left; background: none; white-space: nowrap; cursor: pointer; padding-right: 8px; }
     .hc-map tr.sel td.day { color: var(--accent); font-weight: 700; }
     .hc-map td.tot { font-weight: 700; }
-    .hc-list { margin-top: 6px; line-height: 1.7; }
-    .hc-note { color: var(--muted); margin-top: 10px; line-height: 1.5; }
+    .hc-note { color: var(--muted); margin-top: 8px; line-height: 1.5; }
+    .kd-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    .kd-table th, .kd-table td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+    .kd-table th:first-child, .kd-table td:first-child { text-align: left; }
+    .kd-table th { color: var(--muted); font-weight: 600; font-size: 0.64rem; text-transform: uppercase; }
+    .kd-table td.hit { font-weight: 700; color: var(--green); }
+    .kd-pill { border: 1px solid var(--green); color: var(--green); border-radius: 999px; padding: 1px 8px; font-size: 0.64rem; font-weight: 700; }
+    .kd-pill.NO { border-color: var(--accent2); color: var(--accent2); }
+    .tab[data-view="daily"] { color: var(--green); border-color: var(--green); }
+    .tab[data-view="daily"]:hover, .tab[data-view="daily"].active { color: #0f0f13; background: var(--green); border-color: var(--green); }
   </style>
 </head>
 <body>
@@ -483,7 +486,8 @@
     <details>
       <summary>6. De tabbladen</summary>
       <ul>
-        <li><b>Health check OD</b>: per dag de toename van de API-teller per 2 uur, werkelijk tegen verwacht (met normale spreiding), de afwijking van alle artiesten samen en een kleurenoverzicht van de laatste 14 dagen. Zo zie je blokken waarin YouTube views opspaart of inhaalt.</li>
+        <li><b>Health Check</b>: per dag de toename van de API-teller per 2 uur, werkelijk tegen verwacht, met een kort oordeel; inklapbaar het overzicht van de laatste 14 dagen.</li>
+        <li><b>Kalshi Daily</b>: dagmarkten (reeks KXYTVIEWSD) naast de verwachting voor die dag: officieel als bekend, anders (API-teller tot nu + verwachte rest) &times; UCG met een range die in de toets 8 van de 10 keer klopte; voor morgen het weekpatroon. Strikes onder de range krijgen YES, erboven NO.</li>
         <li><b>Log:</b> de metingen, het dagtotaal per dag en de videolijst per kanaal.</li>
         <li><b>Voorspelling:</b> de UCG-factor met historie, en "Deze week bekend &amp; voorspeld" (officieel, eigen counter &times; UCG als range, gecombineerd en weekpatroon per dag).</li>
         <li><b>Kalshi:</b> live marktprijzen voor week en maand, met jouw range (min&ndash;max UCG) en de gecombineerde schatting. Strikes buiten je range worden uitgelicht: onder je minimum een YES, boven je maximum een NO. Het maximum kan alleen stijgen, dus een YES onder je ondergrens is veiliger dan een NO, en een NO zegt pas iets na vrijdag/zaterdag.</li>
@@ -498,7 +502,7 @@
         <li><b>Rood !</b>: de laatste meting is al meer dan 3 intervallen oud (zo'n 6 uur), de data komt nu niet binnen.</li>
         <li><b>Hover</b> over de knop voor de laatste meting en het aantal gemiste metingen. Boven in beeld staat het aantal artiesten met een probleem. De melding blijft de hele week staan; maandag begint een nieuwe week.</li>
         <li><b>Let op:</b> neem geen posities op basis van een week met ontbrekende data zonder die eerst te controleren.</li>
-        <li><b>API-tempo</b>: per 2 uur wordt de toename van de API-teller vergeleken met een rollende verwachting (zelfde blok in de 7 dagen ervoor &times; weekdagfactor). Wijkt de mediaan van alle artiesten over 4 uur 15% (oranje) of 20% (rood) af, of de dag tot nu 7%, dan verschijnt <b>! API-tempo</b> rechtsboven; details staan in het Kalshi-tab. YouTube spaart soms views op en telt ze later bij. Getoetst: bij een 4-uursafwijking van 20% na 12:00 UTC-8 was 3 van de 4 keer ook de UCG-factor van die dag afwijkend; 's ochtends (UTC-8) zijn er meer loze meldingen.</li>
+        <li><b>API-tempo</b>: per 2 uur wordt de toename van de API-teller vergeleken met een rollende verwachting (zelfde blok in de 7 dagen ervoor &times; weekdagfactor). Wijkt de mediaan van alle artiesten over 4 uur 15% (oranje) of 20% (rood) af, of de dag tot nu 7%, dan verschijnt <b>! API-tempo</b> rechtsboven; details staan in het tabblad Health Check. YouTube spaart soms views op en telt ze later bij. Getoetst: bij een 4-uursafwijking van 20% na 12:00 UTC-8 was 3 van de 4 keer ook de UCG-factor van die dag afwijkend; 's ochtends (UTC-8) zijn er meer loze meldingen.</li>
       </ul>
     </details>
 
@@ -558,9 +562,10 @@
   <div class="tabs-group-label">Weergave</div>
   <div class="tabs" id="view-tabs">
     <button class="tab view-tab active" data-view="log" onclick="switchView('log')">Log</button>
-    <button class="tab view-tab" data-view="health" onclick="switchView('health')">Health check OD</button>
+    <button class="tab view-tab" data-view="health" onclick="switchView('health')">Health Check</button>
     <button class="tab view-tab" data-view="prediction" onclick="switchView('prediction')">Voorspelling</button>
     <button class="tab view-tab" data-view="kalshi" onclick="switchView('kalshi')">Kalshi</button>
+    <button class="tab view-tab" data-view="daily" onclick="switchView('daily')">Kalshi Daily</button>
     <!-- Tijdelijk verborgen op verzoek van Joris (nog niet klaar voor gebruik) -- logica/rendering blijft intact, alleen de tab-knop is uit. Terugzetten: style="display:none" hieronder verwijderen. -->
     <button class="tab view-tab" data-view="orders" onclick="switchView('orders')" style="display:none">Orders</button>
   </div>
@@ -652,8 +657,15 @@
 
 <div id="health-view" style="display:none">
   <div class="log-wrap">
-    <div class="log-header"><h2>Health check OD &mdash; teller per 2 uur: verwacht vs. werkelijk</h2></div>
+    <div class="log-header"><h2>Health Check &mdash; teller per 2 uur</h2></div>
     <div id="health-body" class="hc-body"><div class="log-empty">Data ophalen...</div></div>
+  </div>
+</div>
+
+<div id="daily-view" style="display:none">
+  <div class="log-wrap">
+    <div class="log-header"><h2>Kalshi Daily &mdash; dagmarkten</h2></div>
+    <div id="daily-body" class="hc-body"><div class="log-empty">Data ophalen...</div></div>
   </div>
 </div>
 
@@ -664,7 +676,6 @@
     </div>
     <div id="kalshi-range" class="kalshi-range">Data ophalen...</div>
     <div id="kalshi-m-range" class="kalshi-range kalshi-range-month"></div>
-    <div id="kalshi-roll" class="roll-wrap"></div>
     <div id="kalshi-opportunities" class="kalshi-opportunities"></div>
     <div id="kalshi-body"><div class="log-empty"><div class="spinner" style="margin:0 0 8px"></div>Data ophalen...</div></div>
   </div>
@@ -889,6 +900,8 @@ function switchArtist(key) {
   document.getElementById('artist-name').textContent = ARTISTS[key].label;
   renderDataHealth();
   if (activeView === 'health') renderHealthView();
+  if (activeView === 'daily') renderDailyView(); // toont 'Data ophalen' tot het log er is
+  kdDay = null; kdAll = false; // andere artiest: andere open dagmarkten
   collapsedOrderDays = null; // andere artiest kan andere datums hebben -- opnieuw op de default (alleen nieuwste open) laten initialiseren
   if (activeView === 'orders') renderOrders();
 
@@ -896,7 +909,7 @@ function switchArtist(key) {
   if (cached) {
     appData = cached.appData; collapsedDays = cached.collapsedDays; collapsedWeeks = cached.collapsedWeeks;
     collapsedOlder = cached.collapsedOlder; collapsedChannels = cached.collapsedChannels;
-    if (appData) { renderLog(); renderTable(); if (activeView === 'prediction') renderPrediction(); if (activeView === 'kalshi') renderKalshiTab(); }
+    if (appData) { renderLog(); renderTable(); if (activeView === 'prediction') renderPrediction(); if (activeView === 'kalshi') renderKalshiTab(); if (activeView === 'daily') renderDailyView(); }
   } else {
     appData = null; collapsedDays = null; collapsedWeeks = null; collapsedOlder = true; collapsedChannels = null;
     document.getElementById('log-body').innerHTML = '<div class="log-empty"><div class="spinner" style="margin:0 0 8px"></div>Data ophalen...</div>';
@@ -925,6 +938,7 @@ async function loadData() {
     renderTable();
     if (activeView === 'prediction') renderPrediction();
     if (activeView === 'kalshi') renderKalshiTab();
+    if (activeView === 'daily') renderDailyView();
     const b = document.getElementById('badge-updated');
     // Toon tijdstip van meest recente server-run
     const lastTs = appData.log?.[0]?.ts;
@@ -1312,6 +1326,8 @@ function switchView(view) {
   document.getElementById('log-view').style.display = view === 'log' ? '' : 'none';
   document.getElementById('health-view').style.display = view === 'health' ? '' : 'none';
   if (view === 'health') renderHealthView();
+  document.getElementById('daily-view').style.display = view === 'daily' ? '' : 'none';
+  if (view === 'daily') { renderDailyView(); loadKalshiMarkets(); }
   document.getElementById('prediction-view').style.display = view === 'prediction' ? '' : 'none';
   document.getElementById('kalshi-view').style.display = view === 'kalshi' ? '' : 'none';
   document.getElementById('orders-view').style.display = view === 'orders' ? '' : 'none';
@@ -2284,6 +2300,7 @@ async function loadAnalysisData() {
     if (resp.ok) analysisData = await resp.json();
   } catch (err) { /* niet kritiek voor de rest van de pagina -- stil negeren */ }
   if (activeView === 'prediction') renderPrediction();
+  if (activeView === 'daily') renderDailyView();
 }
 
 // kalshi_markets.json (live weekly-views-marktprijzen, door
@@ -2295,6 +2312,7 @@ async function loadKalshiMarkets() {
     if (resp.ok) kalshiMarkets = await resp.json();
   } catch (err) { /* niet kritiek voor de rest van de pagina -- stil negeren */ }
   if (activeView === 'kalshi' && appData) renderKalshiTab();
+  if (activeView === 'daily') renderDailyView();
 }
 
 // kalshi_state.json bestaat pas zodra de kalshi_taylor.yml workflow voor het
@@ -2360,8 +2378,6 @@ function renderKalshiTab() {
   const mondayKey = endKey ? addDaysToDateKey(endKey, -6) : null;
   const weekKeys = mondayKey ? [0, 1, 2, 3, 4, 5, 6].map(i => addDaysToDateKey(mondayKey, i)).filter(k => k <= todayKeyNow()) : null;
   const weekTotals = weekKeys ? getTotalsForKeys(appData.log, weekKeys) : getWeekToDateTotals(appData.log);
-
-  renderRoll();
 
   // Maandmarkt die bij deze week hoort: de maand waarin de week eindigt.
   // Heeft de artiest die maand geen markt (bv. Drake), dan tonen we niets
@@ -2676,7 +2692,6 @@ const ROLL_WARN = 0.15;     // laatste 4 uur: oranje
 const ROLL_BAD = 0.20;      // laatste 4 uur: rood
 const ROLL_DAY_WARN = 0.07; // dag tot nu (vanaf 8 uur meten): oranje
 const ROLL_MIN_ARTISTS = 7;
-let rollOpen = false;
 
 const rollPtDay = slot => new Date(slot * 60000 - 8 * 3600000 - 60000).toISOString().slice(0, 10);
 const rollPct = v => v == null ? '—' : `${v >= 0 ? '+' : '−'}${Math.abs(v * 100).toFixed(0)}%`;
@@ -2740,81 +2755,28 @@ function rollInfo() {
 
 const rollNl = slot => new Date(slot * 60000).toLocaleString('nl-NL', { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Amsterdam' });
 
-function openRoll() {
-  rollOpen = true;
-  switchView('kalshi');
-  renderRoll();
-}
+function openRoll() { switchView('health'); }
 
+// Badge rechtsboven als de teller bij (bijna) alle artiesten afwijkt; details in Health Check.
 function renderRoll() {
-  const info = rollInfo();
   const badge = document.getElementById('badge-roll');
-  const el = document.getElementById('kalshi-roll');
-  if (badge) {
-    badge.style.display = info?.now ? '' : 'none';
-    if (info?.now) {
-      const v = rollCls(info.cur) ? info.cur : info.today;
-      badge.className = 'badge ' + (info.now === 'bad' ? 'err' : 'warn');
-      badge.textContent = `! API-tempo ${rollPct(v)}`;
-      badge.title = `Alle artiesten samen: laatste 4 uur ${rollPct(info.cur)}, dag tot nu ${rollPct(info.today)} t.o.v. verwachting. Klik voor details.`;
-      badge.style.cursor = 'pointer';
-    }
-  }
-  if (!el) return;
-  if (!info) { el.innerHTML = ''; return; }
-  const own = rollBlocks(activeArtist);
-  const factor = getUcgStats(activeArtist)?.excl?.avg ?? null;
-
-  const dayLine = day => {
-    const slots = rollDaySlots(day, info.last).filter(s => own.get(s)?.actual != null && own.get(s)?.expected);
-    if (!slots.length) return '';
-    const mine = rollDev(own, slots), plat = rollPlatform(info.all, slots);
-    const rest = rollDaySlots(day, Infinity).filter(s => s > info.last);
-    const restExp = rest.reduce((sum, s) => sum + (own.get(s)?.expected || 0), 0);
-    const complete = slots.length + rest.length === 12;
-    let extra = '';
-    if (complete) {
-      const apiDay = mine.actual + restExp;          // wat de API telde + verwachte rest
-      const expDay = mine.expected + restExp;        // puur de rollende verwachting
-      const label = rest.length ? 'Verwacht dagtotaal' : 'Dagtotaal';
-      extra = `<br>${label}: volgens de API <b>${fmt(floor1000(apiDay))}</b> · volgens rollende verwachting <b>${fmt(floor1000(expDay))}</b>`;
-      if (factor) {
-        extra += ` → × UCG: ${fmt(floor1000(apiDay * factor))} resp. ${fmt(floor1000(expDay * factor))}`;
-        if (rollDayCls(plat) || (info.peak && Math.abs(info.peak.dev) >= ROLL_BAD && rollPtDay(info.peak.slot) === day)) extra += ` · midden: <b>${fmt(floor1000((apiDay + expDay) / 2 * factor))}</b>`;
-      }
-    }
-    const nm = new Date(day + 'T12:00:00Z').toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
-    return `<div class="roll-line"><b>${nm} (UTC-8)</b>, ${slots.length * 2} uur gemeten: ${esc(ARTISTS[activeArtist].label)} <span class="roll-off ${rollDayCls(mine.dev)}">${rollPct(mine.dev)}</span> · alle artiesten <span class="roll-off ${rollDayCls(plat)}">${rollPct(plat)}</span>${extra}</div>`;
-  };
-
-  const rows = info.done.slice(-12).reverse().map(s => {
-    const b = own.get(s), mine = rollDev(own, [s]);
-    const p2 = rollPlatform(info.all, [s]), p4 = rollPlatform(info.all, rollLast4(s));
-    return `<tr><td>${esc(rollNl(s - 120))}–${new Date(s * 60000).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Amsterdam' })}</td>
-      <td>${b?.actual != null ? fmt(b.actual) : '—'}</td><td>${b?.expected ? fmt(floor1000(b.expected)) : '—'}</td>
-      <td class="roll-off ${rollCls(mine?.dev)}">${rollPct(mine?.dev)}</td>
-      <td>${rollPct(p2)}</td><td class="roll-off ${rollCls(p4)}">${rollPct(p4)}</td></tr>`;
-  }).join('');
-
-  const status = info.level
-    ? `<span class="roll-flag ${info.level}">! wijkt af</span> · alle artiesten laatste 4 uur ${rollPct(info.cur)}, dag tot nu ${rollPct(info.today)}${!rollCls(info.cur) && info.peak && Math.abs(info.peak.dev) >= ROLL_BAD ? `, piek ${rollPct(info.peak.dev)} t/m ${esc(rollNl(info.peak.slot))}` : ''}`
-    : `normaal · alle artiesten laatste 4 uur ${rollPct(info.cur)}, dag tot nu ${rollPct(info.today)}`;
-
-  el.innerHTML = `<details class="${info.level}" ${rollOpen ? 'open' : ''} ontoggle="rollOpen = this.open">
-    <summary><b>API-tempo</b> (verwacht vs. werkelijk): ${status}</summary>
-    ${dayLine(info.day)}${dayLine(info.prevDay)}
-    <div class="roll-scroll"><table class="roll-table">
-      <thead><tr><th>Blok (NL-tijd)</th><th>Werkelijk</th><th>Verwacht</th><th>Verschil</th><th>Allen 2 u</th><th>Allen 4 u</th></tr></thead>
-      <tbody>${rows}</tbody></table></div>
-    <div class="roll-note">Verwacht = zelfde 2 uur in de 7 dagen ervoor × weekdagfactor. Te laag bij (bijna) alle artiesten: YouTube telt waarschijnlijk later bij, dus eigen × UCG kan nu te laag zijn; te hoog: inhaalslag. Het kan ook echt kijkgedrag zijn (feestdag). Los is de verwachting minder nauwkeurig dan eigen × UCG (3,8% vs 1,8%); op afwijkende dagen zat het midden van beide er het dichtst bij (3,3% vs 4,0%).</div>
-  </details>`;
+  if (!badge) return;
+  const info = rollInfo();
+  badge.style.display = info?.now ? '' : 'none';
+  if (!info?.now) return;
+  const v = rollCls(info.cur) ? info.cur : info.today;
+  badge.className = 'badge ' + (info.now === 'bad' ? 'err' : 'warn');
+  badge.textContent = `! API-tempo ${rollPct(v)}`;
+  badge.title = `Alle artiesten samen: laatste 4 uur ${rollPct(info.cur)}, dag tot nu ${rollPct(info.today)} t.o.v. verwachting. Klik voor Health Check.`;
+  badge.style.cursor = 'pointer';
 }
 
-// ---- Health check OD: teller per 2 uur, verwacht vs. werkelijk, visueel ----
+// ---- Health Check: teller per 2 uur, verwacht vs. werkelijk ----
 let hcDay = null;        // gekozen UTC-8-dag (null = nieuwste)
-let hcScope = 'all';     // heatmap: 'all' (mediaan alle artiesten) of 'one'
+let hcMapOpen = false;
 const HC_ACTUAL = '#7c5cfc', HC_EXPECT = '#a9a9c8';
 const hcHour = slot => { const h = new Date(slot * 60000 - 8 * 3600000).getUTCHours(); return h === 0 ? 24 : h; };
+const hcHH = slot => String(hcHour(slot)).padStart(2, '0') + ':00';
 const hcNl = slot => new Date(slot * 60000).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Amsterdam' });
 const hcDayLabel = d => new Date(d + 'T12:00:00Z').toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 const hcShort = v => v >= 1e6 ? (v / 1e6).toFixed(v >= 1e7 ? 0 : 1).replace('.', ',') + 'M' : Math.round(v / 1000) + 'k';
@@ -2824,7 +2786,6 @@ function hcRows(key) {
 }
 
 function setHcDay(d) { hcDay = d; renderHealthView(); }
-function setHcScope(v) { hcScope = v; renderHealthView(); }
 
 function renderHealthView() {
   const el = document.getElementById('health-body');
@@ -2836,96 +2797,47 @@ function renderHealthView() {
   const day = days.includes(hcDay) ? hcDay : days[0];
   const i = days.indexOf(day);
   const slots = rollDaySlots(day, Infinity);
-  const pts = slots.map(s => {
-    const b = own.get(s) || {};
-    const dev = rollDev(own, [s])?.dev ?? null;
-    return { s, ...b, dev, all: rollPlatform(all, [s]) };
-  });
+  const pts = slots.map(s => ({ s, ...(own.get(s) || {}), dev: rollDev(own, [s])?.dev ?? null, all: rollPlatform(all, [s]) }));
   const measured = slots.filter(s => own.get(s)?.actual != null && own.get(s)?.expected);
   const tot = rollDev(own, measured), totAll = rollPlatform(all, measured);
-  const outliers = pts.filter(p => rollCls(p.dev) || rollCls(p.all));
-
-  const tile = (k, v, sub, cls = '') => `<div class="hc-tile"><div class="k">${k}</div><div class="v roll-off ${cls}">${v}</div><div class="s">${sub}</div></div>`;
   const complete = measured.length === 12;
-  const tiles = [
-    tile(complete ? 'Dagtotaal (API)' : `Tot nu toe (${measured.length * 2} uur)`, tot ? fmt(floor1000(tot.actual)) : '—', tot ? `verwacht ${fmt(floor1000(tot.expected))}` : ''),
-    tile('Deze artiest t.o.v. verwacht', rollPct(tot?.dev), complete ? 'hele dag' : 'gemeten uren', rollDayCls(tot?.dev)),
-    tile('Alle artiesten (mediaan)', rollPct(totAll), complete ? 'hele dag' : 'gemeten uren', rollDayCls(totAll)),
-    tile('Afwijkende blokken', String(outliers.length), '15% of meer, deze of alle artiesten', outliers.length ? 'warn' : ''),
-  ].join('');
 
-  const controls = `<div class="hc-controls">
-    <button class="hc-btn" ${i >= days.length - 1 ? 'disabled' : ''} onclick="setHcDay('${days[i + 1] || day}')">&larr;</button>
-    <select onchange="setHcDay(this.value)">${days.map(d => `<option value="${d}" ${d === day ? 'selected' : ''}>${hcDayLabel(d)}${d === days[0] ? ' (nieuwste)' : ''}</option>`).join('')}</select>
-    <button class="hc-btn" ${i <= 0 ? 'disabled' : ''} onclick="setHcDay('${days[i - 1] || day}')">&rarr;</button>
-    <span style="color:var(--muted)">dagen in UTC-8, zoals in het log</span>
-  </div>`;
+  const platform = pts.filter(p => rollCls(p.all));
+  const only = pts.filter(p => rollCls(p.dev) && !rollCls(p.all));
+  const items = (list, key) => list.map(p => `${hcHH(p.s)} (${rollPct(p[key])})`).join(', ');
+  let verdict = '', cls = '';
+  if (platform.length) { cls = platform.some(p => rollCls(p.all) === 'bad') ? 'bad' : 'warn'; verdict = `! Bij alle artiesten afwijkend: ${items(platform, 'all')}`; }
+  if (only.length) { cls = cls || 'warn'; verdict += `${verdict ? '<br>' : '! '}Alleen bij deze artiest: ${items(only, 'dev')}`; }
+  if (!verdict) { cls = 'ok'; verdict = '&#10003; Normaal patroon'; }
 
-  const list = outliers.length ? outliers.map(p => {
-    const both = p.dev != null && p.all != null && Math.sign(p.dev) === Math.sign(p.all) && Math.abs(p.all) >= 0.10 && Math.abs(p.dev) >= 0.10;
-    const why = p.dev == null ? '' : both ? 'ook bij alle artiesten: waarschijnlijk de telling van YouTube (of een algemene dag)'
-      : rollCls(p.dev) ? 'vooral bij deze artiest: denk aan een release of eigen oorzaak' : 'wel bij de artiesten samen, nauwelijks bij deze';
-    return `<div><b>t/m ${String(hcHour(p.s)).padStart(2, '0')}:00</b> (NL ${hcNl(p.s - 120)}–${hcNl(p.s)}): deze artiest <span class="roll-off ${rollCls(p.dev)}">${rollPct(p.dev)}</span> · alle <span class="roll-off ${rollCls(p.all)}">${rollPct(p.all)}</span> <span style="color:var(--muted)">— ${why}</span></div>`;
-  }).join('') : '<div style="color:var(--muted)">Geen blokken met 15% of meer afwijking: deze dag volgt het normale patroon.</div>';
-
-  el.innerHTML = `${controls}<div class="hc-tiles">${tiles}</div>
-    <div class="hc-title">${esc(ARTISTS[activeArtist].label)}: erbij per 2 uur</div>
+  const tile = (k, v, sub, c = '') => `<div class="hc-tile"><div class="k">${k}</div><div class="v roll-off ${c}">${v}</div><div class="s">${sub}</div></div>`;
+  el.innerHTML = `<div class="hc-controls">
+      <button class="hc-btn" ${i >= days.length - 1 ? 'disabled' : ''} onclick="setHcDay('${days[i + 1] || day}')">&larr;</button>
+      <select onchange="setHcDay(this.value)">${days.map(d => `<option value="${d}" ${d === day ? 'selected' : ''}>${hcDayLabel(d)}</option>`).join('')}</select>
+      <button class="hc-btn" ${i <= 0 ? 'disabled' : ''} onclick="setHcDay('${days[i - 1] || day}')">&rarr;</button>
+    </div>
+    <div class="hc-tiles">
+      ${tile(complete ? 'Dagtotaal' : `Eerste ${measured.length * 2} uur`, tot ? fmt(floor1000(tot.actual)) : '—', tot ? `${rollPct(tot.dev)} t.o.v. verwacht` : '', rollDayCls(tot?.dev))}
+      ${tile('Alle artiesten', rollPct(totAll), 't.o.v. verwacht', rollDayCls(totAll))}
+    </div>
+    <div class="hc-verdict ${cls}">${verdict}</div>
     <div class="hc-legend">
       <span><i style="border-top:2px solid ${HC_ACTUAL}"></i>werkelijk</span>
       <span><i style="border-top:2px dashed ${HC_EXPECT}"></i>verwacht</span>
-      <span><i style="height:9px;background:rgba(169,169,200,0.18)"></i>normale spreiding</span>
-      <span class="roll-off bad">● ! afwijking</span>
+      <span><i style="height:9px;background:rgba(169,169,200,0.18)"></i>normaal</span>
     </div>
     <div class="hc-chart" id="hc-line"></div>
-    <div class="hc-title">Alle artiesten samen: afwijking per 2 uur (mediaan)</div>
-    <div class="hc-chart" id="hc-bars"></div>
-    <div class="hc-title">Afwijkende blokken op ${hcDayLabel(day)}</div>
-    <div class="hc-list">${list}</div>
-    <div class="hc-title">Laatste ${days.length} dagen</div>
-    <div class="hc-controls">
-      <button class="hc-btn ${hcScope === 'all' ? 'active' : ''}" onclick="setHcScope('all')">Alle artiesten (mediaan)</button>
-      <button class="hc-btn ${hcScope === 'one' ? 'active' : ''}" onclick="setHcScope('one')">Alleen ${esc(ARTISTS[activeArtist].label)}</button>
-      <span style="color:var(--muted)"><span style="color:#5aa2f0">■</span> minder dan verwacht &nbsp; <span style="color:#f0954a">■</span> meer dan verwacht &nbsp; klik op een dag</span>
-    </div>
-    <div class="hc-scroll">${hcHeatmap(own, all, days, day)}</div>
-    <div class="hc-note">Verwacht = zelfde 2 uur in de 7 dagen ervoor &times; weekdagfactor; de band is de normale spreiding (5 van die 7 dagen). Het tijdstip is het einde van het blok, net als de regel in het log. Tussen 06:00 en 12:00 (UTC-8) schommelt de teller van zichzelf het meest. Dit is een signaal, geen correctie: je ranges en voorspellingen veranderen niet.</div>`;
-
+    <details class="hc-more" ${hcMapOpen ? 'open' : ''} ontoggle="hcMapOpen = this.open">
+      <summary>Laatste ${days.length} dagen (alle artiesten)</summary>
+      <div class="hc-scroll">${hcHeatmap(own, all, days, day)}</div>
+      <div class="hc-note"><span style="color:#5aa2f0">■</span> minder dan verwacht &nbsp; <span style="color:#f0954a">■</span> meer dan verwacht &nbsp; klik op een dag</div>
+    </details>`;
   hcDrawLine(document.getElementById('hc-line'), pts);
-  hcDrawBars(document.getElementById('hc-bars'), pts);
 }
-
-function hcFrame(host, height) {
-  const W = Math.max(300, host.clientWidth || 700), m = { l: 44, r: 14, t: 14, b: 22 };
-  const x = k => m.l + (W - m.l - m.r) * (k + 0.5) / 12;
-  return { W, H: height, m, x, col: (W - m.l - m.r) / 12 };
-}
-
-function hcAttachTip(host, f, pts, html) {
-  const tip = document.createElement('div');
-  tip.className = 'hc-tip';
-  host.appendChild(tip);
-  host.querySelectorAll('rect.hit').forEach(r => {
-    const show = () => {
-      const k = +r.dataset.k;
-      tip.innerHTML = html(pts[k]);
-      tip.style.display = 'block';
-      const scale = host.clientWidth / f.W, left = f.x(k) * scale;
-      tip.style.left = Math.max(0, Math.min(left + 12, host.clientWidth - tip.offsetWidth)) + 'px';
-      tip.style.top = '8px';
-    };
-    r.addEventListener('mouseenter', show);
-    r.addEventListener('click', show);
-    r.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
-  });
-}
-
-const hcTipText = p => `<b>t/m ${String(hcHour(p.s)).padStart(2, '0')}:00 (UTC-8)</b> · NL ${hcNl(p.s - 120)}–${hcNl(p.s)}<br>
-  werkelijk: <b>${p.actual != null ? fmt(p.actual) : 'nog niet gemeten'}</b><br>
-  verwacht: ${p.expected ? fmt(floor1000(p.expected)) : '—'}${p.lo != null ? ` (normaal ${hcShort(p.lo)}–${hcShort(p.hi)})` : ''}<br>
-  verschil: <span class="roll-off ${rollCls(p.dev)}">${rollPct(p.dev)}</span> · alle artiesten <span class="roll-off ${rollCls(p.all)}">${rollPct(p.all)}</span>`;
 
 function hcDrawLine(host, pts) {
-  const f = hcFrame(host, 250), { W, H, m, x } = f;
+  const W = Math.max(300, host.clientWidth || 700), H = 260, m = { l: 40, r: 12, t: 18, b: 22 };
+  const col = (W - m.l - m.r) / 12, x = k => m.l + col * (k + 0.5);
   const top = Math.max(1, ...pts.flatMap(p => [p.actual, p.expected, p.hi].filter(v => v != null))) * 1.12;
   const raw = top / 4, mag = Math.pow(10, Math.floor(Math.log10(raw)));
   const step = [1, 2, 2.5, 5, 10].map(n => n * mag).find(n => n >= raw);
@@ -2943,32 +2855,25 @@ function hcDrawLine(host, pts) {
   pts.forEach((p, k) => {
     if (p.actual == null) return;
     const c = rollCls(p.dev);
-    const col = c === 'bad' ? 'var(--accent2)' : c === 'warn' ? '#e0a030' : HC_ACTUAL;
-    g += `<circle cx="${x(k)}" cy="${y(p.actual)}" r="${c ? 6 : 4}" fill="${col}" stroke="var(--surface)" stroke-width="2"/>`;
-    if (c) g += `<text class="lbl" x="${x(k)}" y="${y(p.actual) + (p.dev > 0 ? -11 : 18)}" text-anchor="middle">! ${rollPct(p.dev)}</text>`;
+    const fill = c === 'bad' ? 'var(--accent2)' : c === 'warn' ? '#e0a030' : HC_ACTUAL;
+    g += `<circle cx="${x(k)}" cy="${y(p.actual)}" r="${c ? 6 : 3.5}" fill="${fill}" stroke="var(--surface)" stroke-width="2"/>`;
+    if (c) g += `<text class="lbl" x="${x(k)}" y="${y(p.actual) + (p.dev > 0 ? -11 : 18)}" text-anchor="middle">${rollPct(p.dev)}</text>`;
   });
-  pts.forEach((p, k) => { g += `<rect class="hit" data-k="${k}" x="${x(k) - f.col / 2}" y="${m.t}" width="${f.col}" height="${H - m.t - m.b}" fill="transparent"/>`; });
-  host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Views erbij per 2 uur, werkelijk en verwacht">${g}</svg>`;
-  hcAttachTip(host, f, pts, hcTipText);
-}
-
-function hcDrawBars(host, pts) {
-  const f = hcFrame(host, 130), { W, H, m, x } = f;
-  const max = Math.max(0.3, ...pts.map(p => Math.abs(p.all || 0))) * 1.15;
-  const y = v => m.t + (H - m.t - m.b) * (max - v) / (2 * max);
-  let g = '';
-  for (const v of [-ROLL_WARN, 0, ROLL_WARN]) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${v ? 'var(--muted)' : 'var(--border)'}" ${v ? 'stroke-dasharray="3 4"' : ''}/><text x="${m.l - 6}" y="${y(v) + 3}" text-anchor="end">${v ? rollPct(v) : '0'}</text>`;
-  pts.forEach((p, k) => {
-    g += `<text x="${x(k)}" y="${H - 6}" text-anchor="middle">${String(hcHour(p.s)).padStart(2, '0')}</text>`;
-    if (p.all == null) return;
-    const c = rollCls(p.all), w = Math.max(6, f.col * 0.55);
-    const col = c === 'bad' ? 'var(--accent2)' : c === 'warn' ? '#e0a030' : p.all < 0 ? '#5aa2f0' : '#f0954a';
-    g += `<rect x="${x(k) - w / 2}" y="${Math.min(y(p.all), y(0))}" width="${w}" height="${Math.max(1, Math.abs(y(p.all) - y(0)))}" rx="2" fill="${col}" opacity="${c ? 1 : 0.65}"/>`;
-    if (c) g += `<text class="lbl" x="${x(k)}" y="${p.all > 0 ? y(p.all) - 4 : y(p.all) + 12}" text-anchor="middle">${rollPct(p.all)}</text>`;
+  pts.forEach((p, k) => { g += `<rect class="hit" data-k="${k}" x="${x(k) - col / 2}" y="${m.t}" width="${col}" height="${H - m.t - m.b}" fill="transparent"/>`; });
+  host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Views erbij per 2 uur, werkelijk en verwacht">${g}</svg><div class="hc-tip"></div>`;
+  const tip = host.querySelector('.hc-tip');
+  host.querySelectorAll('rect.hit').forEach(r => {
+    const show = () => {
+      const k = +r.dataset.k, p = pts[k];
+      tip.innerHTML = `<b>tot ${hcHH(p.s)}</b> (NL ${hcNl(p.s)})<br>werkelijk: <b>${p.actual != null ? fmt(p.actual) : 'nog niet gemeten'}</b><br>verwacht: ${p.expected ? fmt(floor1000(p.expected)) : '—'}<br>verschil: <span class="roll-off ${rollCls(p.dev)}">${rollPct(p.dev)}</span> · alle <span class="roll-off ${rollCls(p.all)}">${rollPct(p.all)}</span>`;
+      tip.style.display = 'block';
+      tip.style.left = Math.max(0, Math.min(x(k) * host.clientWidth / W + 12, host.clientWidth - tip.offsetWidth)) + 'px';
+      tip.style.top = '6px';
+    };
+    r.addEventListener('mouseenter', show);
+    r.addEventListener('click', show);
+    r.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
   });
-  pts.forEach((p, k) => { g += `<rect class="hit" data-k="${k}" x="${x(k) - f.col / 2}" y="${m.t}" width="${f.col}" height="${H - m.t - m.b}" fill="transparent"/>`; });
-  host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Afwijking per 2 uur, mediaan van alle artiesten">${g}</svg>`;
-  hcAttachTip(host, f, pts, hcTipText);
 }
 
 function hcHeatmap(own, all, days, selected) {
@@ -2980,12 +2885,104 @@ function hcHeatmap(own, all, days, selected) {
   const head = Array.from({ length: 12 }, (_, k) => `<th>${String((k + 1) * 2).padStart(2, '0')}</th>`).join('');
   const rows = days.map(d => {
     const slots = rollDaySlots(d, Infinity);
-    const values = slots.map(s => hcScope === 'one' ? rollDev(own, [s])?.dev ?? null : rollPlatform(all, [s]));
-    const measured = slots.filter(s => own.get(s)?.actual != null && own.get(s)?.expected);
-    const total = !measured.length ? null : hcScope === 'one' ? rollDev(own, measured)?.dev ?? null : rollPlatform(all, measured);
-    return `<tr class="${d === selected ? 'sel' : ''}"><td class="day" onclick="setHcDay('${d}')">${hcDayLabel(d)}</td>${values.map(cell).join('')}<td class="tot roll-off ${rollDayCls(total)}">${rollPct(total)}</td></tr>`;
+    const total = rollPlatform(all, slots.filter(s => own.get(s)?.actual != null));
+    return `<tr class="${d === selected ? 'sel' : ''}"><td class="day" onclick="setHcDay('${d}')">${hcDayLabel(d)}</td>${slots.map(s => cell(rollPlatform(all, [s]))).join('')}<td class="tot roll-off ${rollDayCls(total)}">${rollPct(total)}</td></tr>`;
   }).join('');
   return `<table class="hc-map"><thead><tr><th style="text-align:left">Dag</th>${head}<th>Dag</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+// ---- Kalshi Daily: dagmarkten (KXYTVIEWSD) naast de verwachting voor die dag ----
+let kdDay = null, kdAll = false;
+// Getoetst (dec 2026, 818 schone artiest-dagen): na X uur meten valt het officiele dagtotaal
+// in 8 van de 10 gevallen binnen deze marge rond (API tot nu + verwachte rest) x UCG.
+const KD_MARGIN = [[0, 0.053], [4, 0.052], [8, 0.047], [12, 0.044], [16, 0.037], [20, 0.032], [24, 0.029]];
+function kdMargin(hours) {
+  for (let i = 1; i < KD_MARGIN.length; i++) {
+    const [h0, m0] = KD_MARGIN[i - 1], [h1, m1] = KD_MARGIN[i];
+    if (hours <= h1) return m0 + (m1 - m0) * (hours - h0) / (h1 - h0);
+  }
+  return KD_MARGIN[KD_MARGIN.length - 1][1];
+}
+
+function setKdDay(d) { kdDay = d; renderDailyView(); }
+function toggleKdAll() { kdAll = !kdAll; renderDailyView(); }
+
+function kdEstimate(day) {
+  const official = officialByDate(activeArtist).get(day);
+  if (official != null) return { kind: 'official', mid: official, lo: official, hi: official, note: 'officieel cijfer van YouTube Charts' };
+  const factor = getUcgStats(activeArtist)?.excl?.avg;
+  const today = todayKeyNow();
+  const monday = mondayKeyOf(day);
+  const keys = [0, 1, 2, 3, 4, 5, 6].map(i => addDaysToDateKey(monday, i)).filter(k => k <= today);
+  const row = weekForecastData(activeArtist, getTotalsForKeys(appData.log, keys), monday).find(d => d.key === day);
+  const pattern = row?.weekpattern || row?.wp || null;
+  if (day <= today && factor) {
+    const own = rollBlocks(activeArtist);
+    let sum = 0, hours = 0, ok = true;
+    for (const s of rollDaySlots(day, Infinity)) {
+      const b = own.get(s);
+      if (b?.actual != null) { sum += b.actual; hours += 2; }
+      else if (b?.expected) sum += b.expected;
+      else ok = false;
+    }
+    if (ok && sum) {
+      const mid = sum * factor, m = kdMargin(hours);
+      return { kind: 'api', mid, lo: mid * (1 - m), hi: mid * (1 + m), hours, pattern,
+        note: hours >= 24 ? `eigen counter (hele dag) &times; UCG ${factor.toFixed(2)}` : `API-teller van ${hours} uur + verwachte rest &times; UCG ${factor.toFixed(2)}`,
+        range: '8 van de 10 keer binnen deze range' };
+    }
+  }
+  return pattern ? { kind: 'pattern', mid: pattern.mid, lo: pattern.lo, hi: pattern.hi, note: 'weekpatroon (de dag is nog niet begonnen)', range: 'spreiding van het weekpatroon' } : null;
+}
+
+function renderDailyView() {
+  const el = document.getElementById('daily-body');
+  if (!el) return;
+  if (!appData?.log?.length) { el.innerHTML = '<div class="log-empty">Data ophalen...</div>'; return; }
+  predictionReleaseDays = computeReleaseDays(appData.videos);
+  const markets = (kalshiMarkets?.artists?.[activeArtist]?.daily || []).filter(m => !m.close_time || new Date(m.close_time) > new Date());
+  const today = todayKeyNow(), official = officialByDate(activeArtist);
+  const own = [addDaysToDateKey(today, -1), today, addDaysToDateKey(today, 1)].filter(d => d === today || !official.has(d));
+  const days = [...new Set([...markets.map(m => m.date), ...own])].sort();
+  const firstOpen = markets.find(m => !official.has(m.date))?.date;
+  const day = days.includes(kdDay) ? kdDay : (firstOpen || today);
+  const market = markets.find(m => m.date === day);
+  const est = kdEstimate(day);
+
+  const buttons = days.map(d => `<button class="hc-btn ${d === day ? 'active' : ''}" onclick="setKdDay('${d}')">${hcDayLabel(d)}${d === today ? ' (vandaag)' : ''}${markets.some(m => m.date === d) ? ' •' : ''}</button>`).join('');
+  const dayInfo = rollInfo();
+  const slots = rollDaySlots(day, Infinity).filter(s => rollBlocks(activeArtist).get(s)?.actual != null);
+  const off = dayInfo ? slots.filter(s => rollCls(rollPlatform(dayInfo.all, [s]))) : [];
+  const warn = off.length && est?.kind !== 'official'
+    ? `<div class="hc-verdict warn">! De teller wijkt op deze dag bij alle artiesten af (${off.map(hcHH).join(', ')}): deze verwachting is minder zeker. <a href="#" onclick="hcDay='${day}';switchView('health');return false">Health Check</a></div>` : '';
+
+  const M = v => (floor1000(v) / 1e6).toFixed(2).replace('.', ',') + 'M';
+  const card = !est ? '<div class="log-empty">Nog geen verwachting voor deze dag.</div>' : `<div class="kd-card">
+      <div class="k">${est.kind === 'official' ? 'Uitslag' : 'Verwachting'} ${hcDayLabel(day)}</div>
+      <div class="v">${fmt(floor1000(est.mid))}</div>
+      ${est.kind === 'official' ? '' : `<div class="r">${M(est.lo)} – ${M(est.hi)} <span>${est.range}</span></div>`}
+      <div class="s">${est.note}${est.kind === 'api' && est.pattern && est.hours < 24 ? ` · weekpatroon: ${M(est.pattern.mid)}` : ''}</div>
+    </div>`;
+
+  let table = '';
+  if (!market) {
+    table = `<div class="hc-note">${markets.length ? 'Voor deze dag staat geen dagmarkt open (dagen met • hebben er een).' : 'Kalshi heeft op dit moment geen open dagmarkt voor deze artiest. Ze staan niet altijd open (tot nu toe alleen voor Ariana, Bad Bunny, Drake, Bieber, Wallen, Taylor en YoungBoy); zodra er een is, verschijnt hij hier vanzelf.'}</div>`;
+  } else if (est) {
+    const all = market.brackets.filter(b => b.floor_strike != null);
+    const margin = (est.hi - est.lo) * 0.35 + 150000;
+    const shown = kdAll ? all : all.filter(b => b.floor_strike >= est.lo - margin && b.floor_strike <= est.hi + margin);
+    const price = v => v != null ? Math.round(v * 100) + '¢' : '—';
+    const rows = (shown.length ? shown : all).map(b => {
+      const side = b.floor_strike < est.lo ? 'YES' : b.floor_strike > est.hi ? 'NO' : null;
+      const pill = side ? `<span class="kd-pill ${side}">${side}</span>` : '<span style="color:var(--muted)">onzeker</span>';
+      return `<tr><td>${esc(b.label || fmt(b.floor_strike))}</td><td class="${side === 'YES' ? 'hit' : ''}">${price(b.yes_ask)}</td><td class="${side === 'NO' ? 'hit' : ''}">${price(b.no_ask)}</td><td>${pill}</td></tr>`;
+    }).join('');
+    const age = kalshiMarkets?.fetched_at ? Math.max(0, Math.round((Date.now() - new Date(kalshiMarkets.fetched_at)) / 60000)) : null;
+    table = `<div class="hc-scroll"><table class="kd-table"><thead><tr><th>Strike</th><th>YES koop</th><th>NO koop</th><th>Model</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="hc-controls" style="margin-top:8px"><button class="hc-btn" onclick="toggleKdAll()">${kdAll ? 'Alleen strikes rond de verwachting' : `Alle ${all.length} strikes`}</button>
+      <span style="color:var(--muted)">${age != null ? `prijzen ${age} min oud` : ''}${market.close_time ? ` · sluit uiterlijk ${esc(ptShortLabel(market.close_time))}` : ''}</span></div>`;
+  }
+  el.innerHTML = `<div class="hc-controls">${buttons}</div>${card}${warn}${table}`;
 }
 
 let hcResizeTimer = null;
@@ -3004,6 +3001,7 @@ async function loadDataStatus() {
   renderDataHealth();
   renderRoll();
   if (activeView === 'health') renderHealthView();
+  if (activeView === 'daily') renderDailyView();
 }
 
 function dataHealth(key) {
@@ -3084,7 +3082,7 @@ loadDataStatus();
 // Kalshi-prijzen verversen terwijl je de Kalshi-tab open hebt staan (het bestand wordt elke
 // 5 min bijgewerkt; vroeger werd het maar 1x per paginabezoek geladen, dus bleven
 // prijzen op een openstaande pagina oud). Analysegegevens (officiele cijfers) elk half uur.
-setInterval(() => { if (!document.hidden && activeView === 'kalshi') loadKalshiMarkets(); }, 2 * 60 * 1000);
+setInterval(() => { if (!document.hidden && (activeView === 'kalshi' || activeView === 'daily')) loadKalshiMarkets(); }, 2 * 60 * 1000);
 setInterval(() => { if (!document.hidden) loadAnalysisData(); }, 30 * 60 * 1000);
 setInterval(loadDataStatus, 5 * 60 * 1000);
 setInterval(renderDataHealth, 60 * 1000);

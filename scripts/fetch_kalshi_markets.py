@@ -24,6 +24,7 @@ from datetime import datetime, timezone
 API_BASE = "https://api.elections.kalshi.com/trade-api/v2"
 SERIES_TICKER = "KXYTVIEWSW"
 MONTHLY_SERIES_TICKER = "KXYTVIEWSHIGH"
+DAILY_SERIES_TICKER = "KXYTVIEWSD"  # "Global daily views on <datum>", per artiest 1 event per dag
 OUT_FILE = "data/kalshi_markets.json"
 USER_AGENT = "Mozilla/5.0 (compatible; PersonalViewTracker/1.0)"
 
@@ -162,6 +163,36 @@ def event_end_date(event_ticker):
     return f"20{m.group(1)}-{MONTHS[m.group(2)]:02d}-{m.group(3)}"
 
 
+def fetch_daily(artists):
+    """Voegt per artiest 'daily' toe: open dag-events (oudste dag eerst). Kalshi zet
+    deze niet altijd open (en maar voor een deel van de artiesten)."""
+    by_ticker = {}
+    for e in fetch_events(DAILY_SERIES_TICKER):
+        key = artist_key_for_event_ticker(e["event_ticker"], DAILY_SERIES_TICKER)
+        date = event_end_date(e["event_ticker"])
+        if not key or not date:
+            print(f"WAARSCHUWING: dag-event niet herkend: {e['event_ticker']}")
+            continue
+        by_ticker[e["event_ticker"]] = (key, {"event_ticker": e["event_ticker"], "title": e.get("title"),
+                                              "date": date, "close_time": None, "brackets": []})
+    if not by_ticker:
+        return 0
+    for m in fetch_all_markets(DAILY_SERIES_TICKER):
+        hit = by_ticker.get(m["event_ticker"])
+        if not hit:
+            continue
+        hit[1]["close_time"] = m.get("close_time")
+        hit[1]["brackets"].append(bracket_from_market(m))
+    for key, entry in by_ticker.values():
+        entry["brackets"].sort(key=lambda b: b["floor_strike"] if b["floor_strike"] is not None else 0)
+        artists.setdefault(key, {"artist_name": (entry["title"] or "").split(":")[0].strip(), "brackets": []})
+        artists[key].setdefault("daily", []).append(entry)
+    for a in artists.values():
+        if "daily" in a:
+            a["daily"].sort(key=lambda x: x["date"])
+    return len(by_ticker)
+
+
 def main():
     events = fetch_events()
     markets = fetch_all_markets()
@@ -207,6 +238,10 @@ def main():
         artists[key] = latest
 
     fetch_monthly(artists)
+    try:
+        print(f"{fetch_daily(artists)} open dagmarkten")
+    except Exception as exc:  # week- en maandprijzen mogen hier niet op stuklopen
+        print(f"WAARSCHUWING: dagmarkten niet opgehaald: {exc}")
 
     out = {
         "series_ticker": SERIES_TICKER,
