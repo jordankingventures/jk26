@@ -356,7 +356,6 @@
       .rank { width: 22px; }
     }
     /* API-tempo: verwacht vs. werkelijk per 2 uur */
-    .badge.warn { color: #e0a030; border-color: #e0a030; }
     .roll-off.warn { color: #e0a030; font-weight: 700; }
     .roll-off.bad { color: var(--accent2); font-weight: 700; }
     /* Health Check en Kalshi Daily */
@@ -415,7 +414,6 @@
   <h1><span id="artist-name">Taylor Swift</span><span class="subtitle">View Tracker</span></h1>
   <div class="header-right">
     <span class="badge err" id="badge-health" style="display:none" onclick="switchView('kalshi')"></span>
-    <span class="badge" id="badge-roll" style="display:none" onclick="openRoll()"></span>
     <span class="badge" id="badge-updated">Laden...</span>
     <button class="info-btn" onclick="toggleInfoModal(true)" title="Hoe werkt deze tracker?">ℹ</button>
   </div>
@@ -496,13 +494,13 @@
     </details>
 
     <details>
-      <summary>7. Data-gezondheid en API-tempo (uitroeptekens)</summary>
+      <summary>7. Data-gezondheid (het uitroepteken) en API-tempo</summary>
       <ul>
         <li><b>Oranje !</b> bij een artiestknop: er zaten deze week gaten in van minimaal 2 gemiste metingen achter elkaar (zo'n 5 uur). De weekmax en dagtotalen zijn dan minder betrouwbaar.</li>
         <li><b>Rood !</b>: de laatste meting is al meer dan 3 intervallen oud (zo'n 6 uur), de data komt nu niet binnen.</li>
         <li><b>Hover</b> over de knop voor de laatste meting en het aantal gemiste metingen. Boven in beeld staat het aantal artiesten met een probleem. De melding blijft de hele week staan; maandag begint een nieuwe week.</li>
         <li><b>Let op:</b> neem geen posities op basis van een week met ontbrekende data zonder die eerst te controleren.</li>
-        <li><b>API-tempo</b>: per 2 uur wordt de toename van de API-teller vergeleken met een rollende verwachting (zelfde blok in de 7 dagen ervoor &times; weekdagfactor). Wijkt de mediaan van alle artiesten over 4 uur 15% (oranje) of 20% (rood) af, of de dag tot nu 7%, dan verschijnt <b>! API-tempo</b> rechtsboven; details staan in het tabblad Health Check. YouTube spaart soms views op en telt ze later bij. Getoetst: bij een 4-uursafwijking van 20% na 12:00 UTC-8 was 3 van de 4 keer ook de UCG-factor van die dag afwijkend; 's ochtends (UTC-8) zijn er meer loze meldingen.</li>
+        <li><b>API-tempo</b>: per 2 uur wordt de toename van de API-teller vergeleken met een rollende verwachting (zelfde blok in de 7 dagen ervoor &times; weekdagfactor). YouTube spaart soms views op en telt ze later bij; afwijkingen van 15% (oranje) of 20% (rood) zie je in het tabblad Health Check.</li>
       </ul>
     </details>
 
@@ -2755,22 +2753,6 @@ function rollInfo() {
 
 const rollNl = slot => new Date(slot * 60000).toLocaleString('nl-NL', { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Amsterdam' });
 
-function openRoll() { switchView('health'); }
-
-// Badge rechtsboven als de teller bij (bijna) alle artiesten afwijkt; details in Health Check.
-function renderRoll() {
-  const badge = document.getElementById('badge-roll');
-  if (!badge) return;
-  const info = rollInfo();
-  badge.style.display = info?.now ? '' : 'none';
-  if (!info?.now) return;
-  const v = rollCls(info.cur) ? info.cur : info.today;
-  badge.className = 'badge ' + (info.now === 'bad' ? 'err' : 'warn');
-  badge.textContent = `! API-tempo ${rollPct(v)}`;
-  badge.title = `Alle artiesten samen: laatste 4 uur ${rollPct(info.cur)}, dag tot nu ${rollPct(info.today)} t.o.v. verwachting. Klik voor Health Check.`;
-  badge.style.cursor = 'pointer';
-}
-
 // ---- Health Check: teller per 2 uur, verwacht vs. werkelijk ----
 let hcDay = null;        // gekozen UTC-8-dag (null = nieuwste)
 let hcMapOpen = false;
@@ -2999,7 +2981,6 @@ async function loadDataStatus() {
     } catch (e) { /* geen statusbestand: geen waarschuwing voor deze artiest */ }
   }));
   renderDataHealth();
-  renderRoll();
   if (activeView === 'health') renderHealthView();
   if (activeView === 'daily') renderDailyView();
 }
