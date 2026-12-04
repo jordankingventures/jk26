@@ -355,6 +355,25 @@
       .thumb img { width: 44px; height: 25px; }
       .rank { width: 22px; }
     }
+    /* API-tempo: verwacht vs. werkelijk per 2 uur */
+    .badge.warn { color: #e0a030; border-color: #e0a030; }
+    .roll-wrap { padding: 0 16px 6px; }
+    .roll-wrap details { border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 0.72rem; }
+    .roll-wrap details.warn { border-color: #e0a030; }
+    .roll-wrap details.bad { border-color: var(--accent2); }
+    .roll-wrap summary { cursor: pointer; color: var(--muted); }
+    .roll-wrap summary b { color: inherit; }
+    .roll-flag.warn { color: #e0a030; font-weight: 700; }
+    .roll-flag.bad { color: var(--accent2); font-weight: 700; }
+    .roll-line { margin-top: 8px; line-height: 1.5; }
+    .roll-scroll { overflow-x: auto; }
+    .roll-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-variant-numeric: tabular-nums; }
+    .roll-table th, .roll-table td { text-align: right; padding: 3px 6px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    .roll-table th:first-child, .roll-table td:first-child { text-align: left; }
+    .roll-table th { color: var(--muted); font-weight: 600; }
+    .roll-off.warn { color: #e0a030; font-weight: 700; }
+    .roll-off.bad { color: var(--accent2); font-weight: 700; }
+    .roll-note { color: var(--muted); margin-top: 6px; line-height: 1.45; }
   </style>
 </head>
 <body>
@@ -363,6 +382,7 @@
   <h1><span id="artist-name">Taylor Swift</span><span class="subtitle">View Tracker</span></h1>
   <div class="header-right">
     <span class="badge err" id="badge-health" style="display:none" onclick="switchView('kalshi')"></span>
+    <span class="badge" id="badge-roll" style="display:none" onclick="openRoll()"></span>
     <span class="badge" id="badge-updated">Laden...</span>
     <button class="info-btn" onclick="toggleInfoModal(true)" title="Hoe werkt deze tracker?">ℹ</button>
   </div>
@@ -441,12 +461,13 @@
     </details>
 
     <details>
-      <summary>7. Data-gezondheid (het uitroepteken)</summary>
+      <summary>7. Data-gezondheid en API-tempo (uitroeptekens)</summary>
       <ul>
         <li><b>Oranje !</b> bij een artiestknop: er zaten deze week gaten in van minimaal 2 gemiste metingen achter elkaar (zo'n 5 uur). De weekmax en dagtotalen zijn dan minder betrouwbaar.</li>
         <li><b>Rood !</b>: de laatste meting is al meer dan 3 intervallen oud (zo'n 6 uur), de data komt nu niet binnen.</li>
         <li><b>Hover</b> over de knop voor de laatste meting en het aantal gemiste metingen. Boven in beeld staat het aantal artiesten met een probleem. De melding blijft de hele week staan; maandag begint een nieuwe week.</li>
         <li><b>Let op:</b> neem geen posities op basis van een week met ontbrekende data zonder die eerst te controleren.</li>
+        <li><b>API-tempo</b>: per 2 uur wordt de toename van de API-teller vergeleken met een rollende verwachting (zelfde blok in de 7 dagen ervoor &times; weekdagfactor). Wijkt de mediaan van alle artiesten over 4 uur 15% (oranje) of 20% (rood) af, of de dag tot nu 7%, dan verschijnt <b>! API-tempo</b> rechtsboven; details staan in het Kalshi-tab. YouTube spaart soms views op en telt ze later bij. Getoetst: bij een 4-uursafwijking van 20% na 12:00 UTC-8 was 3 van de 4 keer ook de UCG-factor van die dag afwijkend; 's ochtends (UTC-8) zijn er meer loze meldingen.</li>
       </ul>
     </details>
 
@@ -604,6 +625,7 @@
     </div>
     <div id="kalshi-range" class="kalshi-range">Data ophalen...</div>
     <div id="kalshi-m-range" class="kalshi-range kalshi-range-month"></div>
+    <div id="kalshi-roll" class="roll-wrap"></div>
     <div id="kalshi-opportunities" class="kalshi-opportunities"></div>
     <div id="kalshi-body"><div class="log-empty"><div class="spinner" style="margin:0 0 8px"></div>Data ophalen...</div></div>
   </div>
@@ -2297,6 +2319,8 @@ function renderKalshiTab() {
   const weekKeys = mondayKey ? [0, 1, 2, 3, 4, 5, 6].map(i => addDaysToDateKey(mondayKey, i)).filter(k => k <= todayKeyNow()) : null;
   const weekTotals = weekKeys ? getTotalsForKeys(appData.log, weekKeys) : getWeekToDateTotals(appData.log);
 
+  renderRoll();
+
   // Maandmarkt die bij deze week hoort: de maand waarin de week eindigt.
   // Heeft de artiest die maand geen markt (bv. Drake), dan tonen we niets
   // i.p.v. een verkeerde maand.
@@ -2601,6 +2625,149 @@ let dataStatus = {};
 const DH_GAP_FACTOR = 2.5; // een gat telt vanaf 2,5 x het gebruikelijke interval (bij 2 uur: 5 uur = 2 gemiste metingen)
 const DH_BAD_FACTOR = 3;   // laatste meting ouder dan 3 x het interval = 'komt niet meer binnen'
 
+// ---- API-tempo: verwacht vs. werkelijk per 2 uur ----
+// scripts/data_status.py zet per artiest in het statusbestand per 2-uursblok de
+// werkelijke toename van de API-teller en een rollende verwachting (zelfde blok
+// afgelopen 7 dagen x weekdagfactor). Wijken (bijna) alle artiesten tegelijk af,
+// dan spaart YouTube waarschijnlijk views op of haalt ze in.
+const ROLL_WARN = 0.15;     // laatste 4 uur: oranje
+const ROLL_BAD = 0.20;      // laatste 4 uur: rood
+const ROLL_DAY_WARN = 0.07; // dag tot nu (vanaf 8 uur meten): oranje
+const ROLL_MIN_ARTISTS = 7;
+let rollOpen = false;
+
+const rollPtDay = slot => new Date(slot * 60000 - 8 * 3600000 - 60000).toISOString().slice(0, 10);
+const rollPct = v => v == null ? '—' : `${v >= 0 ? '+' : '−'}${Math.abs(v * 100).toFixed(0)}%`;
+const rollCls = v => v == null ? '' : Math.abs(v) >= ROLL_BAD ? 'bad' : Math.abs(v) >= ROLL_WARN ? 'warn' : '';
+const rollDayCls = v => v != null && Math.abs(v) >= ROLL_DAY_WARN ? 'warn' : '';
+
+function rollBlocks(key) {
+  return new Map((dataStatus[key]?.roll || []).map(([slot, actual, expected]) => [slot, { actual, expected }]));
+}
+
+// werkelijk / verwacht - 1 over een reeks blokken van 1 artiest
+function rollDev(blocks, slots) {
+  let a = 0, e = 0;
+  for (const s of slots) {
+    const b = blocks.get(s);
+    if (!b || b.actual == null || !b.expected) return null;
+    a += b.actual; e += b.expected;
+  }
+  return e ? { dev: a / e - 1, actual: a, expected: e } : null;
+}
+
+function rollMedian(values) {
+  const v = [...values].sort((a, b) => a - b), m = Math.floor(v.length / 2);
+  return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
+}
+
+function rollPlatform(all, slots) {
+  const devs = all.map(b => rollDev(b, slots)).filter(Boolean).map(r => r.dev);
+  return devs.length >= ROLL_MIN_ARTISTS ? rollMedian(devs) : null;
+}
+
+const rollLast4 = slot => [slot - 120, slot];
+const rollDaySlots = (day, upTo) => {
+  const first = Date.parse(day + 'T10:00:00Z') / 60000;
+  return Array.from({ length: 12 }, (_, i) => first + i * 120).filter(s => s <= upTo);
+};
+
+function rollInfo() {
+  const all = Object.keys(ARTISTS).map(rollBlocks).filter(b => b.size);
+  const slots = [...new Set(all.flatMap(b => [...b.keys()]))].sort((a, b) => a - b);
+  const done = slots.filter(s => all.filter(b => b.get(s)?.actual != null).length >= ROLL_MIN_ARTISTS);
+  const last = done[done.length - 1];
+  if (!last || Date.now() - last * 60000 > 6 * 3600000) return null;
+  const day = rollPtDay(last), prevDay = addDaysToDateKey(day, -1);
+  const cur = rollPlatform(all, rollLast4(last));
+  const today = rollPlatform(all, rollDaySlots(day, last));
+  // grootste 4-uursafwijking van vandaag en gisteren (gisteren heeft nog geen officieel cijfer)
+  let peak = null;
+  for (const s of done) {
+    if (rollPtDay(s) !== day && rollPtDay(s) !== prevDay) continue;
+    const v = rollPlatform(all, rollLast4(s));
+    if (v != null && (!peak || Math.abs(v) > Math.abs(peak.dev))) peak = { dev: v, slot: s };
+  }
+  // nu = wat er op dit moment speelt (badge rechtsboven); level kleurt daarnaast het
+  // paneel oranje als er vandaag of gisteren een grote piek was
+  let now = rollCls(cur);
+  if (!now && rollDayCls(today) && rollDaySlots(day, last).length >= 4) now = 'warn';
+  const level = now || (peak && Math.abs(peak.dev) >= ROLL_BAD ? 'warn' : '');
+  return { all, done, last, day, prevDay, cur, today, peak, now, level };
+}
+
+const rollNl = slot => new Date(slot * 60000).toLocaleString('nl-NL', { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Amsterdam' });
+
+function openRoll() {
+  rollOpen = true;
+  switchView('kalshi');
+  renderRoll();
+}
+
+function renderRoll() {
+  const info = rollInfo();
+  const badge = document.getElementById('badge-roll');
+  const el = document.getElementById('kalshi-roll');
+  if (badge) {
+    badge.style.display = info?.now ? '' : 'none';
+    if (info?.now) {
+      const v = rollCls(info.cur) ? info.cur : info.today;
+      badge.className = 'badge ' + (info.now === 'bad' ? 'err' : 'warn');
+      badge.textContent = `! API-tempo ${rollPct(v)}`;
+      badge.title = `Alle artiesten samen: laatste 4 uur ${rollPct(info.cur)}, dag tot nu ${rollPct(info.today)} t.o.v. verwachting. Klik voor details.`;
+      badge.style.cursor = 'pointer';
+    }
+  }
+  if (!el) return;
+  if (!info) { el.innerHTML = ''; return; }
+  const own = rollBlocks(activeArtist);
+  const factor = getUcgStats(activeArtist)?.excl?.avg ?? null;
+
+  const dayLine = day => {
+    const slots = rollDaySlots(day, info.last).filter(s => own.get(s)?.actual != null && own.get(s)?.expected);
+    if (!slots.length) return '';
+    const mine = rollDev(own, slots), plat = rollPlatform(info.all, slots);
+    const rest = rollDaySlots(day, Infinity).filter(s => s > info.last);
+    const restExp = rest.reduce((sum, s) => sum + (own.get(s)?.expected || 0), 0);
+    const complete = slots.length + rest.length === 12;
+    let extra = '';
+    if (complete) {
+      const apiDay = mine.actual + restExp;          // wat de API telde + verwachte rest
+      const expDay = mine.expected + restExp;        // puur de rollende verwachting
+      const label = rest.length ? 'Verwacht dagtotaal' : 'Dagtotaal';
+      extra = `<br>${label}: volgens de API <b>${fmt(floor1000(apiDay))}</b> · volgens rollende verwachting <b>${fmt(floor1000(expDay))}</b>`;
+      if (factor) {
+        extra += ` → × UCG: ${fmt(floor1000(apiDay * factor))} resp. ${fmt(floor1000(expDay * factor))}`;
+        if (rollDayCls(plat) || (info.peak && Math.abs(info.peak.dev) >= ROLL_BAD && rollPtDay(info.peak.slot) === day)) extra += ` · midden: <b>${fmt(floor1000((apiDay + expDay) / 2 * factor))}</b>`;
+      }
+    }
+    const nm = new Date(day + 'T12:00:00Z').toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+    return `<div class="roll-line"><b>${nm} (UTC-8)</b>, ${slots.length * 2} uur gemeten: ${esc(ARTISTS[activeArtist].label)} <span class="roll-off ${rollDayCls(mine.dev)}">${rollPct(mine.dev)}</span> · alle artiesten <span class="roll-off ${rollDayCls(plat)}">${rollPct(plat)}</span>${extra}</div>`;
+  };
+
+  const rows = info.done.slice(-12).reverse().map(s => {
+    const b = own.get(s), mine = rollDev(own, [s]);
+    const p2 = rollPlatform(info.all, [s]), p4 = rollPlatform(info.all, rollLast4(s));
+    return `<tr><td>${esc(rollNl(s - 120))}–${new Date(s * 60000).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Amsterdam' })}</td>
+      <td>${b?.actual != null ? fmt(b.actual) : '—'}</td><td>${b?.expected ? fmt(floor1000(b.expected)) : '—'}</td>
+      <td class="roll-off ${rollCls(mine?.dev)}">${rollPct(mine?.dev)}</td>
+      <td>${rollPct(p2)}</td><td class="roll-off ${rollCls(p4)}">${rollPct(p4)}</td></tr>`;
+  }).join('');
+
+  const status = info.level
+    ? `<span class="roll-flag ${info.level}">! wijkt af</span> · alle artiesten laatste 4 uur ${rollPct(info.cur)}, dag tot nu ${rollPct(info.today)}${!rollCls(info.cur) && info.peak && Math.abs(info.peak.dev) >= ROLL_BAD ? `, piek ${rollPct(info.peak.dev)} t/m ${esc(rollNl(info.peak.slot))}` : ''}`
+    : `normaal · alle artiesten laatste 4 uur ${rollPct(info.cur)}, dag tot nu ${rollPct(info.today)}`;
+
+  el.innerHTML = `<details class="${info.level}" ${rollOpen ? 'open' : ''} ontoggle="rollOpen = this.open">
+    <summary><b>API-tempo</b> (verwacht vs. werkelijk): ${status}</summary>
+    ${dayLine(info.day)}${dayLine(info.prevDay)}
+    <div class="roll-scroll"><table class="roll-table">
+      <thead><tr><th>Blok (NL-tijd)</th><th>Werkelijk</th><th>Verwacht</th><th>Verschil</th><th>Allen 2 u</th><th>Allen 4 u</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>
+    <div class="roll-note">Verwacht = zelfde 2 uur in de 7 dagen ervoor × weekdagfactor. Te laag bij (bijna) alle artiesten: YouTube telt waarschijnlijk later bij, dus eigen × UCG kan nu te laag zijn; te hoog: inhaalslag. Het kan ook echt kijkgedrag zijn (feestdag). Los is de verwachting minder nauwkeurig dan eigen × UCG (3,8% vs 1,8%); op afwijkende dagen zat het midden van beide er het dichtst bij (3,3% vs 4,0%).</div>
+  </details>`;
+}
+
 async function loadDataStatus() {
   await Promise.all(Object.keys(ARTISTS).map(async k => {
     try {
@@ -2609,6 +2776,7 @@ async function loadDataStatus() {
     } catch (e) { /* geen statusbestand: geen waarschuwing voor deze artiest */ }
   }));
   renderDataHealth();
+  renderRoll();
 }
 
 function dataHealth(key) {

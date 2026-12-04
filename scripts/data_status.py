@@ -3,7 +3,10 @@ YouTube View Tracker -- data_status.py
 Schrijft per artiest een klein bestand data/<artiest>_status.json met de
 tijdstippen (unix-minuten) van de metingen uit de laatste 10 dagen, zodat de
 pagina (index.html) kan laten zien als er metingen ontbreken -- zonder per
-artiest het grote data-bestand te hoeven laden. Wordt door fetch_views.py na
+artiest het grote data-bestand te hoeven laden. Bevat ook "roll": per blok van
+2 uur de werkelijke toename van de API-teller en wat een rollende verwachting
+voorspelde (zie rolling_blocks), waarmee de pagina waarschuwt als YouTube
+views lijkt op te sparen of in te halen. Wordt door fetch_views.py na
 elke geslaagde run bijgewerkt; blijft een artiest uitvallen, dan blijft het
 bestand staan en ziet de pagina aan de oude laatste meting dat er iets mis is.
 
@@ -13,6 +16,7 @@ CLI (eenmalig/handmatig voor alle artiesten):  python3 scripts/data_status.py
 import glob
 import json
 import os
+import statistics
 from datetime import datetime, timedelta, timezone
 
 KEEP_DAYS = 10
@@ -20,6 +24,113 @@ KEEP_DAYS = 10
 
 def status_path(data_file):
     return data_file.replace("_data.json", "_status.json")
+
+
+# --- Rollende verwachting per 2 uur ------------------------------------------
+# Verwacht(blok) = mediaan van hetzelfde kloktijdblok in de 7 dagen ervoor x een
+# weekdagfactor (hoe die weekdag zich de afgelopen 4 weken verhield tot de 7
+# dagen ervoor). Getoetst (dec 2026): mediaan 6% fout per 4 uur, 3% per dag --
+# goed genoeg om afwijkingen te signaleren, niet om eigen x UCG te vervangen.
+SLOT = timedelta(hours=2)
+PT_OFFSET = timedelta(hours=8)
+
+
+def _cumulative(log):
+    """Aaneengesloten reeksen (tijd, opgetelde delta_hour); een gat > 4 u breekt de reeks."""
+    entries = []
+    for e in log:
+        try:
+            t = datetime.strptime(e["ts"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        except (KeyError, ValueError):
+            continue
+        entries.append((t, e.get("delta_hour")))
+    segments, cur, total, prev = [], [], 0, None
+    for t, delta in sorted(entries, key=lambda x: x[0]):
+        if prev is None or t - prev > timedelta(hours=4) or delta is None:
+            if len(cur) > 1:
+                segments.append(cur)
+            cur, total = [(t, 0)], 0
+        else:
+            total += delta
+            cur.append((t, total))
+        prev = t
+    if len(cur) > 1:
+        segments.append(cur)
+    return segments
+
+
+def _value_at(segments, slot):
+    """(reeksnummer, tellerstand) op een heel even uur: de meting vlak erbij
+    (cron draait op :01), anders lineair tussen de twee omliggende metingen."""
+    for n, seg in enumerate(segments):
+        if seg[0][0] - timedelta(minutes=15) > slot or seg[-1][0] + timedelta(minutes=5) < slot:
+            continue
+        near = min(seg, key=lambda p: abs(p[0] - slot))
+        if -timedelta(minutes=5) <= near[0] - slot <= timedelta(minutes=15):
+            return n, near[1]
+        for (t0, v0), (t1, v1) in zip(seg, seg[1:]):
+            if t0 <= slot <= t1:
+                return n, v0 + (v1 - v0) * ((slot - t0) / (t1 - t0))
+    return None
+
+
+def _pt_day(slot):
+    """UTC-8-dag waar een blok (aangeduid met zijn eindtijd) in valt."""
+    return (slot - PT_OFFSET - timedelta(minutes=1)).date()
+
+
+def rolling_blocks(log, now=None):
+    """[[eindtijd blok (unix-minuten), werkelijk of None, verwacht of None], ...]
+    voor de vorige twee en de huidige UTC-8-dag (inclusief de nog komende
+    blokken van vandaag, met alleen een verwachting)."""
+    now = now or datetime.now(timezone.utc)
+    segments = _cumulative(log)
+    if not segments:
+        return []
+    start = segments[0][0][0]
+    slot = start.replace(hour=start.hour - start.hour % 2, minute=0, second=0, microsecond=0)
+    blocks = {}
+    while slot <= now + timedelta(minutes=5):
+        a, b = _value_at(segments, slot - SLOT), _value_at(segments, slot)
+        if a and b and a[0] == b[0]:
+            blocks[slot] = b[1] - a[1]
+        slot += SLOT
+
+    per_day = {}
+    for t, v in blocks.items():
+        per_day.setdefault(_pt_day(t), []).append(v)
+    day_total = {d: sum(v) for d, v in per_day.items() if len(v) == 12}
+
+    def weekday_factor(day):
+        ratios = []
+        for w in range(1, 5):
+            d = day - timedelta(days=7 * w)
+            base = [day_total[x] for x in (d - timedelta(days=i) for i in range(1, 8)) if x in day_total]
+            if d in day_total and len(base) >= 5:
+                ratios.append(day_total[d] / statistics.median(base))
+        return statistics.median(ratios) if len(ratios) >= 2 else 1.0
+
+    def expected(t):
+        day = _pt_day(t)
+        # voor de hele dag dezelfde 7 voorgaande dagen (ook voor blokken die nog komen)
+        hist = [blocks.get(t - timedelta(days=i)) for i in range(1, 8)]
+        hist = [x for x in hist if x is not None]
+        if len(hist) < 5:
+            return None
+        return statistics.median(hist) * weekday_factor(day)
+
+    today = (now - PT_OFFSET).date()
+    first_day = today - timedelta(days=2)
+    t = datetime(first_day.year, first_day.month, first_day.day, 10, tzinfo=timezone.utc)
+    end = datetime(today.year, today.month, today.day, 8, tzinfo=timezone.utc) + timedelta(days=1)
+    out = []
+    while t <= end:
+        actual, exp = blocks.get(t), expected(t)
+        out.append([int(t.timestamp() // 60),
+                    None if actual is None else int(round(actual)),
+                    None if exp is None else int(round(exp))])
+        t += SLOT
+    return out
 
 
 def write_status(data_file, log):
@@ -35,7 +146,12 @@ def write_status(data_file, log):
             minutes.append(int(t.timestamp() // 60))
     minutes.sort()
     with open(status_path(data_file), "w") as f:
-        json.dump({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "ts": minutes}, f, separators=(",", ":"))
+        try:
+            roll = rolling_blocks(log, now)
+        except Exception as exc:  # de meting zelf mag hier nooit op stuklopen
+            print(f"rollende verwachting overgeslagen: {exc}")
+            roll = []
+        json.dump({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "ts": minutes, "roll": roll}, f, separators=(",", ":"))
         f.write("\n")
     return len(minutes)
 
