@@ -79,10 +79,11 @@ def _pt_day(slot):
     return (slot - PT_OFFSET - timedelta(minutes=1)).date()
 
 
-def rolling_blocks(log, now=None):
-    """[[eindtijd blok (unix-minuten), werkelijk of None, verwacht of None], ...]
-    voor de vorige twee en de huidige UTC-8-dag (inclusief de nog komende
-    blokken van vandaag, met alleen een verwachting)."""
+def rolling_blocks(log, now=None, days=14):
+    """[[eindtijd blok (unix-minuten), werkelijk, verwacht, laag, hoog], ...] (None
+    waar onbekend) voor de laatste `days` UTC-8-dagen, inclusief de nog komende
+    blokken van vandaag (alleen een verwachting). laag/hoog = de 2e en 6e van de
+    7 vergelijkingsdagen (x weekdagfactor): de normale spreiding."""
     now = now or datetime.now(timezone.utc)
     segments = _cumulative(log)
     if not segments:
@@ -114,21 +115,21 @@ def rolling_blocks(log, now=None):
         day = _pt_day(t)
         # voor de hele dag dezelfde 7 voorgaande dagen (ook voor blokken die nog komen)
         hist = [blocks.get(t - timedelta(days=i)) for i in range(1, 8)]
-        hist = [x for x in hist if x is not None]
+        hist = sorted(x for x in hist if x is not None)
         if len(hist) < 5:
             return None
-        return statistics.median(hist) * weekday_factor(day)
+        f = weekday_factor(day)
+        return statistics.median(hist) * f, hist[1] * f, hist[-2] * f
 
     today = (now - PT_OFFSET).date()
-    first_day = today - timedelta(days=2)
+    first_day = today - timedelta(days=days - 1)
     t = datetime(first_day.year, first_day.month, first_day.day, 10, tzinfo=timezone.utc)
     end = datetime(today.year, today.month, today.day, 8, tzinfo=timezone.utc) + timedelta(days=1)
     out = []
     while t <= end:
         actual, exp = blocks.get(t), expected(t)
-        out.append([int(t.timestamp() // 60),
-                    None if actual is None else int(round(actual)),
-                    None if exp is None else int(round(exp))])
+        out.append([int(t.timestamp() // 60)] +
+                   [None if v is None else int(round(v)) for v in (actual, *(exp or (None, None, None)))])
         t += SLOT
     return out
 
