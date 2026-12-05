@@ -358,25 +358,24 @@
     /* API-tempo: verwacht vs. werkelijk per 2 uur */
     .roll-off.warn { color: #e0a030; font-weight: 700; }
     .roll-off.bad { color: var(--accent2); font-weight: 700; }
-    /* Health Check en Kalshi Daily */
+    /* Health Check */
     .hc-body { padding: 10px 14px 14px; font-size: 0.74rem; }
     .hc-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
     .hc-controls select, .hc-btn { background: var(--surface2); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 5px 9px; font: inherit; cursor: pointer; }
     .hc-btn.active { border-color: var(--accent); color: #fff; background: var(--accent); }
     .hc-btn:disabled { opacity: 0.35; cursor: default; }
     .hc-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-    .hc-tile, .kd-card { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; background: var(--surface2); }
-    .hc-tile .k, .kd-card .k { color: var(--muted); font-size: 0.64rem; text-transform: uppercase; letter-spacing: .04em; }
+    .hc-tile { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; background: var(--surface2); }
+    .hc-tile .k { color: var(--muted); font-size: 0.64rem; text-transform: uppercase; letter-spacing: .04em; }
     .hc-tile .v { font-size: 1.05rem; font-weight: 700; margin-top: 2px; }
-    .hc-tile .s, .kd-card .s { color: var(--muted); font-size: 0.66rem; margin-top: 2px; }
-    .kd-card { margin-bottom: 10px; }
-    .kd-card .v { font-size: 1.7rem; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
-    .kd-card .r { font-size: 0.9rem; font-weight: 600; }
-    .kd-card .r span { color: var(--muted); font-size: 0.66rem; font-weight: 400; margin-left: 6px; }
+    .hc-tile .s { color: var(--muted); font-size: 0.66rem; margin-top: 2px; }
     .hc-verdict { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; line-height: 1.6; }
-    .hc-verdict.ok { color: var(--green); }
-    .hc-verdict.warn { border-color: #e0a030; color: #e0a030; }
-    .hc-verdict.bad { border-color: var(--accent2); color: var(--accent2); }
+    .hc-verdict .t { font-weight: 700; font-size: 0.9rem; }
+    .hc-verdict .e { margin-top: 2px; }
+    .hc-verdict .w { color: var(--muted); margin-top: 4px; }
+    .hc-verdict.ok { border-color: var(--green); } .hc-verdict.ok .t { color: var(--green); }
+    .hc-verdict.warn { border-color: #e0a030; } .hc-verdict.warn .t { color: #e0a030; }
+    .hc-verdict.bad { border-color: var(--accent2); } .hc-verdict.bad .t { color: var(--accent2); }
     .hc-legend { display: flex; gap: 12px; flex-wrap: wrap; color: var(--muted); margin-bottom: 4px; }
     .hc-legend i { display: inline-block; width: 16px; height: 0; vertical-align: middle; margin-right: 5px; }
     .hc-chart { position: relative; }
@@ -396,15 +395,6 @@
     .hc-map tr.sel td.day { color: var(--accent); font-weight: 700; }
     .hc-map td.tot { font-weight: 700; }
     .hc-note { color: var(--muted); margin-top: 8px; line-height: 1.5; }
-    .kd-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-    .kd-table th, .kd-table td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--border); }
-    .kd-table th:first-child, .kd-table td:first-child { text-align: left; }
-    .kd-table th { color: var(--muted); font-weight: 600; font-size: 0.64rem; text-transform: uppercase; }
-    .kd-table td.hit { font-weight: 700; color: var(--green); }
-    .kd-pill { border: 1px solid var(--green); color: var(--green); border-radius: 999px; padding: 1px 8px; font-size: 0.64rem; font-weight: 700; }
-    .kd-pill.NO { border-color: var(--accent2); color: var(--accent2); }
-    .tab[data-view="daily"] { color: var(--green); border-color: var(--green); }
-    .tab[data-view="daily"]:hover, .tab[data-view="daily"].active { color: #0f0f13; background: var(--green); border-color: var(--green); }
   </style>
 </head>
 <body>
@@ -483,8 +473,7 @@
     <details>
       <summary>6. De tabbladen</summary>
       <ul>
-        <li><b>Health Check</b>: per dag de toename van de API-teller per 2 uur, werkelijk tegen verwacht, met een kort oordeel; inklapbaar het overzicht van de laatste 14 dagen.</li>
-        <li><b>Kalshi Daily</b>: dagmarkten (reeks KXYTVIEWSD) naast de verwachting voor die dag: officieel als bekend, anders (API-teller tot nu + verwachte rest) &times; UCG met een range die in de toets 8 van de 10 keer klopte; voor morgen het weekpatroon. Strikes onder de range krijgen YES, erboven NO.</li>
+        <li><b>Health Check</b>: per dag de toename van de API-teller per 2 uur, werkelijk tegen verwacht (verwacht = alleen de gekozen artiest: zelfde blok in de 7 dagen ervoor &times; eigen weekdagfactor). Het oordeel kijkt vooral naar het dagtotaal van alle artiesten samen: opgespaarde views vrijgegeven (eigen &times; UCG waarschijnlijk te hoog), views die achterblijven (mogelijk te laag), verschuiving binnen de dag of een normale dag. Inklapbaar: de laatste 14 dagen.</li>
         <li><b>Log:</b> de metingen, het dagtotaal per dag en de videolijst per kanaal.</li>
         <li><b>Voorspelling:</b> de UCG-factor met historie, en "Deze week bekend &amp; voorspeld" (officieel, eigen counter &times; UCG als range, gecombineerd en weekpatroon per dag).</li>
         <li><b>Kalshi:</b> live marktprijzen voor week en maand, met jouw range (min&ndash;max UCG) en de gecombineerde schatting. Strikes buiten je range worden uitgelicht: onder je minimum een YES, boven je maximum een NO. Het maximum kan alleen stijgen, dus een YES onder je ondergrens is veiliger dan een NO, en een NO zegt pas iets na vrijdag/zaterdag.</li>
@@ -562,7 +551,6 @@
     <button class="tab view-tab" data-view="health" onclick="switchView('health')">Health Check</button>
     <button class="tab view-tab" data-view="prediction" onclick="switchView('prediction')">Voorspelling</button>
     <button class="tab view-tab" data-view="kalshi" onclick="switchView('kalshi')">Kalshi</button>
-    <button class="tab view-tab" data-view="daily" onclick="switchView('daily')">Kalshi Daily</button>
     <!-- Tijdelijk verborgen op verzoek van Joris (nog niet klaar voor gebruik) -- logica/rendering blijft intact, alleen de tab-knop is uit. Terugzetten: style="display:none" hieronder verwijderen. -->
     <button class="tab view-tab" data-view="orders" onclick="switchView('orders')" style="display:none">Orders</button>
   </div>
@@ -656,13 +644,6 @@
   <div class="log-wrap">
     <div class="log-header"><h2>Health Check &mdash; teller per 2 uur</h2></div>
     <div id="health-body" class="hc-body"><div class="log-empty">Data ophalen...</div></div>
-  </div>
-</div>
-
-<div id="daily-view" style="display:none">
-  <div class="log-wrap">
-    <div class="log-header"><h2>Kalshi Daily &mdash; dagmarkten</h2></div>
-    <div id="daily-body" class="hc-body"><div class="log-empty">Data ophalen...</div></div>
   </div>
 </div>
 
@@ -897,8 +878,6 @@ function switchArtist(key) {
   document.getElementById('artist-name').textContent = ARTISTS[key].label;
   renderDataHealth();
   if (activeView === 'health') renderHealthView();
-  if (activeView === 'daily') renderDailyView(); // toont 'Data ophalen' tot het log er is
-  kdDay = null; kdAll = false; // andere artiest: andere open dagmarkten
   collapsedOrderDays = null; // andere artiest kan andere datums hebben -- opnieuw op de default (alleen nieuwste open) laten initialiseren
   if (activeView === 'orders') renderOrders();
 
@@ -906,7 +885,7 @@ function switchArtist(key) {
   if (cached) {
     appData = cached.appData; collapsedDays = cached.collapsedDays; collapsedWeeks = cached.collapsedWeeks;
     collapsedOlder = cached.collapsedOlder; collapsedChannels = cached.collapsedChannels;
-    if (appData) { renderLog(); renderTable(); if (activeView === 'prediction') renderPrediction(); if (activeView === 'kalshi') renderKalshiTab(); if (activeView === 'daily') renderDailyView(); }
+    if (appData) { renderLog(); renderTable(); if (activeView === 'prediction') renderPrediction(); if (activeView === 'kalshi') renderKalshiTab(); if (activeView === 'health') renderHealthView(); }
   } else {
     appData = null; collapsedDays = null; collapsedWeeks = null; collapsedOlder = true; collapsedChannels = null;
     document.getElementById('log-body').innerHTML = '<div class="log-empty"><div class="spinner" style="margin:0 0 8px"></div>Data ophalen...</div>';
@@ -935,7 +914,7 @@ async function loadData() {
     renderTable();
     if (activeView === 'prediction') renderPrediction();
     if (activeView === 'kalshi') renderKalshiTab();
-    if (activeView === 'daily') renderDailyView();
+    if (activeView === 'health') renderHealthView();
     const b = document.getElementById('badge-updated');
     // Toon tijdstip van meest recente server-run
     const lastTs = appData.log?.[0]?.ts;
@@ -1323,8 +1302,6 @@ function switchView(view) {
   document.getElementById('log-view').style.display = view === 'log' ? '' : 'none';
   document.getElementById('health-view').style.display = view === 'health' ? '' : 'none';
   if (view === 'health') renderHealthView();
-  document.getElementById('daily-view').style.display = view === 'daily' ? '' : 'none';
-  if (view === 'daily') { renderDailyView(); loadKalshiMarkets(); }
   document.getElementById('prediction-view').style.display = view === 'prediction' ? '' : 'none';
   document.getElementById('kalshi-view').style.display = view === 'kalshi' ? '' : 'none';
   document.getElementById('orders-view').style.display = view === 'orders' ? '' : 'none';
@@ -2297,7 +2274,6 @@ async function loadAnalysisData() {
     if (resp.ok) analysisData = await resp.json();
   } catch (err) { /* niet kritiek voor de rest van de pagina -- stil negeren */ }
   if (activeView === 'prediction') renderPrediction();
-  if (activeView === 'daily') renderDailyView();
 }
 
 // kalshi_markets.json (live weekly-views-marktprijzen, door
@@ -2309,7 +2285,6 @@ async function loadKalshiMarkets() {
     if (resp.ok) kalshiMarkets = await resp.json();
   } catch (err) { /* niet kritiek voor de rest van de pagina -- stil negeren */ }
   if (activeView === 'kalshi' && appData) renderKalshiTab();
-  if (activeView === 'daily') renderDailyView();
 }
 
 // kalshi_state.json bestaat pas zodra de kalshi_taylor.yml workflow voor het
@@ -2726,30 +2701,6 @@ const rollDaySlots = (day, upTo) => {
   return Array.from({ length: 12 }, (_, i) => first + i * 120).filter(s => s <= upTo);
 };
 
-function rollInfo() {
-  const all = Object.keys(ARTISTS).map(rollBlocks).filter(b => b.size);
-  const slots = [...new Set(all.flatMap(b => [...b.keys()]))].sort((a, b) => a - b);
-  const done = slots.filter(s => all.filter(b => b.get(s)?.actual != null).length >= ROLL_MIN_ARTISTS);
-  const last = done[done.length - 1];
-  if (!last || Date.now() - last * 60000 > 6 * 3600000) return null;
-  const day = rollPtDay(last), prevDay = addDaysToDateKey(day, -1);
-  const cur = rollPlatform(all, rollLast4(last));
-  const today = rollPlatform(all, rollDaySlots(day, last));
-  // grootste 4-uursafwijking van vandaag en gisteren (gisteren heeft nog geen officieel cijfer)
-  let peak = null;
-  for (const s of done) {
-    if (rollPtDay(s) !== day && rollPtDay(s) !== prevDay) continue;
-    const v = rollPlatform(all, rollLast4(s));
-    if (v != null && (!peak || Math.abs(v) > Math.abs(peak.dev))) peak = { dev: v, slot: s };
-  }
-  // nu = wat er op dit moment speelt (badge rechtsboven); level kleurt daarnaast het
-  // paneel oranje als er vandaag of gisteren een grote piek was
-  let now = rollCls(cur);
-  if (!now && rollDayCls(today) && rollDaySlots(day, last).length >= 4) now = 'warn';
-  const level = now || (peak && Math.abs(peak.dev) >= ROLL_BAD ? 'warn' : '');
-  return { all, done, last, day, prevDay, cur, today, peak, now, level };
-}
-
 const rollNl = slot => new Date(slot * 60000).toLocaleString('nl-NL', { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Amsterdam' });
 
 // ---- Health Check: teller per 2 uur, verwacht vs. werkelijk ----
@@ -2768,6 +2719,52 @@ function hcRows(key) {
 
 function setHcDay(d) { hcDay = d; renderHealthView(); }
 
+// Oordeel per dag. Getoetst op 83 dagen (sep t/m 2 dec 2026): het DAGtotaal van alle artiesten
+// samen zegt het meest over de UCG-factor van die dag (losse blokken nauwelijks).
+//  - dag binnen +-3%: factor in 46 van 60 dagen normaal, ook met grote losse blokken
+//  - dag >= +3%: factor nooit hoger; in 6 van 12 dagen lager (gem. -1,6%)
+//  - dag >= +5% met piekblok >= +35%: factor in 3 van 3 dagen 3 tot 5% lager (opgespaarde views)
+//  - dag <= -3%: factor in 6 van 11 dagen hoger (gem. +2%)
+function hcVerdict(day, nMeasured, ownDev, allDev, pts) {
+  if (allDev == null || nMeasured < 4) {
+    return { cls: '', title: 'Nog te vroeg voor een oordeel', effect: 'nog niet te zeggen', why: `Pas ${nMeasured * 2} uur gemeten; losse blokken schommelen te veel.` };
+  }
+  const complete = nMeasured === 12;
+  const peak = Math.max(...pts.filter(p => p.actual != null && p.all != null).map(p => p.all));
+  const swing = pts.some(p => p.actual != null && rollCls(p.all));
+  let v;
+  if (allDev >= 0.05 && peak >= 0.35) {
+    v = { cls: 'bad', title: 'Opgespaarde views vrijgegeven', effect: 'waarschijnlijk te HOOG',
+      why: `Alle artiesten ${rollPct(allDev)} met een piek van ${rollPct(peak)}: een deel van deze views hoort bij eerdere dagen. Op de 3 vergelijkbare dagen viel de UCG-factor 3 tot 5% lager uit.` };
+  } else if (allDev >= 0.03) {
+    v = { cls: 'warn', title: 'Hoger dan verwacht', effect: 'mogelijk iets te hoog',
+      why: `Alle artiesten ${rollPct(allDev)} zonder scherpe piek: kan echt kijkgedrag zijn. Op zulke dagen was de factor de helft van de keren lager, nooit hoger.` };
+  } else if (allDev <= -0.03) {
+    v = { cls: 'warn', title: 'Views blijven achter', effect: 'mogelijk te LAAG',
+      why: `Alle artiesten ${rollPct(allDev)}: YouTube houdt waarschijnlijk views vast. Op zulke dagen viel de factor in 6 van 11 gevallen hoger uit.` };
+  } else if (swing) {
+    v = { cls: 'ok', title: 'Verschuiving binnen de dag', effect: 'betrouwbaar',
+      why: `Er zijn afwijkende blokken, maar samen komt de dag op ${rollPct(allDev)} uit. In 46 van 60 zulke dagen was de factor normaal.` };
+  } else {
+    v = { cls: 'ok', title: '&#10003; Normale dag', effect: 'betrouwbaar', why: `Alle artiesten ${rollPct(allDev)} ten opzichte van verwacht, zonder opvallende blokken.` };
+  }
+  if (!complete) {
+    // alleen de lopende dag is een tussenstand; bij oudere dagen ontbreken er blokken
+    if (rollDaySlots(day, Infinity)[11] * 60000 > Date.now() - 4 * 3600000) v.title = `Tussenstand na ${nMeasured * 2} uur: ${v.title}`;
+    else v.why += `<br>Let op: van deze dag zijn maar ${nMeasured * 2} van de 24 uur vergelijkbaar.`;
+  }
+  // eigen oorzaak bij deze artiest
+  const releases = appData?.videos ? computeReleaseDays(appData.videos) : new Set();
+  const release = releases.has(day) || releases.has(addDaysToDateKey(day, -1));
+  if (ownDev != null && Math.abs(ownDev - allDev) >= 0.15) {
+    v.why += `<br><b>Deze artiest wijkt zelf af (${rollPct(ownDev)})</b>${release ? ': er is net een release. Dat is echt kijkgedrag, maar Global Charts verwerkt nieuwe video&rsquo;s later, dus de factor valt dan meestal lager uit.' : ': kijk naar een eigen oorzaak (nieuws, viraal nummer).'}`;
+    if (release && ownDev > 0) { v.effect = 'waarschijnlijk te HOOG (release)'; v.cls = 'bad'; }
+  } else if (release) {
+    v.why += '<br>Let op: net een release bij deze artiest; de factor valt dan meestal lager uit.';
+  }
+  return v;
+}
+
 function renderHealthView() {
   const el = document.getElementById('health-body');
   if (!el) return;
@@ -2783,13 +2780,7 @@ function renderHealthView() {
   const tot = rollDev(own, measured), totAll = rollPlatform(all, measured);
   const complete = measured.length === 12;
 
-  const platform = pts.filter(p => rollCls(p.all));
-  const only = pts.filter(p => rollCls(p.dev) && !rollCls(p.all));
-  const items = (list, key) => list.map(p => `${hcHH(p.s)} (${rollPct(p[key])})`).join(', ');
-  let verdict = '', cls = '';
-  if (platform.length) { cls = platform.some(p => rollCls(p.all) === 'bad') ? 'bad' : 'warn'; verdict = `! Bij alle artiesten afwijkend: ${items(platform, 'all')}`; }
-  if (only.length) { cls = cls || 'warn'; verdict += `${verdict ? '<br>' : '! '}Alleen bij deze artiest: ${items(only, 'dev')}`; }
-  if (!verdict) { cls = 'ok'; verdict = '&#10003; Normaal patroon'; }
+  const verdict = hcVerdict(day, measured.length, tot?.dev ?? null, totAll, pts);
 
   const tile = (k, v, sub, c = '') => `<div class="hc-tile"><div class="k">${k}</div><div class="v roll-off ${c}">${v}</div><div class="s">${sub}</div></div>`;
   el.innerHTML = `<div class="hc-controls">
@@ -2801,11 +2792,14 @@ function renderHealthView() {
       ${tile(complete ? 'Dagtotaal' : `Eerste ${measured.length * 2} uur`, tot ? fmt(floor1000(tot.actual)) : '—', tot ? `${rollPct(tot.dev)} t.o.v. verwacht` : '', rollDayCls(tot?.dev))}
       ${tile('Alle artiesten', rollPct(totAll), 't.o.v. verwacht', rollDayCls(totAll))}
     </div>
-    <div class="hc-verdict ${cls}">${verdict}</div>
+    <div class="hc-verdict ${verdict.cls}"><div class="t">${verdict.title}</div>
+      <div class="e">Eigen &times; UCG voor deze dag: <b>${verdict.effect}</b></div>
+      <div class="w">${verdict.why}</div></div>
     <div class="hc-legend">
       <span><i style="border-top:2px solid ${HC_ACTUAL}"></i>werkelijk</span>
       <span><i style="border-top:2px dashed ${HC_EXPECT}"></i>verwacht</span>
       <span><i style="height:9px;background:rgba(169,169,200,0.18)"></i>normaal</span>
+      <span>verwacht = op basis van alleen ${esc(ARTISTS[activeArtist].label)}</span>
     </div>
     <div class="hc-chart" id="hc-line"></div>
     <details class="hc-more" ${hcMapOpen ? 'open' : ''} ontoggle="hcMapOpen = this.open">
@@ -2872,94 +2866,6 @@ function hcHeatmap(own, all, days, selected) {
   return `<table class="hc-map"><thead><tr><th style="text-align:left">Dag</th>${head}<th>Dag</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
-// ---- Kalshi Daily: dagmarkten (KXYTVIEWSD) naast de verwachting voor die dag ----
-let kdDay = null, kdAll = false;
-// Getoetst (dec 2026, 818 schone artiest-dagen): na X uur meten valt het officiele dagtotaal
-// in 8 van de 10 gevallen binnen deze marge rond (API tot nu + verwachte rest) x UCG.
-const KD_MARGIN = [[0, 0.053], [4, 0.052], [8, 0.047], [12, 0.044], [16, 0.037], [20, 0.032], [24, 0.029]];
-function kdMargin(hours) {
-  for (let i = 1; i < KD_MARGIN.length; i++) {
-    const [h0, m0] = KD_MARGIN[i - 1], [h1, m1] = KD_MARGIN[i];
-    if (hours <= h1) return m0 + (m1 - m0) * (hours - h0) / (h1 - h0);
-  }
-  return KD_MARGIN[KD_MARGIN.length - 1][1];
-}
-
-function setKdDay(d) { kdDay = d; renderDailyView(); }
-function toggleKdAll() { kdAll = !kdAll; renderDailyView(); }
-
-function kdEstimate(day) {
-  const official = officialByDate(activeArtist).get(day);
-  if (official != null) return { kind: 'official', mid: official, lo: official, hi: official, note: 'officieel cijfer van YouTube Charts' };
-  const factor = getUcgStats(activeArtist)?.excl?.avg;
-  const today = todayKeyNow();
-  const monday = mondayKeyOf(day);
-  const keys = [0, 1, 2, 3, 4, 5, 6].map(i => addDaysToDateKey(monday, i)).filter(k => k <= today);
-  const row = weekForecastData(activeArtist, getTotalsForKeys(appData.log, keys), monday).find(d => d.key === day);
-  const pattern = row?.weekpattern || row?.wp || null;
-  if (day <= today && factor) {
-    const own = rollBlocks(activeArtist);
-    let sum = 0, hours = 0, ok = true;
-    for (const s of rollDaySlots(day, Infinity)) {
-      const b = own.get(s);
-      if (b?.actual != null) { sum += b.actual; hours += 2; }
-      else if (b?.expected) sum += b.expected;
-      else ok = false;
-    }
-    if (ok && sum) {
-      const mid = sum * factor, m = kdMargin(hours);
-      return { kind: 'api', mid, lo: mid * (1 - m), hi: mid * (1 + m), hours, pattern,
-        note: hours >= 24 ? `eigen counter (hele dag) &times; UCG ${factor.toFixed(2)}` : `API-teller van ${hours} uur + verwachte rest &times; UCG ${factor.toFixed(2)}`,
-        range: '8 van de 10 keer binnen deze range' };
-    }
-  }
-  return pattern ? { kind: 'pattern', mid: pattern.mid, lo: pattern.lo, hi: pattern.hi, note: 'weekpatroon (de dag is nog niet begonnen)', range: 'spreiding van het weekpatroon' } : null;
-}
-
-function renderDailyView() {
-  const el = document.getElementById('daily-body');
-  if (!el) return;
-  if (!appData?.log?.length) { el.innerHTML = '<div class="log-empty">Data ophalen...</div>'; return; }
-  predictionReleaseDays = computeReleaseDays(appData.videos);
-  const markets = (kalshiMarkets?.artists?.[activeArtist]?.daily || []).filter(m => !m.close_time || new Date(m.close_time) > new Date());
-  const today = todayKeyNow(), official = officialByDate(activeArtist);
-  const own = [addDaysToDateKey(today, -1), today, addDaysToDateKey(today, 1)].filter(d => d === today || !official.has(d));
-  const days = [...new Set([...markets.map(m => m.date), ...own])].sort();
-  const firstOpen = markets.find(m => !official.has(m.date))?.date;
-  const day = days.includes(kdDay) ? kdDay : (firstOpen || today);
-  const market = markets.find(m => m.date === day);
-  const est = kdEstimate(day);
-
-  const buttons = days.map(d => `<button class="hc-btn ${d === day ? 'active' : ''}" onclick="setKdDay('${d}')">${hcDayLabel(d)}${d === today ? ' (vandaag)' : ''}${markets.some(m => m.date === d) ? ' •' : ''}</button>`).join('');
-  const M = v => (floor1000(v) / 1e6).toFixed(2).replace('.', ',') + 'M';
-  const card = !est ? '<div class="log-empty">Nog geen verwachting voor deze dag.</div>' : `<div class="kd-card">
-      <div class="k">${est.kind === 'official' ? 'Uitslag' : 'Verwachting'} ${hcDayLabel(day)}</div>
-      <div class="v">${fmt(floor1000(est.mid))}</div>
-      ${est.kind === 'official' ? '' : `<div class="r">${M(est.lo)} – ${M(est.hi)} <span>${est.range}</span></div>`}
-      <div class="s">${est.note}${est.kind === 'api' && est.pattern && est.hours < 24 ? ` · weekpatroon: ${M(est.pattern.mid)}` : ''}</div>
-    </div>`;
-
-  let table = '';
-  if (!market) {
-    table = `<div class="hc-note">${markets.length ? 'Voor deze dag staat geen dagmarkt open (dagen met • hebben er een).' : 'Kalshi heeft op dit moment geen open dagmarkt voor deze artiest. Ze staan niet altijd open (tot nu toe alleen voor Ariana, Bad Bunny, Drake, Bieber, Wallen, Taylor en YoungBoy); zodra er een is, verschijnt hij hier vanzelf.'}</div>`;
-  } else if (est) {
-    const all = market.brackets.filter(b => b.floor_strike != null);
-    const margin = (est.hi - est.lo) * 0.35 + 150000;
-    const shown = kdAll ? all : all.filter(b => b.floor_strike >= est.lo - margin && b.floor_strike <= est.hi + margin);
-    const price = v => v != null ? Math.round(v * 100) + '¢' : '—';
-    const rows = (shown.length ? shown : all).map(b => {
-      const side = b.floor_strike < est.lo ? 'YES' : b.floor_strike > est.hi ? 'NO' : null;
-      const pill = side ? `<span class="kd-pill ${side}">${side}</span>` : '<span style="color:var(--muted)">onzeker</span>';
-      return `<tr><td>${esc(b.label || fmt(b.floor_strike))}</td><td class="${side === 'YES' ? 'hit' : ''}">${price(b.yes_ask)}</td><td class="${side === 'NO' ? 'hit' : ''}">${price(b.no_ask)}</td><td>${pill}</td></tr>`;
-    }).join('');
-    const age = kalshiMarkets?.fetched_at ? Math.max(0, Math.round((Date.now() - new Date(kalshiMarkets.fetched_at)) / 60000)) : null;
-    table = `<div class="hc-scroll"><table class="kd-table"><thead><tr><th>Strike</th><th>YES koop</th><th>NO koop</th><th>Model</th></tr></thead><tbody>${rows}</tbody></table></div>
-      <div class="hc-controls" style="margin-top:8px"><button class="hc-btn" onclick="toggleKdAll()">${kdAll ? 'Alleen strikes rond de verwachting' : `Alle ${all.length} strikes`}</button>
-      <span style="color:var(--muted)">${age != null ? `prijzen ${age} min oud` : ''}${market.close_time ? ` · sluit uiterlijk ${esc(ptShortLabel(market.close_time))}` : ''}</span></div>`;
-  }
-  el.innerHTML = `<div class="hc-controls">${buttons}</div>${card}${table}`;
-}
-
 let hcResizeTimer = null;
 window.addEventListener('resize', () => {
   clearTimeout(hcResizeTimer);
@@ -2975,7 +2881,6 @@ async function loadDataStatus() {
   }));
   renderDataHealth();
   if (activeView === 'health') renderHealthView();
-  if (activeView === 'daily') renderDailyView();
 }
 
 function dataHealth(key) {
@@ -3056,7 +2961,7 @@ loadDataStatus();
 // Kalshi-prijzen verversen terwijl je de Kalshi-tab open hebt staan (het bestand wordt elke
 // 5 min bijgewerkt; vroeger werd het maar 1x per paginabezoek geladen, dus bleven
 // prijzen op een openstaande pagina oud). Analysegegevens (officiele cijfers) elk half uur.
-setInterval(() => { if (!document.hidden && (activeView === 'kalshi' || activeView === 'daily')) loadKalshiMarkets(); }, 2 * 60 * 1000);
+setInterval(() => { if (!document.hidden && activeView === 'kalshi') loadKalshiMarkets(); }, 2 * 60 * 1000);
 setInterval(() => { if (!document.hidden) loadAnalysisData(); }, 30 * 60 * 1000);
 setInterval(loadDataStatus, 5 * 60 * 1000);
 setInterval(renderDataHealth, 60 * 1000);
