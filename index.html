@@ -473,7 +473,7 @@
     <details>
       <summary>6. De tabbladen</summary>
       <ul>
-        <li><b>Health Check</b>: per dag de toename van de API-teller per 2 uur, werkelijk tegen verwacht (verwacht = alleen de gekozen artiest: zelfde blok in de 7 dagen ervoor &times; eigen weekdagfactor). Het oordeel kijkt vooral naar het dagtotaal van alle artiesten samen: opgespaarde views vrijgegeven (eigen &times; UCG waarschijnlijk te hoog), views die achterblijven (mogelijk te laag), verschuiving binnen de dag of een normale dag. Inklapbaar: de laatste 14 dagen.</li>
+        <li><b>Health Check</b>: per dag de toename van de API-teller per 2 uur, werkelijk tegen verwacht (verwacht = alleen de gekozen artiest: dagniveau van de afgelopen 7 dagen &times; eigen weekdagfactor, verdeeld over de dag zoals dezelfde weekdag in de 4 weken ervoor). Het oordeel kijkt vooral naar het dagtotaal van alle artiesten samen: opgespaarde views vrijgegeven (eigen &times; UCG waarschijnlijk te hoog), views die achterblijven (mogelijk te laag), verschuiving binnen de dag of een normale dag. Inklapbaar: de laatste 14 dagen.</li>
         <li><b>Log:</b> de metingen, het dagtotaal per dag en de videolijst per kanaal.</li>
         <li><b>Voorspelling:</b> de UCG-factor met historie, en "Deze week bekend &amp; voorspeld" (officieel, eigen counter &times; UCG als range, gecombineerd en weekpatroon per dag).</li>
         <li><b>Kalshi:</b> live marktprijzen voor week en maand, met jouw range (min&ndash;max UCG) en de gecombineerde schatting. Strikes buiten je range worden uitgelicht: onder je minimum een YES, boven je maximum een NO. Het maximum kan alleen stijgen, dus een YES onder je ondergrens is veiliger dan een NO, en een NO zegt pas iets na vrijdag/zaterdag.</li>
@@ -488,7 +488,7 @@
         <li><b>Rood !</b>: de laatste meting is al meer dan 3 intervallen oud (zo'n 6 uur), de data komt nu niet binnen.</li>
         <li><b>Hover</b> over de knop voor de laatste meting en het aantal gemiste metingen. Boven in beeld staat het aantal artiesten met een probleem. De melding blijft de hele week staan; maandag begint een nieuwe week.</li>
         <li><b>Let op:</b> neem geen posities op basis van een week met ontbrekende data zonder die eerst te controleren.</li>
-        <li><b>API-tempo</b>: per 2 uur wordt de toename van de API-teller vergeleken met een rollende verwachting (zelfde blok in de 7 dagen ervoor &times; weekdagfactor). YouTube spaart soms views op en telt ze later bij; afwijkingen van 15% (oranje) of 20% (rood) zie je in het tabblad Health Check.</li>
+        <li><b>API-tempo</b>: per 2 uur wordt de toename van de API-teller vergeleken met een rollende verwachting (niveau van de afgelopen 7 dagen &times; weekdagfactor, verdeeld zoals dezelfde weekdag). YouTube spaart soms views op en telt ze later bij; afwijkingen van 15% (oranje) of 20% (rood) zie je in het tabblad Health Check.</li>
       </ul>
     </details>
 
@@ -2657,8 +2657,8 @@ const DH_BAD_FACTOR = 3;   // laatste meting ouder dan 3 x het interval = 'komt 
 
 // ---- API-tempo: verwacht vs. werkelijk per 2 uur ----
 // scripts/data_status.py zet per artiest in het statusbestand per 2-uursblok de
-// werkelijke toename van de API-teller en een rollende verwachting (zelfde blok
-// afgelopen 7 dagen x weekdagfactor). Wijken (bijna) alle artiesten tegelijk af,
+// werkelijke toename van de API-teller en een rollende verwachting (niveau van de
+// afgelopen 7 dagen x weekdagfactor, verdeeld over de dag zoals dezelfde weekdag). Wijken (bijna) alle artiesten tegelijk af,
 // dan spaart YouTube waarschijnlijk views op of haalt ze in.
 const ROLL_WARN = 0.15;     // laatste 4 uur: oranje
 const ROLL_BAD = 0.20;      // laatste 4 uur: rood
@@ -2799,7 +2799,7 @@ function renderHealthView() {
       <span><i style="border-top:2px solid ${HC_ACTUAL}"></i>werkelijk</span>
       <span><i style="border-top:2px dashed ${HC_EXPECT}"></i>verwacht</span>
       <span><i style="height:9px;background:rgba(169,169,200,0.18)"></i>normaal</span>
-      <span>verwacht = op basis van alleen ${esc(ARTISTS[activeArtist].label)}</span>
+      <span>verwacht = eerdere ${new Date(day + 'T12:00:00Z').toLocaleDateString('nl-NL', { weekday: 'long', timeZone: 'UTC' })}en van ${esc(ARTISTS[activeArtist].label)}</span>
     </div>
     <div class="hc-chart" id="hc-line"></div>
     <details class="hc-more" ${hcMapOpen ? 'open' : ''} ontoggle="hcMapOpen = this.open">

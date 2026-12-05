@@ -27,10 +27,16 @@ def status_path(data_file):
 
 
 # --- Rollende verwachting per 2 uur ------------------------------------------
-# Verwacht(blok) = mediaan van hetzelfde kloktijdblok in de 7 dagen ervoor x een
-# weekdagfactor (hoe die weekdag zich de afgelopen 4 weken verhield tot de 7
-# dagen ervoor). Getoetst (dec 2026): mediaan 6% fout per 4 uur, 3% per dag --
-# goed genoeg om afwijkingen te signaleren, niet om eigen x UCG te vervangen.
+# Verwacht(blok) = verwacht dagtotaal x het aandeel van dat blok in de dag:
+#  - dagtotaal: per kloktijdblok de mediaan van de 7 dagen ervoor x een
+#    weekdagfactor (hoe die weekdag zich de afgelopen 4 weken verhield tot de 7
+#    dagen ervoor), opgeteld over de dag;
+#  - verdeling over de dag: die van DEZELFDE weekdag in de afgelopen 4 weken
+#    (vrijdag volgt dus het vrijdagpatroon).
+# Getoetst (dec 2026, 11.100 blokken): mediaan 5,7% fout per 4 uur, 3% per dag.
+# Alleen de kale mediaan van eerdere vrijdagen (zonder niveau van nu) was
+# duidelijk slechter (4,4% per dag). Goed genoeg om afwijkingen te signaleren,
+# niet om eigen x UCG te vervangen.
 SLOT = timedelta(hours=2)
 PT_OFFSET = timedelta(hours=8)
 
@@ -121,13 +127,44 @@ def rolling_blocks(log, now=None, days=14):
         f = weekday_factor(day)
         return statistics.median(hist) * f, hist[1] * f, hist[-2] * f
 
+    def weekday_shape(day):
+        """12 aandelen (samen 1) van dezelfde weekdag in de 4 weken ervoor, of None."""
+        shares = []
+        for j in range(12):
+            vals = []
+            for w in range(1, 5):
+                d = day - timedelta(days=7 * w)
+                t = datetime(d.year, d.month, d.day, 10, tzinfo=timezone.utc) + SLOT * j
+                if t in blocks and day_total.get(d):
+                    vals.append(blocks[t] / day_total[d])
+            if len(vals) < 3:
+                return None
+            shares.append(statistics.median(vals))
+        total = sum(shares)
+        return [x / total for x in shares] if total > 0 else None
+
+    def expected_by_weekday(t):
+        """(verwacht, laag, hoog): dagtotaal uit expected(), verdeeld volgens dezelfde weekdag."""
+        base = expected(t)
+        if base is None:
+            return None
+        day = _pt_day(t)
+        first = datetime(day.year, day.month, day.day, 10, tzinfo=timezone.utc)
+        parts = [expected(first + SLOT * j) for j in range(12)]
+        shape = weekday_shape(day)
+        if shape is None or any(p is None for p in parts) or base[0] <= 0:
+            return base
+        value = sum(p[0] for p in parts) * shape[int((t - first) / SLOT)]
+        scale = value / base[0]  # normale spreiding mee schalen
+        return value, base[1] * scale, base[2] * scale
+
     today = (now - PT_OFFSET).date()
     first_day = today - timedelta(days=days - 1)
     t = datetime(first_day.year, first_day.month, first_day.day, 10, tzinfo=timezone.utc)
     end = datetime(today.year, today.month, today.day, 8, tzinfo=timezone.utc) + timedelta(days=1)
     out = []
     while t <= end:
-        actual, exp = blocks.get(t), expected(t)
+        actual, exp = blocks.get(t), expected_by_weekday(t)
         out.append([int(t.timestamp() // 60)] +
                    [None if v is None else int(round(v)) for v in (actual, *(exp or (None, None, None)))])
         t += SLOT
