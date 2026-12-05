@@ -369,13 +369,6 @@
     .hc-tile .k { color: var(--muted); font-size: 0.64rem; text-transform: uppercase; letter-spacing: .04em; }
     .hc-tile .v { font-size: 1.05rem; font-weight: 700; margin-top: 2px; }
     .hc-tile .s { color: var(--muted); font-size: 0.66rem; margin-top: 2px; }
-    .hc-verdict { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; line-height: 1.6; }
-    .hc-verdict .t { font-weight: 700; font-size: 0.9rem; }
-    .hc-verdict .e { margin-top: 2px; }
-    .hc-verdict .w { color: var(--muted); margin-top: 4px; }
-    .hc-verdict.ok { border-color: var(--green); } .hc-verdict.ok .t { color: var(--green); }
-    .hc-verdict.warn { border-color: #e0a030; } .hc-verdict.warn .t { color: #e0a030; }
-    .hc-verdict.bad { border-color: var(--accent2); } .hc-verdict.bad .t { color: var(--accent2); }
     .hc-legend { display: flex; gap: 12px; flex-wrap: wrap; color: var(--muted); margin-bottom: 4px; }
     .hc-legend i { display: inline-block; width: 16px; height: 0; vertical-align: middle; margin-right: 5px; }
     .hc-chart { position: relative; }
@@ -473,7 +466,7 @@
     <details>
       <summary>6. De tabbladen</summary>
       <ul>
-        <li><b>Health Check</b>: per dag de toename van de API-teller per 2 uur, werkelijk tegen verwacht (verwacht = alleen de gekozen artiest: dagniveau van de afgelopen 7 dagen &times; eigen weekdagfactor, verdeeld over de dag zoals dezelfde weekdag in de 4 weken ervoor). Het oordeel kijkt vooral naar het dagtotaal van alle artiesten samen: opgespaarde views vrijgegeven (eigen &times; UCG waarschijnlijk te hoog), views die achterblijven (mogelijk te laag), verschuiving binnen de dag of een normale dag. Inklapbaar: de laatste 14 dagen.</li>
+        <li><b>Health Check</b>: per dag de toename van de API-teller per 2 uur, werkelijk tegen verwacht (verwacht = alleen de gekozen artiest: dagniveau van de afgelopen 7 dagen &times; eigen weekdagfactor, verdeeld over de dag zoals dezelfde weekdag in de 4 weken ervoor). Afwijkende blokken zijn gemarkeerd; inklapbaar: de laatste 14 dagen van alle artiesten.</li>
         <li><b>Log:</b> de metingen, het dagtotaal per dag en de videolijst per kanaal.</li>
         <li><b>Voorspelling:</b> de UCG-factor met historie, en "Deze week bekend &amp; voorspeld" (officieel, eigen counter &times; UCG als range, gecombineerd en weekpatroon per dag).</li>
         <li><b>Kalshi:</b> live marktprijzen voor week en maand, met jouw range (min&ndash;max UCG) en de gecombineerde schatting. Strikes buiten je range worden uitgelicht: onder je minimum een YES, boven je maximum een NO. Het maximum kan alleen stijgen, dus een YES onder je ondergrens is veiliger dan een NO, en een NO zegt pas iets na vrijdag/zaterdag.</li>
@@ -2719,52 +2712,6 @@ function hcRows(key) {
 
 function setHcDay(d) { hcDay = d; renderHealthView(); }
 
-// Oordeel per dag. Getoetst op 83 dagen (sep t/m 2 dec 2026): het DAGtotaal van alle artiesten
-// samen zegt het meest over de UCG-factor van die dag (losse blokken nauwelijks).
-//  - dag binnen +-3%: factor in 46 van 60 dagen normaal, ook met grote losse blokken
-//  - dag >= +3%: factor nooit hoger; in 6 van 12 dagen lager (gem. -1,6%)
-//  - dag >= +5% met piekblok >= +35%: factor in 3 van 3 dagen 3 tot 5% lager (opgespaarde views)
-//  - dag <= -3%: factor in 6 van 11 dagen hoger (gem. +2%)
-function hcVerdict(day, nMeasured, ownDev, allDev, pts) {
-  if (allDev == null || nMeasured < 4) {
-    return { cls: '', title: 'Nog te vroeg voor een oordeel', effect: 'nog niet te zeggen', why: `Pas ${nMeasured * 2} uur gemeten; losse blokken schommelen te veel.` };
-  }
-  const complete = nMeasured === 12;
-  const peak = Math.max(...pts.filter(p => p.actual != null && p.all != null).map(p => p.all));
-  const swing = pts.some(p => p.actual != null && rollCls(p.all));
-  let v;
-  if (allDev >= 0.05 && peak >= 0.35) {
-    v = { cls: 'bad', title: 'Opgespaarde views vrijgegeven', effect: 'waarschijnlijk te HOOG',
-      why: `Alle artiesten ${rollPct(allDev)} met een piek van ${rollPct(peak)}: een deel van deze views hoort bij eerdere dagen. Op de 3 vergelijkbare dagen viel de UCG-factor 3 tot 5% lager uit.` };
-  } else if (allDev >= 0.03) {
-    v = { cls: 'warn', title: 'Hoger dan verwacht', effect: 'mogelijk iets te hoog',
-      why: `Alle artiesten ${rollPct(allDev)} zonder scherpe piek: kan echt kijkgedrag zijn. Op zulke dagen was de factor de helft van de keren lager, nooit hoger.` };
-  } else if (allDev <= -0.03) {
-    v = { cls: 'warn', title: 'Views blijven achter', effect: 'mogelijk te LAAG',
-      why: `Alle artiesten ${rollPct(allDev)}: YouTube houdt waarschijnlijk views vast. Op zulke dagen viel de factor in 6 van 11 gevallen hoger uit.` };
-  } else if (swing) {
-    v = { cls: 'ok', title: 'Verschuiving binnen de dag', effect: 'betrouwbaar',
-      why: `Er zijn afwijkende blokken, maar samen komt de dag op ${rollPct(allDev)} uit. In 46 van 60 zulke dagen was de factor normaal.` };
-  } else {
-    v = { cls: 'ok', title: '&#10003; Normale dag', effect: 'betrouwbaar', why: `Alle artiesten ${rollPct(allDev)} ten opzichte van verwacht, zonder opvallende blokken.` };
-  }
-  if (!complete) {
-    // alleen de lopende dag is een tussenstand; bij oudere dagen ontbreken er blokken
-    if (rollDaySlots(day, Infinity)[11] * 60000 > Date.now() - 4 * 3600000) v.title = `Tussenstand na ${nMeasured * 2} uur: ${v.title}`;
-    else v.why += `<br>Let op: van deze dag zijn maar ${nMeasured * 2} van de 24 uur vergelijkbaar.`;
-  }
-  // eigen oorzaak bij deze artiest
-  const releases = appData?.videos ? computeReleaseDays(appData.videos) : new Set();
-  const release = releases.has(day) || releases.has(addDaysToDateKey(day, -1));
-  if (ownDev != null && Math.abs(ownDev - allDev) >= 0.15) {
-    v.why += `<br><b>Deze artiest wijkt zelf af (${rollPct(ownDev)})</b>${release ? ': er is net een release. Dat is echt kijkgedrag, maar Global Charts verwerkt nieuwe video&rsquo;s later, dus de factor valt dan meestal lager uit.' : ': kijk naar een eigen oorzaak (nieuws, viraal nummer).'}`;
-    if (release && ownDev > 0) { v.effect = 'waarschijnlijk te HOOG (release)'; v.cls = 'bad'; }
-  } else if (release) {
-    v.why += '<br>Let op: net een release bij deze artiest; de factor valt dan meestal lager uit.';
-  }
-  return v;
-}
-
 function renderHealthView() {
   const el = document.getElementById('health-body');
   if (!el) return;
@@ -2780,8 +2727,6 @@ function renderHealthView() {
   const tot = rollDev(own, measured), totAll = rollPlatform(all, measured);
   const complete = measured.length === 12;
 
-  const verdict = hcVerdict(day, measured.length, tot?.dev ?? null, totAll, pts);
-
   const tile = (k, v, sub, c = '') => `<div class="hc-tile"><div class="k">${k}</div><div class="v roll-off ${c}">${v}</div><div class="s">${sub}</div></div>`;
   el.innerHTML = `<div class="hc-controls">
       <button class="hc-btn" ${i >= days.length - 1 ? 'disabled' : ''} onclick="setHcDay('${days[i + 1] || day}')">&larr;</button>
@@ -2792,9 +2737,6 @@ function renderHealthView() {
       ${tile(complete ? 'Dagtotaal' : `Eerste ${measured.length * 2} uur`, tot ? fmt(floor1000(tot.actual)) : '—', tot ? `${rollPct(tot.dev)} t.o.v. verwacht` : '', rollDayCls(tot?.dev))}
       ${tile('Alle artiesten', rollPct(totAll), 't.o.v. verwacht', rollDayCls(totAll))}
     </div>
-    <div class="hc-verdict ${verdict.cls}"><div class="t">${verdict.title}</div>
-      <div class="e">Eigen &times; UCG voor deze dag: <b>${verdict.effect}</b></div>
-      <div class="w">${verdict.why}</div></div>
     <div class="hc-legend">
       <span><i style="border-top:2px solid ${HC_ACTUAL}"></i>werkelijk</span>
       <span><i style="border-top:2px dashed ${HC_EXPECT}"></i>verwacht</span>
