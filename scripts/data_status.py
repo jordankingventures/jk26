@@ -88,8 +88,9 @@ def _pt_day(slot):
 def rolling_blocks(log, now=None, days=14):
     """[[eindtijd blok (unix-minuten), werkelijk, verwacht, laag, hoog], ...] (None
     waar onbekend) voor de laatste `days` UTC-8-dagen, inclusief de nog komende
-    blokken van vandaag (alleen een verwachting). laag/hoog = de 2e en 6e van de
-    7 vergelijkingsdagen (x weekdagfactor): de normale spreiding."""
+    blokken van vandaag (alleen een verwachting). laag/hoog = de normale spreiding
+    van DEZELFDE weekdag: het laagste en hoogste aandeel van dit blok in de dag
+    over de afgelopen 4 weken, x het verwachte dagtotaal."""
     now = now or datetime.now(timezone.utc)
     segments = _cumulative(log)
     if not segments:
@@ -128,8 +129,9 @@ def rolling_blocks(log, now=None, days=14):
         return statistics.median(hist) * f, hist[1] * f, hist[-2] * f
 
     def weekday_shape(day):
-        """12 aandelen (samen 1) van dezelfde weekdag in de 4 weken ervoor, of None."""
-        shares = []
+        """(aandelen, laagste aandelen, hoogste aandelen) per blok van dezelfde weekdag in
+        de 4 weken ervoor; de aandelen zijn genormeerd (samen 1). None bij te weinig weken."""
+        shares, lows, highs = [], [], []
         for j in range(12):
             vals = []
             for w in range(1, 5):
@@ -140,8 +142,12 @@ def rolling_blocks(log, now=None, days=14):
             if len(vals) < 3:
                 return None
             shares.append(statistics.median(vals))
+            lows.append(min(vals))
+            highs.append(max(vals))
         total = sum(shares)
-        return [x / total for x in shares] if total > 0 else None
+        if total <= 0:
+            return None
+        return [x / total for x in shares], lows, highs
 
     def expected_by_weekday(t):
         """(verwacht, laag, hoog): dagtotaal uit expected(), verdeeld volgens dezelfde weekdag."""
@@ -154,9 +160,9 @@ def rolling_blocks(log, now=None, days=14):
         shape = weekday_shape(day)
         if shape is None or any(p is None for p in parts) or base[0] <= 0:
             return base
-        value = sum(p[0] for p in parts) * shape[int((t - first) / SLOT)]
-        scale = value / base[0]  # normale spreiding mee schalen
-        return value, base[1] * scale, base[2] * scale
+        j = int((t - first) / SLOT)
+        total = sum(p[0] for p in parts)
+        return total * shape[0][j], total * shape[1][j], total * shape[2][j]
 
     today = (now - PT_OFFSET).date()
     first_day = today - timedelta(days=days - 1)
