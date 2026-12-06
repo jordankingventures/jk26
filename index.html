@@ -2740,8 +2740,8 @@ function renderHealthView() {
     <div class="hc-legend">
       <span><i style="border-top:2px solid ${HC_ACTUAL}"></i>werkelijk</span>
       <span><i style="border-top:2px dashed ${HC_EXPECT}"></i>verwacht</span>
-      <span><i style="height:9px;background:rgba(169,169,200,0.18)"></i>normaal</span>
-      <span>verwacht = eerdere ${new Date(day + 'T12:00:00Z').toLocaleDateString('nl-NL', { weekday: 'long', timeZone: 'UTC' })}en van ${esc(ARTISTS[activeArtist].label)}</span>
+      <span><i style="height:9px;background:rgba(169,169,200,0.18)"></i>normaal voor een ${new Date(day + 'T12:00:00Z').toLocaleDateString('nl-NL', { weekday: 'long', timeZone: 'UTC' })}</span>
+      <span>van ${esc(ARTISTS[activeArtist].label)}, op basis van eerdere ${new Date(day + 'T12:00:00Z').toLocaleDateString('nl-NL', { weekday: 'long', timeZone: 'UTC' })}en</span>
     </div>
     <div class="hc-chart" id="hc-line"></div>
     <details class="hc-more" ${hcMapOpen ? 'open' : ''} ontoggle="hcMapOpen = this.open">
