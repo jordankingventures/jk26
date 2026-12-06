@@ -358,71 +358,6 @@
     /* API-tempo: verwacht vs. werkelijk per 2 uur */
     .roll-off.warn { color: #e0a030; font-weight: 700; }
     .roll-off.bad { color: var(--accent2); font-weight: 700; }
-    /* Overzicht */
-    .ov-top { display: grid; grid-template-columns: 1.6fr 1fr; gap: 8px; margin-bottom: 10px; }
-    .ov-card { border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; background: var(--surface2); }
-    .ov-k { color: var(--muted); font-size: 0.64rem; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
-    .ov-s { color: var(--muted); font-size: 0.66rem; margin-top: 6px; line-height: 1.4; }
-    .ov-segs { display: flex; gap: 3px; height: 30px; }
-    .ov-seg { display: flex; align-items: center; justify-content: center; border-radius: 5px; font-size: 0.72rem; font-weight: 700; color: #0f0f13; min-width: 56px; white-space: nowrap; }
-    .c-vast { --cc: #2ecc71; } .c-hoog { --cc: #8fdc6a; } .c-midden { --cc: #e0a030; } .c-laag { --cc: #fc5c7d; }
-    .ov-seg { background: var(--cc); }
-    .ov-pcols { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-    .ov-pcol { text-align: center; }
-    .ov-pval { font-size: 0.6rem; color: var(--muted); height: 12px; }
-    .ov-pcol.strong .ov-pval { color: var(--text); font-weight: 700; }
-    .ov-pbar { position: relative; height: 48px; background: linear-gradient(var(--border), var(--border)) center/100% 1px no-repeat; }
-    .ov-pbar i { position: absolute; left: 22%; width: 56%; border-radius: 2px; }
-    .ov-pnm { font-size: 0.6rem; color: var(--muted); }
-    .ov-legend { margin: 4px 0 8px; font-size: 0.68rem; }
-    .ov-legend i { height: 10px !important; vertical-align: -1px; border-radius: 3px; }
-    .ov-lg-range { width: 22px !important; background: rgba(124,92,252,.35); border: 1px solid #7c5cfc; box-sizing: border-box; }
-    .ov-lg-est { width: 10px !important; border-radius: 50% !important; background: #7c5cfc; border: 2px solid #fff; box-sizing: border-box; }
-    .ov-lg-floor { width: 2px !important; background: #2ecc71; }
-    .ov-lg-tick { width: 10px !important; height: 12px !important; background: rgba(46,204,113,.8); }
-    .ov-lg-med { width: 8px !important; height: 8px !important; background: #e0a030; transform: rotate(45deg); border-radius: 1px !important; }
-    .ov-list { display: flex; flex-direction: column; gap: 6px; }
-    .ov-item { border: 1px solid var(--border); border-radius: 8px; background: var(--surface2); overflow: hidden; }
-    .ov-item.open { border-color: var(--accent); }
-    .ov-row { display: grid; grid-template-columns: 190px 1fr 96px 86px; gap: 12px; align-items: center; padding: 8px 12px; cursor: pointer; }
-    .ov-row:hover { background: rgba(124,92,252,.07); }
-    .ov-art b { display: block; font-size: 0.82rem; }
-    .ov-why { display: block; color: var(--muted); font-size: 0.64rem; line-height: 1.3; margin-top: 2px; }
-    .ov-strip { position: relative; height: 52px; margin-bottom: 12px; }
-    .ov-strip::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--border); }
-    .ov-range { position: absolute; top: 6px; height: 12px; border-radius: 6px; background: rgba(124,92,252,.35); border: 1px solid #7c5cfc; box-sizing: border-box; }
-    .ov-est { position: absolute; top: 4px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #7c5cfc; border: 2px solid #fff; box-sizing: border-box; }
-    .ov-floor { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #2ecc71; z-index: 2; }
-    .ov-tick { position: absolute; bottom: 1px; width: 3px; margin-left: -1.5px; border-radius: 1px 1px 0 0; }
-    .ov-med { position: absolute; bottom: -4px; width: 9px; height: 9px; margin-left: -4.5px; background: #e0a030; transform: rotate(45deg); border-radius: 1px; z-index: 3; }
-    .ov-axis { position: absolute; left: 0; right: 0; bottom: -14px; display: flex; justify-content: space-between; font-size: 0.58rem; color: var(--muted); }
-    .ov-num { text-align: right; }
-    .ov-num b { display: block; font-size: 0.95rem; font-variant-numeric: tabular-nums; }
-    .ov-num span { color: var(--muted); font-size: 0.62rem; }
-    .ov-cert { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 6px; border-radius: 7px; font-size: 0.72rem; font-weight: 700; color: var(--cc); border: 1px solid var(--cc); }
-    .ov-cert i { font-style: normal; font-size: 0.56rem; letter-spacing: 1px; }
-    .ov-detail { padding: 6px 12px 12px; border-top: 1px solid var(--border); }
-    .ov-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-    .ov-day { text-align: center; padding: 6px 2px; border-radius: 6px; font-size: 0.66rem; }
-    .ov-day.peak { background: rgba(124,92,252,.12); }
-    .ov-dname { color: var(--muted); }
-    .ov-dbar { position: relative; height: 46px; margin: 4px auto; width: 26px; }
-    .ov-dbar i { position: absolute; bottom: 0; left: 0; right: 0; border-radius: 3px 3px 0 0; background: #7c5cfc; }
-    .ov-dbar b { position: absolute; left: 50%; width: 2px; margin-left: -1px; background: rgba(255,255,255,.85); }
-    .ov-day.official .ov-dbar i { background: #2ecc71; }
-    .ov-day.running .ov-dbar i, .ov-day.future .ov-dbar i { background: rgba(124,92,252,.25); border: 1px dashed #7c5cfc; box-sizing: border-box; }
-    .ov-dval { font-weight: 700; font-variant-numeric: tabular-nums; }
-    .ov-dtag { color: var(--muted); font-size: 0.6rem; }
-    .ov-dflag { color: #e0a030; font-size: 0.58rem; margin-top: 2px; line-height: 1.25; }
-    .ov-dnote { color: var(--muted); font-size: 0.66rem; margin-top: 8px; line-height: 1.5; }
-    .ov-dnote b { color: var(--text); }
-    @media (max-width: 760px) {
-      .ov-top { grid-template-columns: 1fr; }
-      .ov-row { grid-template-columns: 1fr auto auto; gap: 6px 10px; }
-      .ov-strip { grid-column: 1 / -1; order: 5; margin-top: 4px; }
-      .ov-days { gap: 2px; }
-      .ov-dtag { display: none; }
-    }
     /* Health Check */
     .hc-body { padding: 10px 14px 14px; font-size: 0.74rem; }
     .hc-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
@@ -531,7 +466,6 @@
     <details>
       <summary>6. De tabbladen</summary>
       <ul>
-        <li><b>Overzicht</b>: alle 16 artiesten in 1 scherm voor de lopende week. Per artiest: de verwachte weekmax (paarse range, stip = beste schatting), wat al officieel vaststaat (groene lijn) en waar de Kalshi-markt zit (groene streepjes = kans op ja, oranje ruit = 50%). Foutmarge per dag: afgeronde dag &plusmn;3% (&plusmn;5% bij afwijkend API-tempo of een gat in de metingen, &plusmn;10% rond een release), lopende dag &plusmn;3&ndash;5% afhankelijk van hoe ver de dag is, toekomst &plusmn;4% en oplopend. <b>Zekerheid</b>: <i>Vast</i> = geen open dag kan de officiele piek nog overtreffen; <i>Hoog</i> = 1 afgeronde dag bepaalt de week; <i>Midden</i> = meerdere afgeronde dagen kunnen nog de piek zijn; <i>Laag</i> = de piekdag loopt nog, ligt in de toekomst of is onbetrouwbaar. Bij een platform-API-tempo van +5% of meer wordt de schatting van die dag &minus;2,5% bijgesteld (&le;&minus;2%: +2%). Een schatting met marges, geen garantie of advies.</li>
         <li><b>Health Check</b>: per dag de toename van de API-teller per 2 uur, werkelijk tegen verwacht (verwacht = alleen de gekozen artiest: dagniveau van de afgelopen 7 dagen &times; eigen weekdagfactor, verdeeld over de dag zoals dezelfde weekdag in de 4 weken ervoor). Afwijkende blokken zijn gemarkeerd; inklapbaar: de laatste 14 dagen van alle artiesten.</li>
         <li><b>Log:</b> de metingen, het dagtotaal per dag en de videolijst per kanaal.</li>
         <li><b>Voorspelling:</b> de UCG-factor met historie, en "Deze week bekend &amp; voorspeld" (officieel, eigen counter &times; UCG als range, gecombineerd en weekpatroon per dag).</li>
@@ -606,8 +540,7 @@
 <div class="tabs-group">
   <div class="tabs-group-label">Weergave</div>
   <div class="tabs" id="view-tabs">
-    <button class="tab view-tab active" data-view="overview" onclick="switchView('overview')">Overzicht</button>
-    <button class="tab view-tab" data-view="log" onclick="switchView('log')">Log</button>
+    <button class="tab view-tab active" data-view="log" onclick="switchView('log')">Log</button>
     <button class="tab view-tab" data-view="health" onclick="switchView('health')">Health Check</button>
     <button class="tab view-tab" data-view="prediction" onclick="switchView('prediction')">Voorspelling</button>
     <button class="tab view-tab" data-view="kalshi" onclick="switchView('kalshi')">Kalshi</button>
@@ -616,14 +549,7 @@
   </div>
 </div>
 
-<div id="overview-view">
-  <div class="log-wrap">
-    <div class="log-header"><h2>Overzicht &mdash; weekmax per artiest</h2></div>
-    <div id="overview-body" class="hc-body"><div class="log-empty">Data ophalen...</div></div>
-  </div>
-</div>
-
-<div id="log-view" style="display:none">
+<div id="log-view">
   <!-- Log -->
   <details class="log-wrap" open>
     <summary class="log-header">
@@ -910,7 +836,7 @@ let collapsedWeeks = null; // Set van ISO-weeksleutels (binnen de oudere-sectie)
 let collapsedOlder = true; // of de "oudere data"-sectie (alles voorbij de laatste 7 dagen) ingeklapt is
 let collapsedChannels = null; // Set van kanalen die ingeklapt zijn in de videolijst; null = nog niet geinitialiseerd (standaard: alles dicht, scheelt duizenden DOM-nodes bij grote catalogi)
 const CHANNEL_ORDER = ['Hoofdkanaal', 'Topic']; // vaste weergavevolgorde; onbekende labels achteraan
-let activeView = 'overview'; // 'overview', 'log' of 'prediction' -- welke hoofdweergave nu zichtbaar is
+let activeView = 'log'; // 'log' of 'prediction' -- welke hoofdweergave nu zichtbaar is
 
 function toggleDay(key) {
   if (collapsedDays.has(key)) collapsedDays.delete(key); else collapsedDays.add(key);
@@ -1366,8 +1292,6 @@ function switchView(view) {
   if (view === activeView) return;
   activeView = view;
   document.querySelectorAll('#view-tabs .tab').forEach(btn => btn.classList.toggle('active', btn.dataset.view === view));
-  document.getElementById('overview-view').style.display = view === 'overview' ? '' : 'none';
-  if (view === 'overview') { loadKalshiMarkets(); ovLoad(false); }
   document.getElementById('log-view').style.display = view === 'log' ? '' : 'none';
   document.getElementById('health-view').style.display = view === 'health' ? '' : 'none';
   if (view === 'health') renderHealthView();
@@ -2343,7 +2267,6 @@ async function loadAnalysisData() {
     if (resp.ok) analysisData = await resp.json();
   } catch (err) { /* niet kritiek voor de rest van de pagina -- stil negeren */ }
   if (activeView === 'prediction') renderPrediction();
-  if (activeView === 'overview' && !ovLoading) renderOverview();
 }
 
 // kalshi_markets.json (live weekly-views-marktprijzen, door
@@ -2355,7 +2278,6 @@ async function loadKalshiMarkets() {
     if (resp.ok) kalshiMarkets = await resp.json();
   } catch (err) { /* niet kritiek voor de rest van de pagina -- stil negeren */ }
   if (activeView === 'kalshi' && appData) renderKalshiTab();
-  if (activeView === 'overview' && !ovLoading) renderOverview();
 }
 
 // kalshi_state.json bestaat pas zodra de kalshi_taylor.yml workflow voor het
@@ -2902,7 +2824,6 @@ async function loadDataStatus() {
   }));
   renderDataHealth();
   if (activeView === 'health') renderHealthView();
-  if (activeView === 'overview' && !ovLoading) renderOverview();
 }
 
 function dataHealth(key) {
@@ -2976,317 +2897,6 @@ function renderDataHealth() {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Overzicht: alle 16 artiesten in 1 scherm -- per artiest de verwachte weekmax,
-// hoe zeker die is, en waar de Kalshi-markt zit. Hergebruikt de bestaande
-// schatters (weekForecastData = 70% eigen telling x UCG + 30% weekpatroon) en
-// de API-tempo-cijfers van de Health Check; nieuw zijn de foutmarges per dag
-// en de zekerheidsindeling. Foutmarges (ca. 80%-intervallen) komen uit de
-// walk-forward-toetsen: afgeronde dag +-3% (+-5% bij afwijkend API-tempo of
-// een gat in de metingen, +-10% rond een release), lopende dag volgens
-// OV_KD_MARGIN, toekomstige dag +-4% en +0,5 pp per extra dag vooruit.
-// ---------------------------------------------------------------------------
-const ovData = {};            // artiest -> { log, videos } (alleen wat nodig is voor de schatting)
-let ovLoadedAt = 0, ovLoading = false, ovDone = 0;
-let ovWeek = 'current';       // 'current' | 'previous'
-const ovOpen = new Set();     // uitgeklapte artiesten
-const OV_KD_MARGIN = [[0, .053], [4, .052], [8, .047], [12, .044], [16, .037], [20, .032], [24, .029]];
-const OV_CERT = {
-  vast:   { rank: 0, label: 'Vast',   dots: '●●●●', tip: 'Geen enkele nog-niet-officiële dag kan de officiële piek nog overtreffen.' },
-  hoog:   { rank: 1, label: 'Hoog',   dots: '●●●○', tip: 'Eén afgeronde dag bepaalt de week; alleen de foutmarge (ca. ±3%) telt nog.' },
-  midden: { rank: 2, label: 'Midden', dots: '●●○○', tip: 'Meerdere afgeronde dagen kunnen nog de hoogste worden.' },
-  laag:   { rank: 3, label: 'Laag',   dots: '●○○○', tip: 'De hoogste dag loopt nog, ligt in de toekomst of is onbetrouwbaar (release, afwijkend API-tempo, gat in de metingen).' },
-};
-const ovM = v => (v / 1e6).toFixed(2).replace('.', ',') + 'M';
-const ovM1 = v => (v / 1e6).toFixed(1).replace('.', ',') + 'M';
-const ovPct = v => (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(0) + '%';
-
-function ovKdMargin(hours) {
-  const t = OV_KD_MARGIN;
-  if (hours <= 0) return t[0][1];
-  for (let i = 1; i < t.length; i++) {
-    if (hours <= t[i][0]) { const [h0, m0] = t[i - 1], [h1, m1] = t[i]; return m0 + (m1 - m0) * (hours - h0) / (h1 - h0); }
-  }
-  return t[t.length - 1][1];
-}
-
-async function ovLoad(force) {
-  if (ovLoading) return;
-  const keys = Object.keys(ARTISTS);
-  if (!force && Date.now() - ovLoadedAt < 10 * 60 * 1000 && keys.every(k => ovData[k])) { renderOverview(); return; }
-  ovLoading = true; ovDone = 0;
-  renderOverview();
-  await Promise.all(keys.map(async k => {
-    try {
-      const r = await fetch(ARTISTS[k].dataFile + '?t=' + Date.now());
-      if (r.ok) {
-        const d = await r.json();
-        ovData[k] = { log: d.log || [], videos: (d.videos || []).map(v => ({ published_at: v.published_at, duration_seconds: v.duration_seconds })) };
-      }
-    } catch (e) { /* artiest blijft 'geen data' */ }
-    ovDone++;
-    if (activeView === 'overview' && ovDone < keys.length) { const p = document.getElementById('ov-progress'); if (p) p.textContent = `${ovDone} van ${keys.length} artiesten geladen…`; }
-  }));
-  ovLoading = false; ovLoadedAt = Date.now();
-  if (activeView === 'overview') renderOverview();
-}
-
-function ovSetWeek(w) { ovWeek = w; renderOverview(); }
-function ovToggle(k) { if (ovOpen.has(k)) ovOpen.delete(k); else ovOpen.add(k); renderOverview(); }
-
-// API-tempo van het hele platform per dag: mediaan over de artiesten van
-// werkelijk / verwacht - 1 (zie Health Check). full = alle 12 blokken bekend.
-function ovPlatform() {
-  const all = Object.keys(ARTISTS).map(rollBlocks).filter(b => b.size);
-  const days = new Set();
-  for (const b of all) for (const s of b.keys()) days.add(rollPtDay(s));
-  const out = new Map();
-  for (const day of [...days].sort()) {
-    const slots = rollDaySlots(day, Infinity).filter(s => all.filter(b => b.get(s)?.actual != null && b.get(s)?.expected).length >= ROLL_MIN_ARTISTS);
-    if (!slots.length) continue;
-    const dev = rollPlatform(all, slots);
-    if (dev != null) out.set(day, { dev, n: slots.length, full: slots.length === 12 });
-  }
-  return out;
-}
-
-// Kalshi-prijzen bij deze week: P(weekmax > strike) per strike en de strike waar de markt op 50% zit.
-function ovMarket(key, monday) {
-  const a = kalshiMarkets?.artists?.[key];
-  if (!a) return null;
-  const m = [a, a.previous_week].filter(Boolean).find(c => { const e = eventEndDate(c.event_ticker); return e && addDaysToDateKey(e, -6) === monday; });
-  if (!m) return null;
-  const pts = (m.brackets || []).map(b => {
-    const p = (b.yes_bid != null && b.yes_ask != null) ? (b.yes_bid + b.yes_ask) / 2 : (b.yes_bid ?? b.yes_ask);
-    return { k: b.floor_strike, p, label: b.label };
-  }).filter(x => x.k != null && x.p != null).sort((x, y) => x.k - y.k);
-  if (!pts.length) return null;
-  let median = null;
-  for (let i = 0; i < pts.length; i++) {
-    if (pts[i].p < 0.5) {
-      median = i === 0 ? pts[0].k : pts[i - 1].k + (pts[i].k - pts[i - 1].k) * ((pts[i - 1].p - 0.5) / (pts[i - 1].p - pts[i].p));
-      break;
-    }
-  }
-  if (median == null) median = pts[pts.length - 1].k;
-  return { pts, median };
-}
-
-function ovCompute(key, monday, platform) {
-  const dat = ovData[key];
-  if (!dat?.log?.length || !analysisData?.ucg_factor?.[key]) return null;
-  const today = todayKeyNow();
-  const sa = activeArtist, sd = appData, sr = predictionReleaseDays;
-  let fc, stats, excluded;
-  try {
-    activeArtist = key; appData = dat; predictionReleaseDays = computeReleaseDays(dat.videos);
-    const keys = [0, 1, 2, 3, 4, 5, 6].map(i => addDaysToDateKey(monday, i)).filter(k => k <= today);
-    fc = weekForecastData(key, getTotalsForKeys(dat.log, keys), monday);
-    stats = getUcgStats(key);
-    excluded = releaseExcludedDates(predictionReleaseDays);
-  } finally { activeArtist = sa; appData = sd; predictionReleaseDays = sr; }
-
-  const health = dataHealth(key);
-  const gapDays = new Set();
-  if (health) for (const g of health.gaps) for (let t = g.from; t <= g.to; t += 3600000) gapDays.add(ptDateKey(new Date(t).toISOString()));
-  const own = rollBlocks(key);
-  const ucg = stats?.excl.avg || 1;
-
-  const days = fc.map((d, i) => {
-    const o = { key: d.key, kind: null, v: null, m: 0, flags: [], strong: false };
-    const plat = platform.get(d.key);
-    const addFlag = (txt) => { o.flags.push(txt); o.strong = true; };
-    if (d.official != null) { o.kind = 'official'; o.v = d.official; return o; }
-    if (d.key < today) {
-      let margin = 0.03;
-      if (d.blend && d.known && d.wp) {
-        let corr = 1;
-        if (plat?.full) {
-          if (plat.dev >= 0.05) { corr = 0.975; addFlag(`API-tempo ${ovPct(plat.dev)}, −2,5% bijgesteld`); margin = Math.max(margin, 0.05); }
-          else if (plat.dev <= -0.05) { corr = 1.02; addFlag(`API-tempo ${ovPct(plat.dev)}, +2% bijgesteld`); margin = Math.max(margin, 0.05); }
-          else if (plat.dev <= -0.02) { corr = 1.02; margin = Math.max(margin, 0.04); }
-        }
-        o.kind = 'blend';
-        o.v = (1 - BLEND_WEEKPATTERN_WEIGHT) * d.known.mid * corr + BLEND_WEEKPATTERN_WEIGHT * d.wp.mid;
-      } else if (d.weekpattern) {
-        o.kind = 'pattern'; o.v = d.weekpattern.mid; margin = 0.06; addFlag('geen eigen telling');
-      } else return o;
-      if (excluded.has(d.key)) { addFlag('release'); margin = Math.max(margin, 0.10); }
-      if (gapDays.has(d.key)) { addFlag('gat in metingen'); margin = Math.max(margin, 0.05); }
-      o.m = margin;
-    } else if (d.key === today) {
-      if (!d.weekpattern) return o;
-      const slots = rollDaySlots(today, Infinity).filter(s => own.get(s)?.actual != null && own.get(s)?.expected);
-      let v = d.weekpattern.mid, margin = ovKdMargin(0);
-      if (slots.length >= 2) {
-        // (API tot nu + verwacht restant) x UCG, uitgedrukt als bijstelling van het weekpatroon
-        const A = slots.reduce((s, x) => s + own.get(x).actual, 0), E = slots.reduce((s, x) => s + own.get(x).expected, 0);
-        const share = Math.min(1, E / (d.weekpattern.mid / ucg));
-        v = d.weekpattern.mid * (1 + (A / E - 1) * share);
-        margin = ovKdMargin(slots.length * 2);
-      }
-      o.kind = 'running'; o.v = v;
-      if (plat && Math.abs(plat.dev) >= 0.05) { addFlag(`API-tempo ${ovPct(plat.dev)}`); margin = Math.max(margin, 0.05); }
-      if (excluded.has(d.key)) { addFlag('release'); margin = Math.max(margin, 0.10); }
-      o.m = margin;
-    } else {
-      if (!d.weekpattern) return o;
-      const ahead = (Date.parse(d.key) - Date.parse(today)) / 86400000;
-      o.kind = 'future'; o.v = d.weekpattern.mid; o.m = Math.min(0.08, 0.04 + 0.005 * (ahead - 1));
-      if (excluded.has(d.key)) { o.m = Math.max(o.m, 0.10); o.flags.push('release'); }
-    }
-    return o;
-  });
-  days.forEach(d => { if (d.v != null) { d.lo = d.v * (1 - d.m); d.hi = d.v * (1 + d.m); } });
-
-  const officials = days.filter(d => d.kind === 'official');
-  const floorDay = officials.length ? officials.reduce((a, b) => (b.v > a.v ? b : a)) : null;
-  const floor = floorDay ? floorDay.v : 0;
-  const open = days.filter(d => d.kind !== 'official' && d.v != null);
-  if (!floorDay && !open.length) return null;
-  const est = Math.max(floor, ...open.map(d => d.v));
-  const lo = Math.max(floor, ...open.map(d => d.lo));
-  const hi = Math.max(floor, ...open.map(d => d.hi));
-  const leader = open.length && Math.max(...open.map(d => d.v)) >= floor ? open.reduce((a, b) => (b.v > a.v ? b : a)) : floorDay;
-  const challengers = open.filter(d => d.hi > lo);
-
-  let cert, why;
-  const lab = d => hcDayLabel(d.key);
-  if (!challengers.length) {
-    cert = 'vast'; why = `piek ${lab(floorDay)} is officieel`;
-  } else {
-    const hard = challengers.filter(d => d.kind === 'running' || d.kind === 'future' || d.strong || d.flags.length);
-    if (hard.length) {
-      cert = 'laag';
-      const h = hard.reduce((a, b) => (b.hi > a.hi ? b : a));
-      const bits = h.kind === 'running' ? ['loopt nog'] : h.kind === 'future' ? ['nog niet gespeeld'] : [];
-      why = `${lab(h)}: ${bits.concat(h.flags).join(', ')} (±${Math.round(h.m * 100)}%)`;
-    } else if (challengers.length === 1) {
-      cert = 'hoog'; why = `${lab(challengers[0])} nog niet officieel (±${Math.round(challengers[0].m * 100)}%)`;
-    } else {
-      cert = 'midden'; why = `${challengers.length} dagen kunnen de piek zijn: ${challengers.map(d => lab(d).split(' ')[0]).join(', ')}`;
-    }
-  }
-  return { key, days, floor, floorDay, est, lo, hi, leader, challengers, cert, why, market: ovMarket(key, monday) };
-}
-
-function ovStrip(r) {
-  const med = r.market?.median ?? null;
-  let a0 = r.est * 0.90, a1 = r.est * 1.10;
-  if (med != null) { a0 = Math.min(a0, med * 0.98); a1 = Math.max(a1, med * 1.02); }
-  const pos = v => Math.max(0, Math.min(100, (v - a0) / (a1 - a0) * 100));
-  let h = '';
-  if (r.floor && r.floor >= a0) h += `<div class="ov-floor" style="left:${pos(r.floor)}%" data-tooltip="Hoogste officiële dag tot nu: ${fmt(floor1000(r.floor))} (${r.floorDay ? hcDayLabel(r.floorDay.key) : ''})"></div>`;
-  for (const p of r.market?.pts || []) {
-    if (p.k < a0 || p.k > a1) continue;
-    h += `<div class="ov-tick" style="left:${pos(p.k)}%;height:${(3 + 19 * p.p).toFixed(1)}px;background:rgba(46,204,113,${(0.2 + 0.8 * p.p).toFixed(2)})" data-tooltip="${esc(p.label || ('Above ' + ovM(p.k)))}: markt ${Math.round(p.p * 100)}% ja"></div>`;
-  }
-  h += `<div class="ov-range" style="left:${pos(r.lo)}%;width:${Math.max(0.8, pos(r.hi) - pos(r.lo))}%" data-tooltip="Verwachte weekmax: ${fmt(floor1000(r.lo))} – ${fmt(floor1000(r.hi))}"></div>`;
-  h += `<div class="ov-est" style="left:${pos(r.est)}%" data-tooltip="Beste schatting: ${fmt(floor1000(r.est))}"></div>`;
-  if (med != null) h += `<div class="ov-med" style="left:${pos(med)}%" data-tooltip="Markt zit op 50% bij ${fmt(Math.round(med / 1000) * 1000)}"></div>`;
-  h += `<div class="ov-axis"><span>${ovM1(a0)}</span><span>${ovM1((a0 + a1) / 2)}</span><span>${ovM1(a1)}</span></div>`;
-  return `<div class="ov-strip">${h}</div>`;
-}
-
-function ovDetail(r) {
-  const vals = r.days.filter(d => d.v != null);
-  const top = Math.max(...vals.map(d => d.hi ?? d.v)), base = top * 0.6, H = 46;
-  const y = v => Math.max(0, Math.min(1, (v - base) / (top - base))) * H;
-  const peakKey = r.leader?.key;
-  const tag = d => {
-    if (d.kind === 'official') return 'officieel';
-    if (d.kind === 'running') return `loopt nog ±${Math.round(d.m * 100)}%`;
-    if (d.kind === 'future') return `voorspeld ±${Math.round(d.m * 100)}%`;
-    return `geschat ±${Math.round(d.m * 100)}%`;
-  };
-  const cells = r.days.map(d => {
-    const nm = new Date(d.key + 'T12:00:00Z').toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
-    if (d.v == null) return `<div class="ov-day"><div class="ov-dname">${nm}</div><div class="ov-dbar"></div><div class="ov-dval">—</div><div class="ov-dtag">geen data</div></div>`;
-    const whisk = d.kind === 'official' ? '' : `<b style="bottom:${y(d.lo).toFixed(1)}px;height:${Math.max(2, y(d.hi) - y(d.lo)).toFixed(1)}px"></b>`;
-    const flag = d.flags.length ? `<div class="ov-dflag">${esc(d.flags.join(' · '))}</div>` : '';
-    return `<div class="ov-day ${d.kind} ${d.key === peakKey ? 'peak' : ''}">
-      <div class="ov-dname">${nm}${d.key === peakKey ? ' ★' : ''}</div>
-      <div class="ov-dbar"><i style="height:${Math.max(3, y(d.v)).toFixed(1)}px"></i>${whisk}</div>
-      <div class="ov-dval">${ovM(d.v)}</div><div class="ov-dtag">${tag(d)}</div>${flag}</div>`;
-  }).join('');
-  const m = r.market;
-  const mk = m ? `Markt: 50% bij <b>${ovM(m.median)}</b> (wij ${((r.est / m.median - 1) * 100) >= 0 ? '+' : '−'}${Math.abs((r.est / m.median - 1) * 100).toFixed(1).replace('.', ',')}%)` : 'Geen Kalshi-markt voor deze week.';
-  return `<div class="ov-detail"><div class="ov-days">${cells}</div>
-    <div class="ov-dnote">★ = dag die nu de weekmax bepaalt · staafhoogte begint bij 60% van de piek · balkje = foutmarge · ${mk}</div></div>`;
-}
-
-function ovPlatformStrip(platform) {
-  const days = [...platform.keys()].sort().slice(-7);
-  if (!days.length) return '';
-  const cols = days.map(d => {
-    const p = platform.get(d), dev = p.dev, strong = Math.abs(dev) >= 0.05;
-    const h = Math.min(1, Math.abs(dev) / 0.12) * 24;
-    const nm = new Date(d + 'T12:00:00Z').toLocaleDateString('nl-NL', { weekday: 'short', timeZone: 'UTC' });
-    const col = dev >= 0 ? '#f0954a' : '#5aa2f0';
-    return `<div class="ov-pcol ${strong ? 'strong' : ''}" data-tooltip="${hcDayLabel(d)}: alle artiesten ${ovPct(dev)} t.o.v. verwacht${p.full ? '' : ' (dag nog bezig)'}">
-      <div class="ov-pval">${ovPct(dev)}</div>
-      <div class="ov-pbar"><i style="${dev >= 0 ? 'bottom:50%' : 'top:50%'};height:${Math.max(2, h)}px;background:${col};opacity:${strong ? 1 : 0.55}"></i></div>
-      <div class="ov-pnm">${nm}</div></div>`;
-  }).join('');
-  return `<div class="ov-card"><div class="ov-k">API-tempo, alle artiesten</div><div class="ov-pcols">${cols}</div>
-    <div class="ov-s"><span style="color:#f0954a">■</span> telt meer dan normaal &nbsp; <span style="color:#5aa2f0">■</span> minder &nbsp; vanaf ±5% schat ik die dag voorzichtiger</div></div>`;
-}
-
-function renderOverview() {
-  const el = document.getElementById('overview-body');
-  if (!el) return;
-  const keys = Object.keys(ARTISTS);
-  const loaded = keys.filter(k => ovData[k]).length;
-  if (!analysisData || loaded < keys.length && ovLoading) {
-    el.innerHTML = `<div class="log-empty"><div class="spinner" style="margin:0 0 8px"></div><span id="ov-progress">${loaded} van ${keys.length} artiesten geladen…</span></div>`;
-    return;
-  }
-  const calMonday = mondayKeyOf(todayKeyNow());
-  const hasPrev = keys.some(k => kalshiMarkets?.artists?.[k]?.previous_week);
-  const monday = ovWeek === 'previous' && hasPrev ? addDaysToDateKey(calMonday, -7) : calMonday;
-  const platform = ovPlatform();
-  const rows = keys.map(k => ovCompute(k, monday, platform)).filter(Boolean);
-  const missing = keys.filter(k => !rows.some(r => r.key === k));
-  rows.sort((a, b) => OV_CERT[a.cert].rank - OV_CERT[b.cert].rank || (a.hi - a.lo) / a.est - (b.hi - b.lo) / b.est);
-
-  const counts = Object.fromEntries(Object.keys(OV_CERT).map(c => [c, rows.filter(r => r.cert === c).length]));
-  const seg = Object.keys(OV_CERT).filter(c => counts[c]).map(c => `<div class="ov-seg c-${c}" style="flex:${counts[c]}" data-tooltip="${esc(OV_CERT[c].tip)}">${counts[c]} ${OV_CERT[c].label}</div>`).join('');
-  const sunday = addDaysToDateKey(monday, 6);
-  const lastOfficial = Math.max(0, ...keys.map(k => [...officialByDate(k).keys()].filter(d => d >= monday && d <= sunday).sort().pop()).filter(Boolean).map(d => Date.parse(d)));
-  const ageMin = kalshiMarkets?.fetched_at ? Math.max(0, Math.round((Date.now() - new Date(kalshiMarkets.fetched_at).getTime()) / 60000)) : null;
-
-  const toggle = hasPrev ? `<div class="hc-controls"><button class="hc-btn ${ovWeek === 'current' ? 'active' : ''}" onclick="ovSetWeek('current')">Deze week</button><button class="hc-btn ${ovWeek === 'previous' ? 'active' : ''}" onclick="ovSetWeek('previous')">Vorige week (nog open)</button></div>` : '';
-
-  const items = rows.map(r => {
-    const c = OV_CERT[r.cert], open = ovOpen.has(r.key);
-    return `<div class="ov-item ${open ? 'open' : ''}">
-      <div class="ov-row" onclick="ovToggle('${r.key}')">
-        <div class="ov-art"><b>${esc(ARTISTS[r.key].label)}</b><span class="ov-why">${esc(r.why)}</span></div>
-        ${ovStrip(r)}
-        <div class="ov-num"><b>${ovM(r.est)}</b><span>${r.cert === 'vast' ? 'officieel' : ovM1(r.lo) + '–' + ovM1(r.hi)}</span></div>
-        <div class="ov-cert c-${r.cert}" data-tooltip="${esc(c.tip)}"><i>${c.dots}</i>${c.label}</div>
-      </div>${open ? ovDetail(r) : ''}</div>`;
-  }).join('');
-
-  el.innerHTML = `${toggle}
-    <div class="ov-top">
-      <div class="ov-card ov-wide"><div class="ov-k">Week ${hcDayLabel(monday)} t/m ${hcDayLabel(sunday)} · zekerheid van de weekmax</div>
-        <div class="ov-segs">${seg}</div>
-        <div class="ov-s">Officiële cijfers t/m ${lastOfficial ? hcDayLabel(new Date(lastOfficial).toISOString().slice(0, 10)) : '—'} · Kalshi-prijzen ${ageMin == null ? 'niet geladen' : ageMin + ' min oud'}</div></div>
-      ${ovPlatformStrip(platform)}
-    </div>
-    <div class="hc-legend ov-legend">
-      <span><i class="ov-lg-range"></i>verwachte weekmax (range)</span>
-      <span><i class="ov-lg-est"></i>beste schatting</span>
-      <span><i class="ov-lg-floor"></i>al officieel (minimaal)</span>
-      <span><i class="ov-lg-tick"></i>Kalshi: hoe groter, hoe waarschijnlijker "ja"</span>
-      <span><i class="ov-lg-med"></i>markt zit hier op 50%</span>
-    </div>
-    <div class="ov-list">${items}</div>
-    ${missing.length ? `<div class="hc-note">Geen schatting voor: ${missing.map(k => esc(ARTISTS[k].label)).join(', ')} (data niet geladen).</div>` : ''}
-    <div class="hc-note">Klik op een artiest voor de dagen. Dit is een schatting met foutmarges (niet exact), geen advies; rond releases is de onzekerheid groot.</div>`;
-}
-
 loadData();
 loadAnalysisData();
 loadKalshiMarkets();
@@ -3299,8 +2909,6 @@ setInterval(() => { if (!document.hidden) loadAnalysisData(); }, 30 * 60 * 1000)
 setInterval(loadDataStatus, 5 * 60 * 1000);
 setInterval(renderDataHealth, 60 * 1000);
 loadKalshiState();
-ovLoad(false);
-setInterval(() => { if (!document.hidden && activeView === 'overview') { loadKalshiMarkets(); ovLoad(false); } }, 2 * 60 * 1000);
 </script>
 </body>
 </html>
