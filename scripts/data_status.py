@@ -86,11 +86,12 @@ def _pt_day(slot):
 
 
 def rolling_blocks(log, now=None, days=14):
-    """[[eindtijd blok (unix-minuten), werkelijk, verwacht, laag, hoog], ...] (None
+    """[[eindtijd blok (unix-minuten), werkelijk, verwacht, laag, hoog, laag7, hoog7], ...] (None
     waar onbekend) voor de laatste `days` UTC-8-dagen, inclusief de nog komende
     blokken van vandaag (alleen een verwachting). laag/hoog = de normale spreiding
     van DEZELFDE weekdag: het laagste en hoogste aandeel van dit blok in de dag
-    over de afgelopen 4 weken, x het verwachte dagtotaal."""
+    over de afgelopen 4 weken, x het verwachte dagtotaal. laag7/hoog7 = de 2e en
+    6e van de 7 dagen ervoor (alle weekdagen), meegeschaald met de verwachting."""
     now = now or datetime.now(timezone.utc)
     segments = _cumulative(log)
     if not segments:
@@ -159,10 +160,12 @@ def rolling_blocks(log, now=None, days=14):
         parts = [expected(first + SLOT * j) for j in range(12)]
         shape = weekday_shape(day)
         if shape is None or any(p is None for p in parts) or base[0] <= 0:
-            return base
+            return base[0], base[1], base[2], base[1], base[2]
         j = int((t - first) / SLOT)
         total = sum(p[0] for p in parts)
-        return total * shape[0][j], total * shape[1][j], total * shape[2][j]
+        value = total * shape[0][j]
+        scale = value / base[0]
+        return value, total * shape[1][j], total * shape[2][j], base[1] * scale, base[2] * scale
 
     today = (now - PT_OFFSET).date()
     first_day = today - timedelta(days=days - 1)
@@ -172,7 +175,7 @@ def rolling_blocks(log, now=None, days=14):
     while t <= end:
         actual, exp = blocks.get(t), expected_by_weekday(t)
         out.append([int(t.timestamp() // 60)] +
-                   [None if v is None else int(round(v)) for v in (actual, *(exp or (None, None, None)))])
+                   [None if v is None else int(round(v)) for v in (actual, *(exp or (None,) * 5))])
         t += SLOT
     return out
 
