@@ -466,7 +466,7 @@
     <details>
       <summary>6. De tabbladen</summary>
       <ul>
-        <li><b>Health Check</b>: per dag de toename van de API-teller per 2 uur, werkelijk tegen verwacht (verwacht = alleen de gekozen artiest: dagniveau van de afgelopen 7 dagen &times; eigen weekdagfactor, verdeeld over de dag zoals dezelfde weekdag in de 4 weken ervoor). Afwijkende blokken zijn gemarkeerd; inklapbaar: de laatste 14 dagen van alle artiesten.</li>
+        <li><b>Pattern</b>: per dag de toename van de API-teller per 2 uur, werkelijk tegen verwacht (verwacht = alleen de gekozen artiest: dagniveau van de afgelopen 7 dagen &times; eigen weekdagfactor, verdeeld over de dag zoals dezelfde weekdag in de 4 weken ervoor). Afwijkende blokken zijn gemarkeerd; inklapbaar: de laatste 14 dagen van alle artiesten.</li>
         <li><b>Log:</b> de metingen, het dagtotaal per dag en de videolijst per kanaal.</li>
         <li><b>Voorspelling:</b> de UCG-factor met historie, en "Deze week bekend &amp; voorspeld" (officieel, eigen counter &times; UCG als range, gecombineerd en weekpatroon per dag).</li>
         <li><b>Kalshi:</b> live marktprijzen voor week en maand, met jouw range (min&ndash;max UCG) en de gecombineerde schatting. Strikes buiten je range worden uitgelicht: onder je minimum een YES, boven je maximum een NO. Het maximum kan alleen stijgen, dus een YES onder je ondergrens is veiliger dan een NO, en een NO zegt pas iets na vrijdag/zaterdag.</li>
@@ -481,7 +481,7 @@
         <li><b>Rood !</b>: de laatste meting is al meer dan 3 intervallen oud (zo'n 6 uur), de data komt nu niet binnen.</li>
         <li><b>Hover</b> over de knop voor de laatste meting en het aantal gemiste metingen. Boven in beeld staat het aantal artiesten met een probleem. De melding blijft de hele week staan; maandag begint een nieuwe week.</li>
         <li><b>Let op:</b> neem geen posities op basis van een week met ontbrekende data zonder die eerst te controleren.</li>
-        <li><b>API-tempo</b>: per 2 uur wordt de toename van de API-teller vergeleken met een rollende verwachting (niveau van de afgelopen 7 dagen &times; weekdagfactor, verdeeld zoals dezelfde weekdag). YouTube spaart soms views op en telt ze later bij; afwijkingen van 15% (oranje) of 20% (rood) zie je in het tabblad Health Check.</li>
+        <li><b>API-tempo</b>: per 2 uur wordt de toename van de API-teller vergeleken met een rollende verwachting (niveau van de afgelopen 7 dagen &times; weekdagfactor, verdeeld zoals dezelfde weekdag). YouTube spaart soms views op en telt ze later bij; afwijkingen van 15% (oranje) of 20% (rood) zie je in het tabblad Pattern.</li>
       </ul>
     </details>
 
@@ -541,7 +541,7 @@
   <div class="tabs-group-label">Weergave</div>
   <div class="tabs" id="view-tabs">
     <button class="tab view-tab active" data-view="log" onclick="switchView('log')">Log</button>
-    <button class="tab view-tab" data-view="health" onclick="switchView('health')">Health Check</button>
+    <button class="tab view-tab" data-view="health" onclick="switchView('health')">Pattern</button>
     <button class="tab view-tab" data-view="prediction" onclick="switchView('prediction')">Voorspelling</button>
     <button class="tab view-tab" data-view="kalshi" onclick="switchView('kalshi')">Kalshi</button>
     <!-- Tijdelijk verborgen op verzoek van Joris (nog niet klaar voor gebruik) -- logica/rendering blijft intact, alleen de tab-knop is uit. Terugzetten: style="display:none" hieronder verwijderen. -->
@@ -635,7 +635,7 @@
 
 <div id="health-view" style="display:none">
   <div class="log-wrap">
-    <div class="log-header"><h2>Health Check &mdash; teller per 2 uur</h2></div>
+    <div class="log-header"><h2>Pattern &mdash; teller per 2 uur</h2></div>
     <div id="health-body" class="hc-body"><div class="log-empty">Data ophalen...</div></div>
   </div>
 </div>
