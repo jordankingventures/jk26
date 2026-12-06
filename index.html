@@ -2740,8 +2740,7 @@ function renderHealthView() {
     <div class="hc-legend">
       <span><i style="border-top:2px solid ${HC_ACTUAL}"></i>werkelijk</span>
       <span><i style="border-top:2px dashed ${HC_EXPECT}"></i>verwacht</span>
-      <span><i style="height:9px;background:rgba(169,169,200,0.18)"></i>normaal voor een ${new Date(day + 'T12:00:00Z').toLocaleDateString('nl-NL', { weekday: 'long', timeZone: 'UTC' })}</span>
-      <span><i style="height:9px;background:${HC_BAND7};opacity:0.35"></i>normaal laatste 7 dagen</span>
+      <span><i style="height:9px;background:${HC_BAND7};opacity:0.35"></i>normaal (laatste 7 dagen)</span>
       <span>van ${esc(ARTISTS[activeArtist].label)}, op basis van eerdere ${new Date(day + 'T12:00:00Z').toLocaleDateString('nl-NL', { weekday: 'long', timeZone: 'UTC' })}en</span>
     </div>
     <div class="hc-chart" id="hc-line"></div>
@@ -2756,7 +2755,7 @@ function renderHealthView() {
 function hcDrawLine(host, pts) {
   const W = Math.max(300, host.clientWidth || 700), H = 260, m = { l: 40, r: 12, t: 18, b: 22 };
   const col = (W - m.l - m.r) / 12, x = k => m.l + col * (k + 0.5);
-  const top = Math.max(1, ...pts.flatMap(p => [p.actual, p.expected, p.hi, p.hi7].filter(v => v != null))) * 1.12;
+  const top = Math.max(1, ...pts.flatMap(p => [p.actual, p.expected, p.hi7].filter(v => v != null))) * 1.12;
   const raw = top / 4, mag = Math.pow(10, Math.floor(Math.log10(raw)));
   const step = [1, 2, 2.5, 5, 10].map(n => n * mag).find(n => n >= raw);
   const max = Math.ceil(top / step) * step;
@@ -2766,9 +2765,8 @@ function hcDrawLine(host, pts) {
   pts.forEach((p, k) => { g += `<text x="${x(k)}" y="${H - 6}" text-anchor="middle">${String(hcHour(p.s)).padStart(2, '0')}</text>`; });
   const bandPath = (hi, lo) => pts.map((p, k) => p[hi] != null ? `${x(k)},${y(p[hi])}` : null).filter(Boolean)
     .concat(pts.map((p, k) => p[lo] != null ? `${x(k)},${y(p[lo])}` : null).filter(Boolean).reverse()).join(' ');
-  const band7 = bandPath('hi7', 'lo7'), band = bandPath('hi', 'lo');
+  const band7 = bandPath('hi7', 'lo7');
   if (band7) g += `<polygon points="${band7}" fill="${HC_BAND7}" fill-opacity="0.16"/>`;
-  if (band) g += `<polygon points="${band}" fill="rgba(169,169,200,0.22)"/>`;
   const path = key => { let d = '', pen = false; pts.forEach((p, k) => { if (p[key] == null) { pen = false; return; } d += `${pen ? 'L' : 'M'}${x(k)} ${y(p[key])}`; pen = true; }); return d; };
   g += `<path d="${path('expected')}" fill="none" stroke="${HC_EXPECT}" stroke-width="2" stroke-dasharray="5 4"/>`;
   g += `<path d="${path('actual')}" fill="none" stroke="${HC_ACTUAL}" stroke-width="2.5" stroke-linejoin="round"/>`;
@@ -2785,7 +2783,7 @@ function hcDrawLine(host, pts) {
   host.querySelectorAll('rect.hit').forEach(r => {
     const show = () => {
       const k = +r.dataset.k, p = pts[k];
-      tip.innerHTML = `<b>tot ${hcHH(p.s)}</b> (NL ${hcNl(p.s)})<br>werkelijk: <b>${p.actual != null ? fmt(p.actual) : 'nog niet gemeten'}</b><br>verwacht: ${p.expected ? fmt(floor1000(p.expected)) : '—'}${p.lo != null ? ` (zelfde weekdag: ${hcShort(p.lo)}–${hcShort(p.hi)}` : ''}${p.lo7 != null ? `${p.lo != null ? ', ' : ' ('}7 dagen: ${hcShort(p.lo7)}–${hcShort(p.hi7)}` : ''}${p.lo != null || p.lo7 != null ? ')' : ''}<br>verschil: <span class="roll-off ${rollCls(p.dev)}">${rollPct(p.dev)}</span> · alle <span class="roll-off ${rollCls(p.all)}">${rollPct(p.all)}</span>`;
+      tip.innerHTML = `<b>tot ${hcHH(p.s)}</b> (NL ${hcNl(p.s)})<br>werkelijk: <b>${p.actual != null ? fmt(p.actual) : 'nog niet gemeten'}</b><br>verwacht: ${p.expected ? fmt(floor1000(p.expected)) : '—'}${p.lo7 != null ? ` (normaal: ${hcShort(p.lo7)}–${hcShort(p.hi7)})` : ''}<br>verschil: <span class="roll-off ${rollCls(p.dev)}">${rollPct(p.dev)}</span> · alle <span class="roll-off ${rollCls(p.all)}">${rollPct(p.all)}</span>`;
       tip.style.display = 'block';
       tip.style.left = Math.max(0, Math.min(x(k) * host.clientWidth / W + 12, host.clientWidth - tip.offsetWidth)) + 'px';
       tip.style.top = '6px';
