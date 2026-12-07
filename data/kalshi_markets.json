@@ -1,7 +1,7 @@
 {
   "series_ticker": "KXYTVIEWSW",
   "monthly_series_ticker": "KXYTVIEWSHIGH",
-  "fetched_at": "2026-12-07T11:05:35Z",
+  "fetched_at": "2026-12-07T11:10:53Z",
   "artists": {
     "ariana": {
       "artist_name": "Ariana Grande",
@@ -490,10 +490,10 @@
           "ticker": "KXYTVIEWSW-BAD26DEC06-31.0M",
           "floor_strike": 31000000,
           "label": "Above 31M",
-          "yes_bid": 0.81,
+          "yes_bid": 0.8,
           "yes_ask": 1.0,
           "no_bid": 0.0,
-          "no_ask": 0.19
+          "no_ask": 0.2
         },
         {
           "ticker": "KXYTVIEWSW-BAD26DEC06-31.5M",
@@ -795,10 +795,10 @@
               "ticker": "KXYTVIEWSHIGH-BAD27JAN-33.5M",
               "floor_strike": 33500000,
               "label": "Above 33.5M",
-              "yes_bid": 0.5,
-              "yes_ask": 0.76,
-              "no_bid": 0.24,
-              "no_ask": 0.5
+              "yes_bid": 0.56,
+              "yes_ask": 0.75,
+              "no_bid": 0.25,
+              "no_ask": 0.44
             },
             {
               "ticker": "KXYTVIEWSHIGH-BAD27JAN-34.0M",
