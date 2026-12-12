@@ -1,7 +1,7 @@
 {
   "series_ticker": "KXYTVIEWSW",
   "monthly_series_ticker": "KXYTVIEWSHIGH",
-  "fetched_at": "2026-12-12T19:35:32Z",
+  "fetched_at": "2026-12-12T19:40:42Z",
   "artists": {
     "ariana": {
       "artist_name": "Ariana Grande",
@@ -9,15 +9,6 @@
       "title": "Ariana Grande: Highest daily view count (December 7, 2026 - December 13, 2026)",
       "close_time": "2026-12-15T15:00:00Z",
       "brackets": [
-        {
-          "ticker": "KXYTVIEWSW-ARI26DEC13-16.0M",
-          "floor_strike": 16000000,
-          "label": "Above 16M",
-          "yes_bid": 0.99,
-          "yes_ask": 1.0,
-          "no_bid": 0.0,
-          "no_ask": 0.01
-        },
         {
           "ticker": "KXYTVIEWSW-ARI26DEC13-16.5M",
           "floor_strike": 16500000,
@@ -327,10 +318,10 @@
               "ticker": "KXYTVIEWSHIGH-BAD27JAN-34.5M",
               "floor_strike": 34500000,
               "label": "Above 34.5M",
-              "yes_bid": 0.78,
+              "yes_bid": 0.77,
               "yes_ask": 0.97,
               "no_bid": 0.03,
-              "no_ask": 0.22
+              "no_ask": 0.23
             },
             {
               "ticker": "KXYTVIEWSHIGH-BAD27JAN-35.0M",
@@ -532,24 +523,6 @@
       "close_time": "2026-12-15T15:00:00Z",
       "brackets": [
         {
-          "ticker": "KXYTVIEWSW-FUE26DEC13-39.0M",
-          "floor_strike": 39000000,
-          "label": "Above 39M",
-          "yes_bid": 0.99,
-          "yes_ask": 1.0,
-          "no_bid": 0.0,
-          "no_ask": 0.01
-        },
-        {
-          "ticker": "KXYTVIEWSW-FUE26DEC13-40.0M",
-          "floor_strike": 40000000,
-          "label": "Above 40M",
-          "yes_bid": 0.94,
-          "yes_ask": 1.0,
-          "no_bid": 0.0,
-          "no_ask": 0.06
-        },
-        {
           "ticker": "KXYTVIEWSW-FUE26DEC13-41.0M",
           "floor_strike": 41000000,
           "label": "Above 41M",
@@ -685,24 +658,6 @@
       "close_time": "2026-12-15T14:55:00Z",
       "brackets": [
         {
-          "ticker": "KXYTVIEWSW-JUS26DEC13-17.25M",
-          "floor_strike": 17250000,
-          "label": "Above 17.25M",
-          "yes_bid": 0.98,
-          "yes_ask": 1.0,
-          "no_bid": 0.0,
-          "no_ask": 0.02
-        },
-        {
-          "ticker": "KXYTVIEWSW-JUS26DEC13-17.5M",
-          "floor_strike": 17500000,
-          "label": "Above 17.5M",
-          "yes_bid": 0.98,
-          "yes_ask": 0.99,
-          "no_bid": 0.01,
-          "no_ask": 0.02
-        },
-        {
           "ticker": "KXYTVIEWSW-JUS26DEC13-17.75M",
           "floor_strike": 17750000,
           "label": "Above 17.75M",
@@ -765,15 +720,6 @@
       "title": "KATSEYE: Highest daily view count (December 7, 2026 - December 13, 2026)",
       "close_time": "2026-12-15T15:00:00Z",
       "brackets": [
-        {
-          "ticker": "KXYTVIEWSW-KAT26DEC13-16.0M",
-          "floor_strike": 16000000,
-          "label": "Above 16M",
-          "yes_bid": 0.99,
-          "yes_ask": 1.0,
-          "no_bid": 0.0,
-          "no_ask": 0.01
-        },
         {
           "ticker": "KXYTVIEWSW-KAT26DEC13-17.0M",
           "floor_strike": 17000000,
@@ -918,15 +864,6 @@
       "title": "Kendrick Lamar: Highest daily view count (December 7, 2026 - December 13, 2026)",
       "close_time": "2026-12-15T15:00:00Z",
       "brackets": [
-        {
-          "ticker": "KXYTVIEWSW-KEN26DEC13-5.5M",
-          "floor_strike": 5500000,
-          "label": "Above 5.5M",
-          "yes_bid": 0.79,
-          "yes_ask": 1.0,
-          "no_bid": 0.0,
-          "no_ask": 0.21
-        },
         {
           "ticker": "KXYTVIEWSW-KEN26DEC13-6.0M",
           "floor_strike": 6000000,
@@ -1306,24 +1243,6 @@
       "close_time": "2026-12-15T15:00:00Z",
       "brackets": [
         {
-          "ticker": "KXYTVIEWSW-OLI26DEC13-9.0M",
-          "floor_strike": 9000000,
-          "label": "Above 9M",
-          "yes_bid": 0.99,
-          "yes_ask": 1.0,
-          "no_bid": 0.0,
-          "no_ask": 0.01
-        },
-        {
-          "ticker": "KXYTVIEWSW-OLI26DEC13-9.5M",
-          "floor_strike": 9500000,
-          "label": "Above 9.5M",
-          "yes_bid": 0.99,
-          "yes_ask": 1.0,
-          "no_bid": 0.0,
-          "no_ask": 0.01
-        },
-        {
           "ticker": "KXYTVIEWSW-OLI26DEC13-10.0M",
           "floor_strike": 10000000,
           "label": "Above 10M",
@@ -1531,21 +1450,12 @@
       "close_time": "2026-12-15T15:00:00Z",
       "brackets": [
         {
-          "ticker": "KXYTVIEWSW-TAT26DEC13-3.7M",
-          "floor_strike": 3700000,
-          "label": "Above 3.7M",
-          "yes_bid": 0.99,
-          "yes_ask": 1.0,
-          "no_bid": 0.0,
-          "no_ask": 0.01
-        },
-        {
           "ticker": "KXYTVIEWSW-TAT26DEC13-3.8M",
           "floor_strike": 3800000,
           "label": "Above 3.8M",
           "yes_bid": 0.04,
-          "yes_ask": 0.49,
-          "no_bid": 0.51,
+          "yes_ask": 0.78,
+          "no_bid": 0.22,
           "no_ask": 0.96
         },
         {
@@ -1773,15 +1683,6 @@
       "title": "Taylor Swift: Highest daily view count (December 7, 2026 - December 13, 2026)",
       "close_time": "2026-12-15T15:00:00Z",
       "brackets": [
-        {
-          "ticker": "KXYTVIEWSW-TAY26DEC13-13.7M",
-          "floor_strike": 13700000,
-          "label": "Above 13.7M",
-          "yes_bid": 0.91,
-          "yes_ask": 1.0,
-          "no_bid": 0.0,
-          "no_ask": 0.09
-        },
         {
           "ticker": "KXYTVIEWSW-TAY26DEC13-13.8M",
           "floor_strike": 13800000,
@@ -2073,10 +1974,10 @@
               "ticker": "KXYTVIEWSHIGH-TAY27JAN-15.5M",
               "floor_strike": 15500000,
               "label": "Above 15.5M",
-              "yes_bid": 0.5,
+              "yes_bid": 0.49,
               "yes_ask": 0.96,
               "no_bid": 0.04,
-              "no_ask": 0.5
+              "no_ask": 0.51
             },
             {
               "ticker": "KXYTVIEWSHIGH-TAY27JAN-15.6M",
@@ -2281,8 +2182,8 @@
               "floor_strike": 17800000,
               "label": "Above 17.8M",
               "yes_bid": 0.13,
-              "yes_ask": 0.88,
-              "no_bid": 0.12,
+              "yes_ask": 0.93,
+              "no_bid": 0.07,
               "no_ask": 0.87
             }
           ]
@@ -2506,8 +2407,8 @@
               "floor_strike": 7500000,
               "label": "Above 7.5M",
               "yes_bid": 0.03,
-              "yes_ask": 0.89,
-              "no_bid": 0.11,
+              "yes_ask": 0.96,
+              "no_bid": 0.04,
               "no_ask": 0.97
             },
             {
@@ -2529,15 +2430,6 @@
       "title": "NBA YoungBoy: Highest daily view count (December 7, 2026 - December 13, 2026)",
       "close_time": "2026-12-15T15:00:00Z",
       "brackets": [
-        {
-          "ticker": "KXYTVIEWSW-YOU26DEC13-7.0M",
-          "floor_strike": 7000000,
-          "label": "Above 7M",
-          "yes_bid": 0.98,
-          "yes_ask": 1.0,
-          "no_bid": 0.0,
-          "no_ask": 0.02
-        },
         {
           "ticker": "KXYTVIEWSW-YOU26DEC13-8.0M",
           "floor_strike": 8000000,
