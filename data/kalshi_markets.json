@@ -1,7 +1,7 @@
 {
   "series_ticker": "KXYTVIEWSW",
   "monthly_series_ticker": "KXYTVIEWSHIGH",
-  "fetched_at": "2026-12-18T13:21:05Z",
+  "fetched_at": "2026-12-18T13:25:39Z",
   "artists": {
     "ariana": {
       "artist_name": "Ariana Grande",
@@ -327,10 +327,10 @@
               "ticker": "KXYTVIEWSHIGH-BAD27JAN-36.0M",
               "floor_strike": 36000000,
               "label": "Above 36M",
-              "yes_bid": 0.7,
+              "yes_bid": 0.6,
               "yes_ask": 0.94,
               "no_bid": 0.06,
-              "no_ask": 0.3
+              "no_ask": 0.4
             },
             {
               "ticker": "KXYTVIEWSHIGH-BAD27JAN-36.5M",
@@ -345,10 +345,10 @@
               "ticker": "KXYTVIEWSHIGH-BAD27JAN-37.0M",
               "floor_strike": 37000000,
               "label": "Above 37M",
-              "yes_bid": 0.74,
+              "yes_bid": 0.57,
               "yes_ask": 0.92,
               "no_bid": 0.08,
-              "no_ask": 0.26
+              "no_ask": 0.43
             },
             {
               "ticker": "KXYTVIEWSHIGH-BAD27JAN-37.5M",
@@ -428,8 +428,8 @@
           "floor_strike": 13750000,
           "label": "Above 13.75M",
           "yes_bid": 0.18,
-          "yes_ask": 0.42,
-          "no_bid": 0.58,
+          "yes_ask": 0.4,
+          "no_bid": 0.6,
           "no_ask": 0.82
         },
         {
@@ -571,19 +571,19 @@
           "ticker": "KXYTVIEWSW-FUE26DEC20-41.0M",
           "floor_strike": 41000000,
           "label": "Above 41M",
-          "yes_bid": 0.2,
+          "yes_bid": 0.21,
           "yes_ask": 0.92,
           "no_bid": 0.08,
-          "no_ask": 0.8
+          "no_ask": 0.79
         },
         {
           "ticker": "KXYTVIEWSW-FUE26DEC20-42.0M",
           "floor_strike": 42000000,
           "label": "Above 42M",
-          "yes_bid": 0.18,
+          "yes_bid": 0.19,
           "yes_ask": 0.89,
           "no_bid": 0.11,
-          "no_ask": 0.82
+          "no_ask": 0.81
         },
         {
           "ticker": "KXYTVIEWSW-FUE26DEC20-43.0M",
@@ -662,8 +662,8 @@
           "floor_strike": 7000000,
           "label": "Above 7M",
           "yes_bid": 0.16,
-          "yes_ask": 0.6,
-          "no_bid": 0.4,
+          "yes_ask": 0.58,
+          "no_bid": 0.42,
           "no_ask": 0.84
         },
         {
@@ -1220,8 +1220,8 @@
           "floor_strike": 5250000,
           "label": "Above 5.25M",
           "yes_bid": 0.03,
-          "yes_ask": 0.17,
-          "no_bid": 0.83,
+          "yes_ask": 0.16,
+          "no_bid": 0.84,
           "no_ask": 0.97
         },
         {
@@ -1525,8 +1525,8 @@
               "floor_strike": 11500000,
               "label": "Above 11.5M",
               "yes_bid": 0.03,
-              "yes_ask": 0.95,
-              "no_bid": 0.05,
+              "yes_ask": 0.97,
+              "no_bid": 0.03,
               "no_ask": 0.97
             },
             {
@@ -1534,8 +1534,8 @@
               "floor_strike": 12000000,
               "label": "Above 12M",
               "yes_bid": 0.03,
-              "yes_ask": 0.95,
-              "no_bid": 0.05,
+              "yes_ask": 0.97,
+              "no_bid": 0.03,
               "no_ask": 0.97
             },
             {
@@ -1706,8 +1706,8 @@
           "floor_strike": 4000000,
           "label": "Above 4M",
           "yes_bid": 0.01,
-          "yes_ask": 0.17,
-          "no_bid": 0.83,
+          "yes_ask": 0.16,
+          "no_bid": 0.84,
           "no_ask": 0.99
         },
         {
@@ -1957,10 +1957,10 @@
           "ticker": "KXYTVIEWSW-TAY26DEC20-14.0M",
           "floor_strike": 14000000,
           "label": "Above 14M",
-          "yes_bid": 0.23,
+          "yes_bid": 0.24,
           "yes_ask": 0.46,
           "no_bid": 0.54,
-          "no_ask": 0.77
+          "no_ask": 0.76
         },
         {
           "ticker": "KXYTVIEWSW-TAY26DEC20-14.1M",
@@ -2714,8 +2714,8 @@
           "floor_strike": 14000000,
           "label": "Above 14M",
           "yes_bid": 0.02,
-          "yes_ask": 0.2,
-          "no_bid": 0.8,
+          "yes_ask": 0.22,
+          "no_bid": 0.78,
           "no_ask": 0.98
         },
         {
