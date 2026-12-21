@@ -1,7 +1,7 @@
 {
   "series_ticker": "KXYTVIEWSW",
   "monthly_series_ticker": "KXYTVIEWSHIGH",
-  "fetched_at": "2026-12-21T16:40:52Z",
+  "fetched_at": "2026-12-21T16:45:55Z",
   "artists": {
     "ariana": {
       "artist_name": "Ariana Grande",
@@ -40,10 +40,10 @@
           "ticker": "KXYTVIEWSW-ARI26DEC20-18.0M",
           "floor_strike": 18000000,
           "label": "Above 18M",
-          "yes_bid": 0.01,
-          "yes_ask": 0.04,
-          "no_bid": 0.96,
-          "no_ask": 0.99
+          "yes_bid": 0.0,
+          "yes_ask": 0.06,
+          "no_bid": 0.94,
+          "no_ask": 1.0
         },
         {
           "ticker": "KXYTVIEWSW-ARI26DEC20-18.5M",
@@ -59,8 +59,8 @@
           "floor_strike": 19000000,
           "label": "Above 19M",
           "yes_bid": 0.0,
-          "yes_ask": 0.19,
-          "no_bid": 0.81,
+          "yes_ask": 0.2,
+          "no_bid": 0.8,
           "no_ask": 1.0
         },
         {
@@ -68,8 +68,8 @@
           "floor_strike": 19500000,
           "label": "Above 19.5M",
           "yes_bid": 0.0,
-          "yes_ask": 0.1,
-          "no_bid": 0.9,
+          "yes_ask": 0.09,
+          "no_bid": 0.91,
           "no_ask": 1.0
         },
         {
@@ -859,10 +859,10 @@
           "ticker": "KXYTVIEWSW-JUS26DEC20-19.25M",
           "floor_strike": 19250000,
           "label": "Above 19.25M",
-          "yes_bid": 0.01,
-          "yes_ask": 0.07,
-          "no_bid": 0.93,
-          "no_ask": 0.99
+          "yes_bid": 0.0,
+          "yes_ask": 0.06,
+          "no_bid": 0.94,
+          "no_ask": 1.0
         }
       ],
       "monthly": [
@@ -1471,10 +1471,10 @@
           "ticker": "KXYTVIEWSW-OLI26DEC20-10.0M",
           "floor_strike": 10000000,
           "label": "Above 10M",
-          "yes_bid": 0.01,
-          "yes_ask": 0.2,
-          "no_bid": 0.8,
-          "no_ask": 0.99
+          "yes_bid": 0.0,
+          "yes_ask": 0.21,
+          "no_bid": 0.79,
+          "no_ask": 1.0
         },
         {
           "ticker": "KXYTVIEWSW-OLI26DEC20-10.5M",
