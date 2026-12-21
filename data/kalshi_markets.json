@@ -1,7 +1,7 @@
 {
   "series_ticker": "KXYTVIEWSW",
   "monthly_series_ticker": "KXYTVIEWSHIGH",
-  "fetched_at": "2026-12-21T20:15:56Z",
+  "fetched_at": "2026-12-21T20:21:08Z",
   "artists": {
     "ariana": {
       "artist_name": "Ariana Grande",
@@ -76,28 +76,28 @@
           "ticker": "KXYTVIEWSW-ARI26DEC27-16.5M",
           "floor_strike": 16500000,
           "label": "Above 16.5M",
+          "yes_bid": 0.12,
+          "yes_ask": 0.97,
+          "no_bid": 0.03,
+          "no_ask": 0.88
+        },
+        {
+          "ticker": "KXYTVIEWSW-ARI26DEC27-17.0M",
+          "floor_strike": 17000000,
+          "label": "Above 17M",
           "yes_bid": 0.04,
           "yes_ask": 0.97,
           "no_bid": 0.03,
           "no_ask": 0.96
         },
         {
-          "ticker": "KXYTVIEWSW-ARI26DEC27-17.0M",
-          "floor_strike": 17000000,
-          "label": "Above 17M",
+          "ticker": "KXYTVIEWSW-ARI26DEC27-17.5M",
+          "floor_strike": 17500000,
+          "label": "Above 17.5M",
           "yes_bid": 0.13,
           "yes_ask": 0.97,
           "no_bid": 0.03,
           "no_ask": 0.87
-        },
-        {
-          "ticker": "KXYTVIEWSW-ARI26DEC27-17.5M",
-          "floor_strike": 17500000,
-          "label": "Above 17.5M",
-          "yes_bid": 0.12,
-          "yes_ask": 0.97,
-          "no_bid": 0.03,
-          "no_ask": 0.88
         },
         {
           "ticker": "KXYTVIEWSW-ARI26DEC27-18.0M",
@@ -3852,8 +3852,8 @@
             "floor_strike": 15100000,
             "label": "Above 15.1M",
             "yes_bid": 0.0,
-            "yes_ask": 0.14,
-            "no_bid": 0.86,
+            "yes_ask": 0.15,
+            "no_bid": 0.85,
             "no_ask": 1.0
           },
           {
@@ -4409,8 +4409,8 @@
             "floor_strike": 26000000,
             "label": "Above 26M",
             "yes_bid": 0.0,
-            "yes_ask": 0.53,
-            "no_bid": 0.47,
+            "yes_ask": 0.76,
+            "no_bid": 0.24,
             "no_ask": 1.0
           },
           {
