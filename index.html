@@ -385,19 +385,26 @@
     .hc-more { margin-top: 12px; }
     .hc-more summary { cursor: pointer; color: var(--muted); margin-bottom: 6px; }
     .hc-scroll { overflow-x: auto; }
-    .hc-map { table-layout: fixed; border-collapse: separate; border-spacing: 2px; width: 100%; min-width: 640px; font-variant-numeric: tabular-nums; }
-    .hc-map th { color: var(--muted); font-weight: 600; font-size: 0.64rem; padding: 2px; }
-    .hc-map td { text-align: center; border-radius: 3px; padding: 4px 2px; font-size: 0.62rem; height: 22px; background: var(--surface2); }
-    .hc-map th:first-child { width: 172px; }
-    .hc-map th:last-child { width: 44px; }
-    .hc-map td.day { text-align: left; background: none; white-space: nowrap; cursor: pointer; padding-right: 8px; }
+    .hc-map { table-layout: fixed; border-collapse: collapse; width: 100%; max-width: 640px; font-variant-numeric: tabular-nums; }
+    .hc-map th { color: var(--muted); font-weight: 600; font-size: 0.55rem; padding: 0 0 2px; }
+    .hc-map th:first-child { width: 96px; }
+    .hc-map th:last-child { width: 34px; }
+    .hc-map td { text-align: center; font-size: 0.56rem; line-height: 15px; padding: 0; color: var(--muted); white-space: nowrap; border-top: 1px solid var(--border); }
+    .hc-map .dot { opacity: .35; }
+    .hc-map td.day { text-align: left; font-size: 0.62rem; color: var(--text); cursor: pointer; }
+    .hc-map td.tot { text-align: right; font-size: 0.6rem; }
     .hc-map tr.sel td.day { color: var(--accent); font-weight: 700; }
-    .hc-map td.tot { font-weight: 700; }
+    .hc-map tr.glitch td { background: rgba(245,166,35,.13); color: #f5a623; }
+    .hc-map tr.glitch td.hit, .hc-map tr.glitch td.tot { font-weight: 800; }
     .hc-note { color: var(--muted); margin-top: 8px; line-height: 1.5; }
-    .hc-glitch { border: 1px solid #f5a623; border-radius: 8px; padding: 6px 10px; margin: -2px 0 10px; line-height: 1.5; color: var(--muted); }
-    .hc-glitch b, .hc-flag { color: #f5a623; font-weight: 700; }
-    .hc-flag { font-size: 0.6rem; margin-left: 4px; }
-    .hc-map td.glitch { box-shadow: inset 0 0 0 2px #f5a623; }
+    @media (max-width: 480px) {
+      .hc-map th:first-child { width: 68px; }
+      .hc-map th:last-child { width: 30px; }
+      .hc-map td { font-size: 0.5rem; letter-spacing: -0.03em; }
+      .hc-map td.day { font-size: 0.58rem; letter-spacing: 0; }
+      .hc-word { display: none; }
+    }
+    .hc-flag { color: #f5a623; font-weight: 700; font-size: 0.58rem; margin-left: 2px; }
   </style>
 </head>
 <body>
@@ -477,7 +484,7 @@
     <details>
       <summary>6. De tabbladen</summary>
       <ul>
-        <li><b>Pattern</b>: per dag de toename van de API-teller per 2 uur, werkelijk tegen verwacht (verwacht = alleen de gekozen artiest: dagniveau van de afgelopen 7 dagen &times; eigen weekdagfactor, verdeeld over de dag zoals dezelfde weekdag in de 4 weken ervoor). Afwijkende blokken zijn gemarkeerd; inklapbaar: de laatste 14 dagen van alle artiesten. <b>Tellerstoring</b>: een blok van 2 uur wijkt bij alle artiesten 50% of meer af (omlijnd) en de dag eindigt meer dan 5% naast verwacht.</li>
+        <li><b>Pattern</b>: per dag de toename van de API-teller per 2 uur, werkelijk tegen verwacht (verwacht = alleen de gekozen artiest: dagniveau van de afgelopen 7 dagen &times; eigen weekdagfactor, verdeeld over de dag zoals dezelfde weekdag in de 4 weken ervoor). Afwijkende blokken zijn gemarkeerd; inklapbaar: de laatste 14 dagen van alle artiesten. <b>Tellerstoring</b>: een blok van 2 uur wijkt bij alle artiesten 50% of meer af (vet) en de dag eindigt meer dan 5% naast verwacht.</li>
         <li><b>Log:</b> de metingen, het dagtotaal per dag en de videolijst per kanaal.</li>
         <li><b>Voorspelling, blok "UCG-factor: vast verschil":</b> proef naast de bestaande voorspelling: officieel = eigen counter + een vast aantal views (laag/midden/hoog van de laatste 14 dagen).</li>
         <li><b>Voorspelling:</b> de UCG-factor met historie, en "Deze week bekend &amp; voorspeld" (officieel, eigen counter &times; UCG als range, eigen counter + vast verschil als range met de overlap, gecombineerd en weekpatroon per dag).</li>
@@ -2930,7 +2937,6 @@ function rollGlitch(all, day) {
   if (total == null) return day === todayKeyNow() ? { hits, total, open: true } : null;
   return Math.abs(total) > DISTURBED_DEV ? { hits, total, open: false } : null;
 }
-const glitchLabel = g => g.open ? '⚠ storing gezien' : '⚠ tellerstoring';
 const glitchText = g => {
   const worst = g.hits.reduce((a, b) => Math.abs(b.dev) > Math.abs(a.dev) ? b : a);
   return `Blok tot ${hcHH(worst.s)} bij alle artiesten ${rollPct(worst.dev)} t.o.v. verwacht`
@@ -2939,7 +2945,7 @@ const glitchText = g => {
 
 // ---- Health Check: teller per 2 uur, verwacht vs. werkelijk ----
 let hcDay = null;        // gekozen UTC-8-dag (null = nieuwste)
-let hcMapOpen = false;
+let hcMapOpen = true;
 const HC_ACTUAL = '#7c5cfc', HC_EXPECT = '#a9a9c8', HC_BAND7 = '#1baf7a';
 const hcHour = slot => { const h = new Date(slot * 60000 - 8 * 3600000).getUTCHours(); return h === 0 ? 24 : h; };
 const hcHH = slot => String(hcHour(slot)).padStart(2, '0') + ':00';
@@ -2967,7 +2973,6 @@ function renderHealthView() {
   const measured = slots.filter(s => own.get(s)?.actual != null && own.get(s)?.expected);
   const tot = rollDev(own, measured), totAll = rollPlatform(all, measured);
   const complete = measured.length === 12;
-  const glitch = rollGlitch(all, day);
 
   const tile = (k, v, sub, c = '') => `<div class="hc-tile"><div class="k">${k}</div><div class="v roll-off ${c}">${v}</div><div class="s">${sub}</div></div>`;
   el.innerHTML = `<div class="hc-controls">
@@ -2978,8 +2983,7 @@ function renderHealthView() {
     <div class="hc-tiles">
       ${tile(complete ? 'Dagtotaal' : `Eerste ${measured.length * 2} uur`, tot ? fmt(floor1000(tot.actual)) : '—', tot ? `${rollPct(tot.dev)} t.o.v. verwacht` : '', rollDayCls(tot?.dev))}
       ${tile('Alle artiesten', rollPct(totAll), 't.o.v. verwacht', rollDayCls(totAll))}
-    </div>${glitch ? `
-    <div class="hc-glitch"><b>${glitchLabel(glitch)}</b> ${glitchText(glitch)}</div>` : ''}
+    </div>
     <div class="hc-legend">
       <span><i style="border-top:2px solid ${HC_ACTUAL}"></i>werkelijk</span>
       <span><i style="border-top:2px dashed ${HC_EXPECT}"></i>verwacht</span>
@@ -2990,7 +2994,7 @@ function renderHealthView() {
     <details class="hc-more" ${hcMapOpen ? 'open' : ''} ontoggle="hcMapOpen = this.open">
       <summary>Laatste ${days.length} dagen (alle artiesten)</summary>
       <div class="hc-scroll">${hcHeatmap(own, all, days, day)}</div>
-      <div class="hc-note"><span style="color:#5aa2f0">■</span> minder dan verwacht &nbsp; <span style="color:#f0954a">■</span> meer dan verwacht &nbsp; klik op een dag</div>
+      <div class="hc-note">Getal = blok van 2 uur, % t.o.v. verwacht (alle artiesten). <span class="hc-flag">⚠ Oranje</span> = tellerstoring. Klik op een dag.</div>
     </details>`;
   hcDrawLine(document.getElementById('hc-line'), pts);
 }
@@ -3038,20 +3042,22 @@ function hcDrawLine(host, pts) {
 }
 
 function hcHeatmap(own, all, days, selected) {
-  const cell = v => {
-    if (v == null) return '<td></td>';
-    const a = Math.min(1, Math.abs(v) / 0.30), rgb = v < 0 ? '57,135,229' : '232,125,50';
-    return `<td style="background:rgba(${rgb},${(0.06 + 0.84 * a).toFixed(2)})" title="${rollPct(v)}">${Math.abs(v) >= ROLL_WARN ? rollPct(v) : ''}</td>`;
-  };
+  // Bewust zonder kleurschaal: alleen afwijkende blokken krijgen een getal, en
+  // kleur is er uitsluitend voor dagen met een tellerstoring.
+  const num = v => `${v > 0 ? '+' : '−'}${Math.abs(v * 100).toFixed(0)}`;
   const head = Array.from({ length: 12 }, (_, k) => `<th>${String((k + 1) * 2).padStart(2, '0')}</th>`).join('');
   const rows = days.map(d => {
     const slots = rollDaySlots(d, Infinity);
     const total = rollPlatform(all, slots.filter(s => own.get(s)?.actual != null));
     const glitch = rollGlitch(all, d);
     const hit = new Set((glitch?.hits || []).map(h => h.s));
-    const label = glitch ? ` <span class="hc-flag" title="${esc(glitchText(glitch))}">${glitchLabel(glitch)}</span>` : '';
-    const cells = slots.map(s => hit.has(s) ? cell(rollPlatform(all, [s])).replace('<td ', '<td class="glitch" ') : cell(rollPlatform(all, [s]))).join('');
-    return `<tr class="${d === selected ? 'sel' : ''}"><td class="day" onclick="setHcDay('${d}')">${hcDayLabel(d)}${label}</td>${cells}<td class="tot roll-off ${rollDayCls(total)}">${rollPct(total)}</td></tr>`;
+    const cells = slots.map(s => {
+      const v = rollPlatform(all, [s]);
+      if (v == null) return '<td></td>';
+      return `<td class="v${hit.has(s) ? ' hit' : ''}" title="${rollPct(v)}">${Math.abs(v) >= ROLL_WARN ? num(v) : '<span class="dot">·</span>'}</td>`;
+    }).join('');
+    const cls = [d === selected ? 'sel' : '', glitch ? 'glitch' : ''].filter(Boolean).join(' ');
+    return `<tr class="${cls}"><td class="day" onclick="setHcDay('${d}')">${hcDayLabel(d)}${glitch ? ` <span class="hc-flag" title="${esc(glitchText(glitch))}">⚠<span class="hc-word"> ${glitch.open ? 'storing?' : 'storing'}</span></span>` : ''}</td>${cells}<td class="tot">${rollPct(total)}</td></tr>`;
   }).join('');
   return `<table class="hc-map"><thead><tr><th style="text-align:left">Dag</th>${head}<th>Dag</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
