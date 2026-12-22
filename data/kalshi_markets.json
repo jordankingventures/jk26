@@ -1,7 +1,7 @@
 {
   "series_ticker": "KXYTVIEWSW",
   "monthly_series_ticker": "KXYTVIEWSHIGH",
-  "fetched_at": "2026-12-22T14:55:40Z",
+  "fetched_at": "2026-12-22T15:01:31Z",
   "artists": {
     "ariana": {
       "artist_name": "Ariana Grande",
@@ -145,59 +145,6 @@
           "no_ask": 0.6
         }
       ],
-      "previous_week": {
-        "artist_name": "Ariana Grande",
-        "event_ticker": "KXYTVIEWSW-ARI26DEC20",
-        "title": "Ariana Grande: Highest daily view count (December 14, 2026 - December 20, 2026)",
-        "close_time": "2026-12-22T15:00:00Z",
-        "brackets": [
-          {
-            "ticker": "KXYTVIEWSW-ARI26DEC20-18.0M",
-            "floor_strike": 18000000,
-            "label": "Above 18M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.07,
-            "no_bid": 0.93,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-ARI26DEC20-18.5M",
-            "floor_strike": 18500000,
-            "label": "Above 18.5M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.1,
-            "no_bid": 0.9,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-ARI26DEC20-19.0M",
-            "floor_strike": 19000000,
-            "label": "Above 19M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.12,
-            "no_bid": 0.88,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-ARI26DEC20-19.5M",
-            "floor_strike": 19500000,
-            "label": "Above 19.5M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.36,
-            "no_bid": 0.64,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-ARI26DEC20-20.0M",
-            "floor_strike": 20000000,
-            "label": "Above 20M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.1,
-            "no_bid": 0.9,
-            "no_ask": 1.0
-          }
-        ]
-      },
       "monthly": [
         {
           "event_ticker": "KXYTVIEWSHIGH-ARI27JAN",
@@ -309,19 +256,19 @@
           "ticker": "KXYTVIEWSW-BAD26DEC27-23.0M",
           "floor_strike": 23000000,
           "label": "Above 23M",
-          "yes_bid": 0.86,
+          "yes_bid": 0.9,
           "yes_ask": 0.99,
           "no_bid": 0.01,
-          "no_ask": 0.14
+          "no_ask": 0.1
         },
         {
           "ticker": "KXYTVIEWSW-BAD26DEC27-23.5M",
           "floor_strike": 23500000,
           "label": "Above 23.5M",
-          "yes_bid": 0.93,
+          "yes_bid": 0.92,
           "yes_ask": 0.99,
           "no_bid": 0.01,
-          "no_ask": 0.07
+          "no_ask": 0.08
         },
         {
           "ticker": "KXYTVIEWSW-BAD26DEC27-24.0M",
@@ -336,10 +283,10 @@
           "ticker": "KXYTVIEWSW-BAD26DEC27-24.5M",
           "floor_strike": 24500000,
           "label": "Above 24.5M",
-          "yes_bid": 0.92,
+          "yes_bid": 0.94,
           "yes_ask": 0.99,
           "no_bid": 0.01,
-          "no_ask": 0.08
+          "no_ask": 0.06
         },
         {
           "ticker": "KXYTVIEWSW-BAD26DEC27-25.0M",
@@ -354,10 +301,10 @@
           "ticker": "KXYTVIEWSW-BAD26DEC27-25.5M",
           "floor_strike": 25500000,
           "label": "Above 25.5M",
-          "yes_bid": 0.93,
+          "yes_bid": 0.86,
           "yes_ask": 0.99,
           "no_bid": 0.01,
-          "no_ask": 0.07
+          "no_ask": 0.14
         },
         {
           "ticker": "KXYTVIEWSW-BAD26DEC27-26.0M",
@@ -381,10 +328,10 @@
           "ticker": "KXYTVIEWSW-BAD26DEC27-27.0M",
           "floor_strike": 27000000,
           "label": "Above 27M",
-          "yes_bid": 0.86,
+          "yes_bid": 0.71,
           "yes_ask": 0.99,
           "no_bid": 0.01,
-          "no_ask": 0.14
+          "no_ask": 0.29
         },
         {
           "ticker": "KXYTVIEWSW-BAD26DEC27-27.5M",
@@ -399,19 +346,19 @@
           "ticker": "KXYTVIEWSW-BAD26DEC27-28.0M",
           "floor_strike": 28000000,
           "label": "Above 28M",
-          "yes_bid": 0.91,
+          "yes_bid": 0.94,
           "yes_ask": 0.99,
           "no_bid": 0.01,
-          "no_ask": 0.09
+          "no_ask": 0.06
         },
         {
           "ticker": "KXYTVIEWSW-BAD26DEC27-28.5M",
           "floor_strike": 28500000,
           "label": "Above 28.5M",
-          "yes_bid": 0.9,
+          "yes_bid": 0.87,
           "yes_ask": 0.99,
           "no_bid": 0.01,
-          "no_ask": 0.1
+          "no_ask": 0.13
         },
         {
           "ticker": "KXYTVIEWSW-BAD26DEC27-29.0M",
@@ -540,41 +487,6 @@
           "no_ask": 0.98
         }
       ],
-      "previous_week": {
-        "artist_name": "Bad Bunny",
-        "event_ticker": "KXYTVIEWSW-BAD26DEC20",
-        "title": "Bad Bunny: Highest daily view count (December 14, 2026 - December 20, 2026)",
-        "close_time": "2026-12-22T15:00:00Z",
-        "brackets": [
-          {
-            "ticker": "KXYTVIEWSW-BAD26DEC20-33.0M",
-            "floor_strike": 33000000,
-            "label": "Above 33M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.05,
-            "no_bid": 0.95,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-BAD26DEC20-33.5M",
-            "floor_strike": 33500000,
-            "label": "Above 33.5M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.08,
-            "no_bid": 0.92,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-BAD26DEC20-34.0M",
-            "floor_strike": 34000000,
-            "label": "Above 34M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.06,
-            "no_bid": 0.94,
-            "no_ask": 1.0
-          }
-        ]
-      },
       "monthly": [
         {
           "event_ticker": "KXYTVIEWSHIGH-BAD27JAN",
@@ -854,59 +766,6 @@
           "no_ask": 0.99
         }
       ],
-      "previous_week": {
-        "artist_name": "Drake",
-        "event_ticker": "KXYTVIEWSW-DRA26DEC20",
-        "title": "Drake: Highest daily view count (December 14, 2026 - December 20, 2026)",
-        "close_time": "2026-12-22T15:00:00Z",
-        "brackets": [
-          {
-            "ticker": "KXYTVIEWSW-DRA26DEC20-14.0M",
-            "floor_strike": 14000000,
-            "label": "Above 14M",
-            "yes_bid": 0.01,
-            "yes_ask": 0.08,
-            "no_bid": 0.92,
-            "no_ask": 0.99
-          },
-          {
-            "ticker": "KXYTVIEWSW-DRA26DEC20-14.25M",
-            "floor_strike": 14250000,
-            "label": "Above 14.25M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.08,
-            "no_bid": 0.92,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-DRA26DEC20-14.5M",
-            "floor_strike": 14500000,
-            "label": "Above 14.5M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.1,
-            "no_bid": 0.9,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-DRA26DEC20-14.75M",
-            "floor_strike": 14750000,
-            "label": "Above 14.75M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.1,
-            "no_bid": 0.9,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-DRA26DEC20-15.0M",
-            "floor_strike": 15000000,
-            "label": "Above 15M",
-            "yes_bid": 0.01,
-            "yes_ask": 0.08,
-            "no_bid": 0.92,
-            "no_ask": 0.99
-          }
-        ]
-      },
       "monthly": [
         {
           "event_ticker": "KXYTVIEWSHIGH-DRA27JAN",
@@ -936,10 +795,10 @@
               "ticker": "KXYTVIEWSHIGH-DRA27JAN-14.5M",
               "floor_strike": 14500000,
               "label": "Above 14.5M",
-              "yes_bid": 0.33,
+              "yes_bid": 0.32,
               "yes_ask": 0.67,
               "no_bid": 0.33,
-              "no_ask": 0.67
+              "no_ask": 0.68
             },
             {
               "ticker": "KXYTVIEWSHIGH-DRA27JAN-14.75M",
@@ -954,10 +813,10 @@
               "ticker": "KXYTVIEWSHIGH-DRA27JAN-15.0M",
               "floor_strike": 15000000,
               "label": "Above 15M",
-              "yes_bid": 0.2,
-              "yes_ask": 0.28,
-              "no_bid": 0.72,
-              "no_ask": 0.8
+              "yes_bid": 0.19,
+              "yes_ask": 0.29,
+              "no_bid": 0.71,
+              "no_ask": 0.81
             }
           ]
         }
@@ -1027,37 +886,37 @@
           "ticker": "KXYTVIEWSW-FUE26DEC27-17.0M",
           "floor_strike": 17000000,
           "label": "Above 17M",
-          "yes_bid": 0.92,
+          "yes_bid": 0.83,
           "yes_ask": 0.99,
           "no_bid": 0.01,
-          "no_ask": 0.08
+          "no_ask": 0.17
         },
         {
           "ticker": "KXYTVIEWSW-FUE26DEC27-18.0M",
           "floor_strike": 18000000,
           "label": "Above 18M",
-          "yes_bid": 0.93,
+          "yes_bid": 0.94,
           "yes_ask": 0.99,
           "no_bid": 0.01,
-          "no_ask": 0.07
+          "no_ask": 0.06
         },
         {
           "ticker": "KXYTVIEWSW-FUE26DEC27-19.0M",
           "floor_strike": 19000000,
           "label": "Above 19M",
-          "yes_bid": 0.95,
+          "yes_bid": 0.84,
           "yes_ask": 0.99,
           "no_bid": 0.01,
-          "no_ask": 0.05
+          "no_ask": 0.16
         },
         {
           "ticker": "KXYTVIEWSW-FUE26DEC27-20.0M",
           "floor_strike": 20000000,
           "label": "Above 20M",
-          "yes_bid": 0.83,
+          "yes_bid": 0.92,
           "yes_ask": 0.99,
           "no_bid": 0.01,
-          "no_ask": 0.17
+          "no_ask": 0.08
         },
         {
           "ticker": "KXYTVIEWSW-FUE26DEC27-21.0M",
@@ -1072,28 +931,28 @@
           "ticker": "KXYTVIEWSW-FUE26DEC27-22.0M",
           "floor_strike": 22000000,
           "label": "Above 22M",
-          "yes_bid": 0.95,
+          "yes_bid": 0.94,
           "yes_ask": 0.99,
           "no_bid": 0.01,
-          "no_ask": 0.05
+          "no_ask": 0.06
         },
         {
           "ticker": "KXYTVIEWSW-FUE26DEC27-23.0M",
           "floor_strike": 23000000,
           "label": "Above 23M",
-          "yes_bid": 0.82,
+          "yes_bid": 0.91,
           "yes_ask": 0.99,
           "no_bid": 0.01,
-          "no_ask": 0.18
+          "no_ask": 0.09
         },
         {
           "ticker": "KXYTVIEWSW-FUE26DEC27-24.0M",
           "floor_strike": 24000000,
           "label": "Above 24M",
-          "yes_bid": 0.91,
+          "yes_bid": 0.78,
           "yes_ask": 0.99,
           "no_bid": 0.01,
-          "no_ask": 0.09
+          "no_ask": 0.22
         },
         {
           "ticker": "KXYTVIEWSW-FUE26DEC27-25.0M",
@@ -1240,32 +1099,6 @@
           "no_ask": 0.98
         }
       ],
-      "previous_week": {
-        "artist_name": "Fuerza Regida",
-        "event_ticker": "KXYTVIEWSW-FUE26DEC20",
-        "title": "Fuerza Regida: Highest daily view count (December 14, 2026 - December 20, 2026)",
-        "close_time": "2026-12-22T15:00:00Z",
-        "brackets": [
-          {
-            "ticker": "KXYTVIEWSW-FUE26DEC20-45.0M",
-            "floor_strike": 45000000,
-            "label": "Above 45M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.33,
-            "no_bid": 0.67,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-FUE26DEC20-46.0M",
-            "floor_strike": 46000000,
-            "label": "Above 46M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.37,
-            "no_bid": 0.63,
-            "no_ask": 1.0
-          }
-        ]
-      },
       "monthly": [
         {
           "event_ticker": "KXYTVIEWSHIGH-FUE27JAN",
@@ -1419,68 +1252,6 @@
           "no_ask": 0.98
         }
       ],
-      "previous_week": {
-        "artist_name": "Future",
-        "event_ticker": "KXYTVIEWSW-FUT26DEC20",
-        "title": "Future: Highest daily view count (December 14, 2026 - December 20, 2026)",
-        "close_time": "2026-12-22T15:00:00Z",
-        "brackets": [
-          {
-            "ticker": "KXYTVIEWSW-FUT26DEC20-7.0M",
-            "floor_strike": 7000000,
-            "label": "Above 7M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.14,
-            "no_bid": 0.86,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-FUT26DEC20-7.5M",
-            "floor_strike": 7500000,
-            "label": "Above 7.5M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.07,
-            "no_bid": 0.93,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-FUT26DEC20-8.0M",
-            "floor_strike": 8000000,
-            "label": "Above 8M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.13,
-            "no_bid": 0.87,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-FUT26DEC20-8.5M",
-            "floor_strike": 8500000,
-            "label": "Above 8.5M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.1,
-            "no_bid": 0.9,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-FUT26DEC20-9.0M",
-            "floor_strike": 9000000,
-            "label": "Above 9M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.01,
-            "no_bid": 0.99,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-FUT26DEC20-9.5M",
-            "floor_strike": 9500000,
-            "label": "Above 9.5M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.04,
-            "no_bid": 0.96,
-            "no_ask": 1.0
-          }
-        ]
-      },
       "monthly": [
         {
           "event_ticker": "KXYTVIEWSHIGH-FUT27JAN",
@@ -1502,8 +1273,8 @@
               "floor_strike": 9000000,
               "label": "Above 9M",
               "yes_bid": 0.12,
-              "yes_ask": 0.23,
-              "no_bid": 0.77,
+              "yes_ask": 0.24,
+              "no_bid": 0.76,
               "no_ask": 0.88
             },
             {
@@ -1511,8 +1282,8 @@
               "floor_strike": 9500000,
               "label": "Above 9.5M",
               "yes_bid": 0.12,
-              "yes_ask": 0.23,
-              "no_bid": 0.77,
+              "yes_ask": 0.24,
+              "no_bid": 0.76,
               "no_ask": 0.88
             },
             {
@@ -1520,8 +1291,8 @@
               "floor_strike": 10000000,
               "label": "Above 10M",
               "yes_bid": 0.03,
-              "yes_ask": 0.27,
-              "no_bid": 0.73,
+              "yes_ask": 0.28,
+              "no_bid": 0.72,
               "no_ask": 0.97
             },
             {
@@ -1565,10 +1336,10 @@
           "ticker": "KXYTVIEWSW-JUS26DEC27-14.25M",
           "floor_strike": 14250000,
           "label": "Above 14.25M",
-          "yes_bid": 0.7,
+          "yes_bid": 0.9,
           "yes_ask": 0.99,
           "no_bid": 0.01,
-          "no_ask": 0.3
+          "no_ask": 0.1
         },
         {
           "ticker": "KXYTVIEWSW-JUS26DEC27-14.5M",
@@ -1601,10 +1372,10 @@
           "ticker": "KXYTVIEWSW-JUS26DEC27-15.25M",
           "floor_strike": 15250000,
           "label": "Above 15.25M",
-          "yes_bid": 0.91,
+          "yes_bid": 0.7,
           "yes_ask": 0.99,
           "no_bid": 0.01,
-          "no_ask": 0.09
+          "no_ask": 0.3
         },
         {
           "ticker": "KXYTVIEWSW-JUS26DEC27-15.5M",
@@ -1619,10 +1390,10 @@
           "ticker": "KXYTVIEWSW-JUS26DEC27-15.75M",
           "floor_strike": 15750000,
           "label": "Above 15.75M",
-          "yes_bid": 0.9,
+          "yes_bid": 0.91,
           "yes_ask": 0.99,
           "no_bid": 0.01,
-          "no_ask": 0.1
+          "no_ask": 0.09
         },
         {
           "ticker": "KXYTVIEWSW-JUS26DEC27-16.0M",
@@ -1697,32 +1468,6 @@
           "no_ask": 0.98
         }
       ],
-      "previous_week": {
-        "artist_name": "Justin Bieber",
-        "event_ticker": "KXYTVIEWSW-JUS26DEC20",
-        "title": "Justin Bieber: Highest daily view count (December 14, 2026 - December 20, 2026)",
-        "close_time": "2026-12-22T15:00:00Z",
-        "brackets": [
-          {
-            "ticker": "KXYTVIEWSW-JUS26DEC20-19.0M",
-            "floor_strike": 19000000,
-            "label": "Above 19M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.12,
-            "no_bid": 0.88,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-JUS26DEC20-19.25M",
-            "floor_strike": 19250000,
-            "label": "Above 19.25M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.12,
-            "no_bid": 0.88,
-            "no_ask": 1.0
-          }
-        ]
-      },
       "monthly": [
         {
           "event_ticker": "KXYTVIEWSHIGH-JUS27JAN",
@@ -1743,10 +1488,10 @@
               "ticker": "KXYTVIEWSHIGH-JUS27JAN-20.25M",
               "floor_strike": 20250000,
               "label": "Above 20.25M",
-              "yes_bid": 0.71,
+              "yes_bid": 0.6,
               "yes_ask": 0.92,
               "no_bid": 0.08,
-              "no_ask": 0.29
+              "no_ask": 0.4
             },
             {
               "ticker": "KXYTVIEWSHIGH-JUS27JAN-20.5M",
@@ -1761,10 +1506,10 @@
               "ticker": "KXYTVIEWSHIGH-JUS27JAN-20.75M",
               "floor_strike": 20750000,
               "label": "Above 20.75M",
-              "yes_bid": 0.75,
+              "yes_bid": 0.65,
               "yes_ask": 0.85,
               "no_bid": 0.15,
-              "no_ask": 0.25
+              "no_ask": 0.35
             },
             {
               "ticker": "KXYTVIEWSHIGH-JUS27JAN-21.0M",
@@ -1939,86 +1684,6 @@
           "no_ask": 0.98
         }
       ],
-      "previous_week": {
-        "artist_name": "KATSEYE",
-        "event_ticker": "KXYTVIEWSW-KAT26DEC20",
-        "title": "KATSEYE: Highest daily view count (December 14, 2026 - December 20, 2026)",
-        "close_time": "2026-12-22T15:00:00Z",
-        "brackets": [
-          {
-            "ticker": "KXYTVIEWSW-KAT26DEC20-18.0M",
-            "floor_strike": 18000000,
-            "label": "Above 18M",
-            "yes_bid": 0.95,
-            "yes_ask": 0.99,
-            "no_bid": 0.01,
-            "no_ask": 0.05
-          },
-          {
-            "ticker": "KXYTVIEWSW-KAT26DEC20-19.0M",
-            "floor_strike": 19000000,
-            "label": "Above 19M",
-            "yes_bid": 0.97,
-            "yes_ask": 1.0,
-            "no_bid": 0.0,
-            "no_ask": 0.03
-          },
-          {
-            "ticker": "KXYTVIEWSW-KAT26DEC20-20.0M",
-            "floor_strike": 20000000,
-            "label": "Above 20M",
-            "yes_bid": 0.99,
-            "yes_ask": 1.0,
-            "no_bid": 0.0,
-            "no_ask": 0.01
-          },
-          {
-            "ticker": "KXYTVIEWSW-KAT26DEC20-21.0M",
-            "floor_strike": 21000000,
-            "label": "Above 21M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.05,
-            "no_bid": 0.95,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-KAT26DEC20-22.0M",
-            "floor_strike": 22000000,
-            "label": "Above 22M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.05,
-            "no_bid": 0.95,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-KAT26DEC20-23.0M",
-            "floor_strike": 23000000,
-            "label": "Above 23M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.1,
-            "no_bid": 0.9,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-KAT26DEC20-24.0M",
-            "floor_strike": 24000000,
-            "label": "Above 24M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.08,
-            "no_bid": 0.92,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-KAT26DEC20-25.0M",
-            "floor_strike": 25000000,
-            "label": "Above 25M",
-            "yes_bid": 0.01,
-            "yes_ask": 0.05,
-            "no_bid": 0.95,
-            "no_ask": 0.99
-          }
-        ]
-      },
       "monthly": [
         {
           "event_ticker": "KXYTVIEWSHIGH-KAT27JAN",
@@ -2163,59 +1828,6 @@
           "no_ask": 0.99
         }
       ],
-      "previous_week": {
-        "artist_name": "Kendrick Lamar",
-        "event_ticker": "KXYTVIEWSW-KEN26DEC20",
-        "title": "Kendrick Lamar: Highest daily view count (December 14, 2026 - December 20, 2026)",
-        "close_time": "2026-12-22T15:00:00Z",
-        "brackets": [
-          {
-            "ticker": "KXYTVIEWSW-KEN26DEC20-6.0M",
-            "floor_strike": 6000000,
-            "label": "Above 6M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.19,
-            "no_bid": 0.81,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-KEN26DEC20-6.5M",
-            "floor_strike": 6500000,
-            "label": "Above 6.5M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.23,
-            "no_bid": 0.77,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-KEN26DEC20-7.0M",
-            "floor_strike": 7000000,
-            "label": "Above 7M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.4,
-            "no_bid": 0.6,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-KEN26DEC20-7.5M",
-            "floor_strike": 7500000,
-            "label": "Above 7.5M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.1,
-            "no_bid": 0.9,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-KEN26DEC20-8.0M",
-            "floor_strike": 8000000,
-            "label": "Above 8M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.13,
-            "no_bid": 0.87,
-            "no_ask": 1.0
-          }
-        ]
-      },
       "monthly": [
         {
           "event_ticker": "KXYTVIEWSHIGH-KEN27JAN",
@@ -2382,8 +1994,8 @@
           "floor_strike": 6750000,
           "label": "Above 6.75M",
           "yes_bid": 0.01,
-          "yes_ask": 0.08,
-          "no_bid": 0.92,
+          "yes_ask": 0.35,
+          "no_bid": 0.65,
           "no_ask": 0.99
         },
         {
@@ -2391,8 +2003,8 @@
           "floor_strike": 7000000,
           "label": "Above 7M",
           "yes_bid": 0.01,
-          "yes_ask": 0.29,
-          "no_bid": 0.71,
+          "yes_ask": 0.32,
+          "no_bid": 0.68,
           "no_ask": 0.99
         },
         {
@@ -2400,8 +2012,8 @@
           "floor_strike": 7250000,
           "label": "Above 7.25M",
           "yes_bid": 0.01,
-          "yes_ask": 0.29,
-          "no_bid": 0.71,
+          "yes_ask": 0.37,
+          "no_bid": 0.63,
           "no_ask": 0.99
         },
         {
@@ -2409,8 +2021,8 @@
           "floor_strike": 7500000,
           "label": "Above 7.5M",
           "yes_bid": 0.02,
-          "yes_ask": 0.48,
-          "no_bid": 0.52,
+          "yes_ask": 0.08,
+          "no_bid": 0.92,
           "no_ask": 0.98
         },
         {
@@ -2418,8 +2030,8 @@
           "floor_strike": 7750000,
           "label": "Above 7.75M",
           "yes_bid": 0.02,
-          "yes_ask": 0.29,
-          "no_bid": 0.71,
+          "yes_ask": 0.16,
+          "no_bid": 0.84,
           "no_ask": 0.98
         },
         {
@@ -2432,131 +2044,6 @@
           "no_ask": 0.99
         }
       ],
-      "previous_week": {
-        "artist_name": "Morgan Wallen",
-        "event_ticker": "KXYTVIEWSW-MOR26DEC20",
-        "title": "Morgan Wallen: Highest daily view count (December 14, 2026 - December 20, 2026)",
-        "close_time": "2026-12-22T15:00:00Z",
-        "brackets": [
-          {
-            "ticker": "KXYTVIEWSW-MOR26DEC20-5.0M",
-            "floor_strike": 5000000,
-            "label": "Above 5M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.09,
-            "no_bid": 0.91,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-MOR26DEC20-5.25M",
-            "floor_strike": 5250000,
-            "label": "Above 5.25M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.07,
-            "no_bid": 0.93,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-MOR26DEC20-5.5M",
-            "floor_strike": 5500000,
-            "label": "Above 5.5M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.09,
-            "no_bid": 0.91,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-MOR26DEC20-5.75M",
-            "floor_strike": 5750000,
-            "label": "Above 5.75M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.72,
-            "no_bid": 0.28,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-MOR26DEC20-6.0M",
-            "floor_strike": 6000000,
-            "label": "Above 6M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.76,
-            "no_bid": 0.24,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-MOR26DEC20-6.25M",
-            "floor_strike": 6250000,
-            "label": "Above 6.25M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.4,
-            "no_bid": 0.6,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-MOR26DEC20-6.5M",
-            "floor_strike": 6500000,
-            "label": "Above 6.5M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.41,
-            "no_bid": 0.59,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-MOR26DEC20-6.75M",
-            "floor_strike": 6750000,
-            "label": "Above 6.75M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.75,
-            "no_bid": 0.25,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-MOR26DEC20-7.0M",
-            "floor_strike": 7000000,
-            "label": "Above 7M",
-            "yes_bid": 0.01,
-            "yes_ask": 0.1,
-            "no_bid": 0.9,
-            "no_ask": 0.99
-          },
-          {
-            "ticker": "KXYTVIEWSW-MOR26DEC20-7.25M",
-            "floor_strike": 7250000,
-            "label": "Above 7.25M",
-            "yes_bid": 0.01,
-            "yes_ask": 0.1,
-            "no_bid": 0.9,
-            "no_ask": 0.99
-          },
-          {
-            "ticker": "KXYTVIEWSW-MOR26DEC20-7.5M",
-            "floor_strike": 7500000,
-            "label": "Above 7.5M",
-            "yes_bid": 0.01,
-            "yes_ask": 0.3,
-            "no_bid": 0.7,
-            "no_ask": 0.99
-          },
-          {
-            "ticker": "KXYTVIEWSW-MOR26DEC20-7.75M",
-            "floor_strike": 7750000,
-            "label": "Above 7.75M",
-            "yes_bid": 0.01,
-            "yes_ask": 0.11,
-            "no_bid": 0.89,
-            "no_ask": 0.99
-          },
-          {
-            "ticker": "KXYTVIEWSW-MOR26DEC20-8.0M",
-            "floor_strike": 8000000,
-            "label": "Above 8M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.1,
-            "no_bid": 0.9,
-            "no_ask": 1.0
-          }
-        ]
-      },
       "monthly": [
         {
           "event_ticker": "KXYTVIEWSHIGH-MOR27JAN",
@@ -2818,41 +2305,6 @@
           "no_ask": 0.98
         }
       ],
-      "previous_week": {
-        "artist_name": "Olivia Rodrigo",
-        "event_ticker": "KXYTVIEWSW-OLI26DEC20",
-        "title": "Olivia Rodrigo: Highest daily view count (December 14, 2026 - December 20, 2026)",
-        "close_time": "2026-12-22T15:00:00Z",
-        "brackets": [
-          {
-            "ticker": "KXYTVIEWSW-OLI26DEC20-10.0M",
-            "floor_strike": 10000000,
-            "label": "Above 10M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.2,
-            "no_bid": 0.8,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-OLI26DEC20-10.5M",
-            "floor_strike": 10500000,
-            "label": "Above 10.5M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.16,
-            "no_bid": 0.84,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-OLI26DEC20-11.0M",
-            "floor_strike": 11000000,
-            "label": "Above 11M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.14,
-            "no_bid": 0.86,
-            "no_ask": 1.0
-          }
-        ]
-      },
       "monthly": [
         {
           "event_ticker": "KXYTVIEWSHIGH-OLI27JAN",
@@ -2873,10 +2325,10 @@
               "ticker": "KXYTVIEWSHIGH-OLI27JAN-10.5M",
               "floor_strike": 10500000,
               "label": "Above 10.5M",
-              "yes_bid": 0.67,
+              "yes_bid": 0.65,
               "yes_ask": 0.95,
               "no_bid": 0.05,
-              "no_ask": 0.33
+              "no_ask": 0.35
             },
             {
               "ticker": "KXYTVIEWSHIGH-OLI27JAN-11.0M",
@@ -2988,68 +2440,6 @@
           "no_ask": 0.98
         }
       ],
-      "previous_week": {
-        "artist_name": "Post Malone",
-        "event_ticker": "KXYTVIEWSW-POS26DEC20",
-        "title": "Post Malone: Highest daily view count (December 14, 2026 - December 20, 2026)",
-        "close_time": "2026-12-22T15:00:00Z",
-        "brackets": [
-          {
-            "ticker": "KXYTVIEWSW-POS26DEC20-7.0M",
-            "floor_strike": 7000000,
-            "label": "Above 7M",
-            "yes_bid": 0.6,
-            "yes_ask": 1.0,
-            "no_bid": 0.0,
-            "no_ask": 0.4
-          },
-          {
-            "ticker": "KXYTVIEWSW-POS26DEC20-7.5M",
-            "floor_strike": 7500000,
-            "label": "Above 7.5M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.1,
-            "no_bid": 0.9,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-POS26DEC20-8.0M",
-            "floor_strike": 8000000,
-            "label": "Above 8M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.07,
-            "no_bid": 0.93,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-POS26DEC20-8.5M",
-            "floor_strike": 8500000,
-            "label": "Above 8.5M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.09,
-            "no_bid": 0.91,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-POS26DEC20-9.0M",
-            "floor_strike": 9000000,
-            "label": "Above 9M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.11,
-            "no_bid": 0.89,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-POS26DEC20-9.5M",
-            "floor_strike": 9500000,
-            "label": "Above 9.5M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.1,
-            "no_bid": 0.9,
-            "no_ask": 1.0
-          }
-        ]
-      },
       "monthly": [
         {
           "event_ticker": "KXYTVIEWSHIGH-POS27JAN",
@@ -3089,8 +2479,8 @@
               "floor_strike": 9500000,
               "label": "Above 9.5M",
               "yes_bid": 0.1,
-              "yes_ask": 0.2,
-              "no_bid": 0.8,
+              "yes_ask": 0.21,
+              "no_bid": 0.79,
               "no_ask": 0.9
             }
           ]
@@ -3383,149 +2773,6 @@
           "no_ask": 0.98
         }
       ],
-      "previous_week": {
-        "artist_name": "Tate McRae",
-        "event_ticker": "KXYTVIEWSW-TAT26DEC20",
-        "title": "Tate McRae: Highest daily view count (December 14, 2026 - December 20, 2026)",
-        "close_time": "2026-12-22T15:00:00Z",
-        "brackets": [
-          {
-            "ticker": "KXYTVIEWSW-TAT26DEC20-3.6M",
-            "floor_strike": 3600000,
-            "label": "Above 3.6M",
-            "yes_bid": 0.98,
-            "yes_ask": 1.0,
-            "no_bid": 0.0,
-            "no_ask": 0.02
-          },
-          {
-            "ticker": "KXYTVIEWSW-TAT26DEC20-3.7M",
-            "floor_strike": 3700000,
-            "label": "Above 3.7M",
-            "yes_bid": 0.98,
-            "yes_ask": 1.0,
-            "no_bid": 0.0,
-            "no_ask": 0.02
-          },
-          {
-            "ticker": "KXYTVIEWSW-TAT26DEC20-3.8M",
-            "floor_strike": 3800000,
-            "label": "Above 3.8M",
-            "yes_bid": 0.98,
-            "yes_ask": 1.0,
-            "no_bid": 0.0,
-            "no_ask": 0.02
-          },
-          {
-            "ticker": "KXYTVIEWSW-TAT26DEC20-3.9M",
-            "floor_strike": 3900000,
-            "label": "Above 3.9M",
-            "yes_bid": 0.99,
-            "yes_ask": 1.0,
-            "no_bid": 0.0,
-            "no_ask": 0.01
-          },
-          {
-            "ticker": "KXYTVIEWSW-TAT26DEC20-4.0M",
-            "floor_strike": 4000000,
-            "label": "Above 4M",
-            "yes_bid": 0.88,
-            "yes_ask": 0.99,
-            "no_bid": 0.01,
-            "no_ask": 0.12
-          },
-          {
-            "ticker": "KXYTVIEWSW-TAT26DEC20-4.1M",
-            "floor_strike": 4100000,
-            "label": "Above 4.1M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.13,
-            "no_bid": 0.87,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-TAT26DEC20-4.2M",
-            "floor_strike": 4200000,
-            "label": "Above 4.2M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.09,
-            "no_bid": 0.91,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-TAT26DEC20-4.3M",
-            "floor_strike": 4300000,
-            "label": "Above 4.3M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.01,
-            "no_bid": 0.99,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-TAT26DEC20-4.4M",
-            "floor_strike": 4400000,
-            "label": "Above 4.4M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.01,
-            "no_bid": 0.99,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-TAT26DEC20-4.5M",
-            "floor_strike": 4500000,
-            "label": "Above 4.5M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.01,
-            "no_bid": 0.99,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-TAT26DEC20-4.6M",
-            "floor_strike": 4600000,
-            "label": "Above 4.6M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.01,
-            "no_bid": 0.99,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-TAT26DEC20-4.7M",
-            "floor_strike": 4700000,
-            "label": "Above 4.7M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.01,
-            "no_bid": 0.99,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-TAT26DEC20-4.8M",
-            "floor_strike": 4800000,
-            "label": "Above 4.8M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.01,
-            "no_bid": 0.99,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-TAT26DEC20-4.9M",
-            "floor_strike": 4900000,
-            "label": "Above 4.9M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.01,
-            "no_bid": 0.99,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-TAT26DEC20-5.0M",
-            "floor_strike": 5000000,
-            "label": "Above 5M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.01,
-            "no_bid": 0.99,
-            "no_ask": 1.0
-          }
-        ]
-      },
       "monthly": [
         {
           "event_ticker": "KXYTVIEWSHIGH-TAT27JAN",
@@ -3913,194 +3160,6 @@
           "no_ask": 0.98
         }
       ],
-      "previous_week": {
-        "artist_name": "Taylor Swift",
-        "event_ticker": "KXYTVIEWSW-TAY26DEC20",
-        "title": "Taylor Swift: Highest daily view count (December 14, 2026 - December 20, 2026)",
-        "close_time": "2026-12-22T15:00:00Z",
-        "brackets": [
-          {
-            "ticker": "KXYTVIEWSW-TAY26DEC20-14.1M",
-            "floor_strike": 14100000,
-            "label": "Above 14.1M",
-            "yes_bid": 0.01,
-            "yes_ask": 0.16,
-            "no_bid": 0.84,
-            "no_ask": 0.99
-          },
-          {
-            "ticker": "KXYTVIEWSW-TAY26DEC20-14.2M",
-            "floor_strike": 14200000,
-            "label": "Above 14.2M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.15,
-            "no_bid": 0.85,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-TAY26DEC20-14.3M",
-            "floor_strike": 14300000,
-            "label": "Above 14.3M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.13,
-            "no_bid": 0.87,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-TAY26DEC20-14.4M",
-            "floor_strike": 14400000,
-            "label": "Above 14.4M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.16,
-            "no_bid": 0.84,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-TAY26DEC20-14.5M",
-            "floor_strike": 14500000,
-            "label": "Above 14.5M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.17,
-            "no_bid": 0.83,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-TAY26DEC20-14.6M",
-            "floor_strike": 14600000,
-            "label": "Above 14.6M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.2,
-            "no_bid": 0.8,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-TAY26DEC20-14.7M",
-            "floor_strike": 14700000,
-            "label": "Above 14.7M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.19,
-            "no_bid": 0.81,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-TAY26DEC20-14.8M",
-            "floor_strike": 14800000,
-            "label": "Above 14.8M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.18,
-            "no_bid": 0.82,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-TAY26DEC20-14.9M",
-            "floor_strike": 14900000,
-            "label": "Above 14.9M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.17,
-            "no_bid": 0.83,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-TAY26DEC20-15.0M",
-            "floor_strike": 15000000,
-            "label": "Above 15M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.16,
-            "no_bid": 0.84,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-TAY26DEC20-15.1M",
-            "floor_strike": 15100000,
-            "label": "Above 15.1M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.15,
-            "no_bid": 0.85,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-TAY26DEC20-15.2M",
-            "floor_strike": 15200000,
-            "label": "Above 15.2M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.35,
-            "no_bid": 0.65,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-TAY26DEC20-15.3M",
-            "floor_strike": 15300000,
-            "label": "Above 15.3M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.37,
-            "no_bid": 0.63,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-TAY26DEC20-15.4M",
-            "floor_strike": 15400000,
-            "label": "Above 15.4M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.37,
-            "no_bid": 0.63,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-TAY26DEC20-15.5M",
-            "floor_strike": 15500000,
-            "label": "Above 15.5M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.2,
-            "no_bid": 0.8,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-TAY26DEC20-15.6M",
-            "floor_strike": 15600000,
-            "label": "Above 15.6M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.19,
-            "no_bid": 0.81,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-TAY26DEC20-15.7M",
-            "floor_strike": 15700000,
-            "label": "Above 15.7M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.17,
-            "no_bid": 0.83,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-TAY26DEC20-15.8M",
-            "floor_strike": 15800000,
-            "label": "Above 15.8M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.1,
-            "no_bid": 0.9,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-TAY26DEC20-15.9M",
-            "floor_strike": 15900000,
-            "label": "Above 15.9M",
-            "yes_bid": 0.01,
-            "yes_ask": 0.13,
-            "no_bid": 0.87,
-            "no_ask": 0.99
-          },
-          {
-            "ticker": "KXYTVIEWSW-TAY26DEC20-16.0M",
-            "floor_strike": 16000000,
-            "label": "Above 16M",
-            "yes_bid": 0.01,
-            "yes_ask": 0.1,
-            "no_bid": 0.9,
-            "no_ask": 0.99
-          }
-        ]
-      },
       "monthly": [
         {
           "event_ticker": "KXYTVIEWSHIGH-TAY27JAN",
@@ -4193,10 +3252,10 @@
               "ticker": "KXYTVIEWSHIGH-TAY27JAN-15.6M",
               "floor_strike": 15600000,
               "label": "Above 15.6M",
-              "yes_bid": 0.2,
+              "yes_bid": 0.21,
               "yes_ask": 0.4,
               "no_bid": 0.6,
-              "no_ask": 0.8
+              "no_ask": 0.79
             },
             {
               "ticker": "KXYTVIEWSHIGH-TAY27JAN-15.7M",
@@ -4211,10 +3270,10 @@
               "ticker": "KXYTVIEWSHIGH-TAY27JAN-15.8M",
               "floor_strike": 15800000,
               "label": "Above 15.8M",
-              "yes_bid": 0.27,
-              "yes_ask": 0.48,
-              "no_bid": 0.52,
-              "no_ask": 0.73
+              "yes_bid": 0.26,
+              "yes_ask": 0.52,
+              "no_bid": 0.48,
+              "no_ask": 0.74
             },
             {
               "ticker": "KXYTVIEWSHIGH-TAY27JAN-15.9M",
@@ -4392,8 +3451,8 @@
               "floor_strike": 17800000,
               "label": "Above 17.8M",
               "yes_bid": 0.09,
-              "yes_ask": 0.22,
-              "no_bid": 0.78,
+              "yes_ask": 0.23,
+              "no_bid": 0.77,
               "no_ask": 0.91
             }
           ]
@@ -4533,68 +3592,6 @@
           "no_ask": 0.98
         }
       ],
-      "previous_week": {
-        "artist_name": "The Weeknd",
-        "event_ticker": "KXYTVIEWSW-WEE26DEC20",
-        "title": "The Weeknd: Highest daily view count (December 14, 2026 - December 20, 2026)",
-        "close_time": "2026-12-22T15:00:00Z",
-        "brackets": [
-          {
-            "ticker": "KXYTVIEWSW-WEE26DEC20-23.0M",
-            "floor_strike": 23000000,
-            "label": "Above 23M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.18,
-            "no_bid": 0.82,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-WEE26DEC20-24.0M",
-            "floor_strike": 24000000,
-            "label": "Above 24M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.06,
-            "no_bid": 0.94,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-WEE26DEC20-25.0M",
-            "floor_strike": 25000000,
-            "label": "Above 25M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.26,
-            "no_bid": 0.74,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-WEE26DEC20-26.0M",
-            "floor_strike": 26000000,
-            "label": "Above 26M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.73,
-            "no_bid": 0.27,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-WEE26DEC20-27.0M",
-            "floor_strike": 27000000,
-            "label": "Above 27M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.22,
-            "no_bid": 0.78,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-WEE26DEC20-28.0M",
-            "floor_strike": 28000000,
-            "label": "Above 28M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.09,
-            "no_bid": 0.91,
-            "no_ask": 1.0
-          }
-        ]
-      },
       "monthly": [
         {
           "event_ticker": "KXYTVIEWSHIGH-WEE27JAN",
@@ -4712,77 +3709,6 @@
           "no_ask": 0.99
         }
       ],
-      "previous_week": {
-        "artist_name": "Kanye West",
-        "event_ticker": "KXYTVIEWSW-YE26DEC20",
-        "title": "Kanye West: Highest daily view count (December 14, 2026 - December 20, 2026)",
-        "close_time": "2026-12-22T15:00:00Z",
-        "brackets": [
-          {
-            "ticker": "KXYTVIEWSW-YE26DEC20-5.0M",
-            "floor_strike": 5000000,
-            "label": "Above 5M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.08,
-            "no_bid": 0.92,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-YE26DEC20-5.5M",
-            "floor_strike": 5500000,
-            "label": "Above 5.5M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.17,
-            "no_bid": 0.83,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-YE26DEC20-6.0M",
-            "floor_strike": 6000000,
-            "label": "Above 6M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.1,
-            "no_bid": 0.9,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-YE26DEC20-6.5M",
-            "floor_strike": 6500000,
-            "label": "Above 6.5M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.09,
-            "no_bid": 0.91,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-YE26DEC20-7.0M",
-            "floor_strike": 7000000,
-            "label": "Above 7M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.12,
-            "no_bid": 0.88,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-YE26DEC20-7.5M",
-            "floor_strike": 7500000,
-            "label": "Above 7.5M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.13,
-            "no_bid": 0.87,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-YE26DEC20-8.0M",
-            "floor_strike": 8000000,
-            "label": "Above 8M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.11,
-            "no_bid": 0.89,
-            "no_ask": 1.0
-          }
-        ]
-      },
       "monthly": [
         {
           "event_ticker": "KXYTVIEWSHIGH-YE27JAN",
@@ -4794,10 +3720,10 @@
               "ticker": "KXYTVIEWSHIGH-YE27JAN-5.5M",
               "floor_strike": 5500000,
               "label": "Above 5.5M",
-              "yes_bid": 0.3,
+              "yes_bid": 0.32,
               "yes_ask": 0.81,
               "no_bid": 0.19,
-              "no_ask": 0.7
+              "no_ask": 0.68
             },
             {
               "ticker": "KXYTVIEWSHIGH-YE27JAN-6.0M",
@@ -4927,95 +3853,6 @@
           "no_ask": 0.96
         }
       ],
-      "previous_week": {
-        "artist_name": "NBA YoungBoy",
-        "event_ticker": "KXYTVIEWSW-YOU26DEC20",
-        "title": "NBA YoungBoy: Highest daily view count (December 14, 2026 - December 20, 2026)",
-        "close_time": "2026-12-22T15:00:00Z",
-        "brackets": [
-          {
-            "ticker": "KXYTVIEWSW-YOU26DEC20-10.0M",
-            "floor_strike": 10000000,
-            "label": "Above 10M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.03,
-            "no_bid": 0.97,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-YOU26DEC20-11.0M",
-            "floor_strike": 11000000,
-            "label": "Above 11M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.1,
-            "no_bid": 0.9,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-YOU26DEC20-12.0M",
-            "floor_strike": 12000000,
-            "label": "Above 12M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.07,
-            "no_bid": 0.93,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-YOU26DEC20-13.0M",
-            "floor_strike": 13000000,
-            "label": "Above 13M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.31,
-            "no_bid": 0.69,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-YOU26DEC20-14.0M",
-            "floor_strike": 14000000,
-            "label": "Above 14M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.14,
-            "no_bid": 0.86,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-YOU26DEC20-15.0M",
-            "floor_strike": 15000000,
-            "label": "Above 15M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.07,
-            "no_bid": 0.93,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-YOU26DEC20-16.0M",
-            "floor_strike": 16000000,
-            "label": "Above 16M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.08,
-            "no_bid": 0.92,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-YOU26DEC20-17.0M",
-            "floor_strike": 17000000,
-            "label": "Above 17M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.11,
-            "no_bid": 0.89,
-            "no_ask": 1.0
-          },
-          {
-            "ticker": "KXYTVIEWSW-YOU26DEC20-18.0M",
-            "floor_strike": 18000000,
-            "label": "Above 18M",
-            "yes_bid": 0.0,
-            "yes_ask": 0.05,
-            "no_bid": 0.95,
-            "no_ask": 1.0
-          }
-        ]
-      },
       "monthly": [
         {
           "event_ticker": "KXYTVIEWSHIGH-YOU27JAN",
