@@ -1928,11 +1928,17 @@ function renderWeekForecastChart() {
     return `<line class="grid" x1="${padL}" x2="${W - padR}" y1="${yOf(v).toFixed(1)}" y2="${yOf(v).toFixed(1)}"/><text x="${padL - 4}" y="${(yOf(v) + 3).toFixed(1)}" text-anchor="end">${fmtAxis(v)}</text>`;
   }).join('');
 
-  // Beide ranges liggen over elkaar in het midden van de dag: eigen x UCG als
-  // brede doorzichtige balk, eigen + vast verschil als smalle lijn erbovenop.
-  // Gecombineerd (streepje) en officieel (ruitje) komen daar weer overheen.
-  // Cijfers: links UCG en gecombineerd, rechts vast verschil en officieel.
-  const cap = (x, y, w, color) => `<line x1="${(x - w / 2).toFixed(1)}" x2="${(x + w / 2).toFixed(1)}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${color}" stroke-width="2"/>`;
+  // Per dag staan de twee ranges als balken strak tegen elkaar: links eigen x
+  // UCG, rechts eigen + vast verschil. Gecombineerd (streepje) en officieel
+  // (ruitje) liggen daar overheen. Cijfers: links UCG en gecombineerd, rechts
+  // vast verschil en officieel.
+  const BW = 10; // breedte van elke balk
+  const bar = (x0, r, color) => {
+    const yLo = yOf(r.lo), yHi = yOf(r.hi);
+    const line = (y) => `<line x1="${x0.toFixed(1)}" x2="${(x0 + BW).toFixed(1)}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${color}" stroke-width="2"/>`;
+    return `<rect x="${x0.toFixed(1)}" y="${yHi.toFixed(1)}" width="${BW}" height="${Math.max(2, yLo - yHi).toFixed(1)}" style="fill:${color};opacity:.45"/>`
+      + line(yHi) + line(yLo) + line(yOf(r.mid));
+  };
   // Cijfers aan een kant van de dag uit elkaar schuiven als ze te dicht op elkaar vallen.
   const sideLabels = (lx, anchor, items) => {
     let prev = -Infinity;
@@ -1949,9 +1955,7 @@ function renderWeekForecastChart() {
     const range = (r, list, color) => list.push({ y: yOf(r.hi), v: r.hi, color }, { y: yOf(r.lo), v: r.lo, color });
 
     if (d.known && d.known.lo != null && d.known.hi != null) {
-      const yLo = yOf(d.known.lo), yHi = yOf(d.known.hi);
-      g += `<rect x="${(x - 9).toFixed(1)}" y="${yHi.toFixed(1)}" width="18" height="${Math.max(2, yLo - yHi).toFixed(1)}" rx="2" style="fill:var(--accent);opacity:.4"/>`
-        + cap(x, yHi, 18, 'var(--accent)') + cap(x, yLo, 18, 'var(--accent)') + cap(x, yOf(d.known.mid), 18, 'var(--accent)');
+      g += bar(d.fixed ? x - BW : x - BW / 2, d.known, 'var(--accent)');
       range(d.known, left, 'var(--accent)');
     } else if (d.known) {
       g += `<circle cx="${x.toFixed(1)}" cy="${yOf(d.known.mid).toFixed(1)}" r="3.2" style="fill:var(--accent)"/>`;
@@ -1962,9 +1966,7 @@ function renderWeekForecastChart() {
       if (d.official == null) g += `<text x="${x.toFixed(1)}" y="${(y - 7).toFixed(1)}" text-anchor="middle" style="fill:var(--accent2);font-size:9px;font-weight:600">${fmtM(d.weekpattern.mid)}</text>`;
     }
     if (d.fixed) {
-      const yLo = yOf(d.fixed.lo), yHi = yOf(d.fixed.hi);
-      g += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${yHi.toFixed(1)}" y2="${yLo.toFixed(1)}" stroke="#f5a623" stroke-width="3"/>`
-        + cap(x, yHi, 12, '#f5a623') + cap(x, yLo, 12, '#f5a623') + cap(x, yOf(d.fixed.mid), 8, '#f5a623');
+      g += bar(x, d.fixed, '#f5a623');
       range(d.fixed, right, '#f5a623');
     }
     if (d.blend) {
@@ -1977,7 +1979,7 @@ function renderWeekForecastChart() {
       g += `<rect x="${(x - 4).toFixed(1)}" y="${(y - 4).toFixed(1)}" width="8" height="8" transform="rotate(45 ${x.toFixed(1)} ${y.toFixed(1)})" style="fill:var(--green);stroke:var(--bg);stroke-width:1"/>`;
       right.push({ y, v: d.official, color: 'var(--green)' });
     }
-    return g + sideLabels(x - 13, 'end', left) + sideLabels(x + 13, 'start', right);
+    return g + sideLabels(x - 14, 'end', left) + sideLabels(x + 14, 'start', right);
   }).join('');
 
   const xAxis = data.map((d, i) => {
