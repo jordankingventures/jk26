@@ -329,7 +329,8 @@
        your face". */
     td.ucg-weekpattern-col { color: var(--muted); font-variant-numeric: tabular-nums; }
     th.ucg-weekpattern-col { color: var(--muted); }
-    #prediction-days, #ucg-history { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    #prediction-days, #ucg-history, #new-method { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    #new-method .ucg-acc td, #new-method .ucg-acc th { white-space: nowrap; }
 
     /* Mobiel */
     @media (max-width: 640px) {
@@ -469,6 +470,7 @@
       <ul>
         <li><b>Pattern</b>: per dag de toename van de API-teller per 2 uur, werkelijk tegen verwacht (verwacht = alleen de gekozen artiest: dagniveau van de afgelopen 7 dagen &times; eigen weekdagfactor, verdeeld over de dag zoals dezelfde weekdag in de 4 weken ervoor). Afwijkende blokken zijn gemarkeerd; inklapbaar: de laatste 14 dagen van alle artiesten.</li>
         <li><b>Log:</b> de metingen, het dagtotaal per dag en de videolijst per kanaal.</li>
+        <li><b>Voorspelling, blok "Nieuwe aanpak":</b> proef naast de bestaande voorspelling: op gewone dagen counter &times; mediaan factor, rond een release (of zonder recente schone dagen) counter + vast verschil, met de afwijking van beide methodes naast elkaar.</li>
         <li><b>Voorspelling:</b> de UCG-factor met historie, en "Deze week bekend &amp; voorspeld" (officieel, eigen counter &times; UCG als range, gecombineerd en weekpatroon per dag).</li>
         <li><b>Kalshi:</b> live marktprijzen voor week en maand, met jouw range (min&ndash;max UCG) en de gecombineerde schatting. Strikes buiten je range worden uitgelicht: onder je minimum een YES, boven je maximum een NO. Het maximum kan alleen stijgen, dus een YES onder je ondergrens is veiliger dan een NO, en een NO zegt pas iets na vrijdag/zaterdag.</li>
         <li><b>Orders:</b> staat verborgen (nog niet in gebruik).</li>
@@ -624,6 +626,13 @@
       <h2>UCG-factor: nauwkeurigheid &amp; variatie</h2>
     </summary>
     <div id="ucg-chart" class="ucg-chart-wrap"><div class="log-empty">Data ophalen...</div></div>
+  </details>
+
+  <details class="log-wrap" open>
+    <summary class="log-header">
+      <h2>Nieuwe aanpak: factor + vast verschil</h2>
+    </summary>
+    <div id="new-method" class="ucg-chart-wrap"><div class="log-empty">Data ophalen...</div></div>
   </details>
 
   <details class="log-wrap" open>
@@ -1487,6 +1496,7 @@ function renderPrediction() {
   renderPredictionDays();
   renderUcgHistory();
   renderUcgChart();
+  renderNewMethod();
   renderWeekForecastChart();
 }
 
@@ -2276,11 +2286,138 @@ function renderUcgChart() {
   });
 }
 
+// ---- Nieuwe aanpak (proef, naast de bestaande voorspelling) ----
+// Gewone dag: eigen counter x MEDIAAN factor van de laatste 7 schone dagen.
+// Rond een release (dag ervoor t/m 3 dagen erna): eigen counter + gemiddeld
+// VAST VERSCHIL (officieel - counter) van de laatste 14 dagen, releasedagen
+// meegeteld -- nieuwe views komen vertraagd in Global Charts en een factor
+// vergroot die sprong. Ook als de laatste schone dag ouder is dan een week
+// (artiest met veel releases, bv. Fuerza Regida): dan is de factor verouderd.
+// Verstoorde dagen tellen nooit mee. Teruggerekend (sept-dec 2026, 16
+// artiesten), gemiddelde fout t.o.v. de factor: gewone dagen 1,75% -> 1,62%,
+// rond een release 5,0% -> 2,3%.
+const NEW_METHOD_FROM = '2026-09-01'; // sinds de daggrens van UTC-8
+const NEW_METHOD_STALE_DAYS = 7;
+function newMethodEstimate(dateKey, own, clean, recent, releaseSet) {
+  const before = list => list.filter(p => p.date < dateKey).slice(-UCG_ROLLING_WINDOW_DAYS);
+  const h = before(clean), r = before(recent);
+  if (h.length < UCG_ROLLING_WINDOW_DAYS) return null;
+  const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+  const factors = h.map(p => p.global_charts / p.own_counter);
+  const release = releaseSet.has(dateKey);
+  const stale = h[h.length - 1].date < addDaysToDateKey(dateKey, -NEW_METHOD_STALE_DAYS);
+  const useDiff = release || stale;
+  const diffs = r.map(p => p.global_charts - p.own_counter);
+  const est = useDiff
+    ? { mid: own + mean(diffs), lo: own + Math.min(...diffs), hi: own + Math.max(...diffs) }
+    : { mid: own * rollMedian(factors.slice(-7)), lo: own * Math.min(...factors), hi: own * Math.max(...factors) };
+  return { ...est, release, stale, useDiff, old: own * mean(factors) };
+}
+
+function renderNewMethod() {
+  const el = document.getElementById('new-method');
+  const hist = analysisData?.ucg_factor?.[activeArtist];
+  if (!hist || !appData?.log?.length) {
+    el.innerHTML = '<div class="log-empty">Nog geen data.</div>';
+    return;
+  }
+  const releaseSet = releaseExcludedDates(predictionReleaseDays);
+  const disturbed = disturbedDays();
+  const points = hist.points.filter(p => p.date >= NEW_METHOD_FROM);
+  const recent = points.filter(p => !disturbed.has(p.date));
+  const clean = recent.filter(p => !releaseSet.has(p.date));
+  const pct = (v, d = 1) => (v * 100).toFixed(d).replace('.', ',') + '%';
+  const sPct = v => (v > 0 ? '+' : '') + pct(v);
+  const shortDate = k => { const [, m, d] = k.split('-'); return `${+d}/${+m}`; };
+  const dayName = k => new Date(k + 'T12:00:00Z').toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+
+  // ---- terugtoetsing: elke dag voorspeld met alleen de dagen ervoor ----
+  const tested = points.filter(p => !disturbed.has(p.date)).map(p => {
+    const e = newMethodEstimate(p.date, p.own_counter, clean, recent, releaseSet);
+    return e && { ...p, ...e, errNew: e.mid / p.global_charts - 1, errOld: e.old / p.global_charts - 1 };
+  }).filter(Boolean);
+  const mape = (list, key) => list.length ? list.reduce((s, p) => s + Math.abs(p[key]), 0) / list.length : null;
+  const accRow = (label, list) => {
+    const a = mape(list, 'errNew'), b = mape(list, 'errOld');
+    const cell = (v, best) => v == null ? '<span class="neu">—</span>' : best ? `<b>${pct(v)}</b>` : pct(v);
+    return `<tr><td>${label}</td><td>${cell(a, a != null && a <= b)}</td><td>${cell(b, b != null && b < a)}</td><td><span class="neu">${list.length}</span></td></tr>`;
+  };
+  const accTable = tested.length ? `<table class="ucg-acc">
+      <thead><tr><th>Gemiddelde afwijking</th><th>Nieuw</th><th>Huidig (factor)</th><th>Dagen</th></tr></thead>
+      <tbody>${accRow('Gewone dagen', tested.filter(p => !p.release))}${accRow('Rond een release', tested.filter(p => p.release))}${accRow('Alle dagen', tested)}${accRow('Laatste 7 dagen', tested.slice(-7))}</tbody>
+    </table>` : '<div class="ucg-line neu">Nog te weinig dagen om te toetsen (14 schone dagen nodig).</div>';
+
+  // ---- laatste 10 afgeronde dagen ----
+  const today = todayKeyNow();
+  const keys = [];
+  for (let z = 10; z >= 1; z--) keys.push(addDaysToDateKey(today, -z));
+  const logTotals = new Map(getTotalsForKeys(appData.log, keys).map(t => [t.key, t.total]));
+  const ownStored = new Map(points.map(p => [p.date, p.own_counter]));
+  const gcByDate = officialByDate(activeArtist);
+  const rows = [...keys].reverse().map(k => {
+    const own = ownStored.get(k) ?? logTotals.get(k);
+    const official = gcByDate.get(k);
+    const dev = disturbed.get(k);
+    const e = own != null && dev == null ? newMethodEstimate(k, own, clean, recent, releaseSet) : null;
+    const method = dev != null
+      ? `<span class="est-tag" data-tooltip="${esc(disturbedText(dev))}">teller verstoord</span>`
+      : !e ? '<span class="neu">—</span>'
+      : !e.useDiff ? 'factor'
+      : `<span data-tooltip="${e.release ? 'Rond een release' : 'Geen recente dagen zonder release: factor is verouderd'}">vast verschil</span>`;
+    const num = v => v == null ? '<span class="neu">—</span>' : fmt(floor1000(v));
+    return `<tr><td>${esc(dayName(k))}</td><td>${method}</td><td>${num(e?.lo)}</td><td><b>${num(e?.mid)}</b></td><td>${num(e?.hi)}</td><td>${num(official)}</td><td>${e && official != null ? sPct(e.mid / official - 1) : '<span class="neu">—</span>'}</td></tr>`;
+  }).join('');
+  const dayTable = `<table class="ucg-acc">
+      <thead><tr><th>Dag</th><th>Methode</th><th>Laag</th><th>Schatting</th><th>Hoog</th><th>Officieel</th><th>Verschil</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+
+  // ---- grafiek: voorspelfout per dag, nieuw (balk) tegen huidig (stip) ----
+  const shown = tested.slice(-45);
+  const W = Math.max(280, el.clientWidth - 24), H = 100, padL = 34, padR = 4, top = 6, bot = 18;
+  const step = (W - padL - padR) / Math.max(shown.length, 1);
+  const xs = shown.map((p, i) => padL + step * (i + 0.5));
+  const emax = Math.max(0.03, ...shown.flatMap(p => [Math.abs(p.errNew), Math.abs(p.errOld)])) * 1.1;
+  const y = v => top + (1 - (v + emax) / (2 * emax)) * (H - top - bot);
+  const bw = Math.max(2, Math.min(14, step * 0.62));
+  const bars = shown.map((p, i) => `<rect x="${(xs[i] - bw / 2).toFixed(1)}" y="${y(Math.max(0, p.errNew)).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1, Math.abs(y(p.errNew) - y(0))).toFixed(1)}" rx="1" style="fill:var(--accent);opacity:${p.useDiff ? 0.5 : 0.9}"/><circle cx="${xs[i].toFixed(1)}" cy="${y(p.errOld).toFixed(1)}" r="2.2" style="fill:var(--accent2)"/>`).join('');
+  const grid = [-emax, 0, emax].map(v => `<text x="${padL - 4}" y="${(y(v) + 3).toFixed(1)}" text-anchor="end">${v > 0 ? '+' : ''}${(v * 100).toFixed(0)}%</text>`).join('');
+  const every = Math.max(1, Math.ceil(shown.length / 8));
+  const xLabels = shown.map((p, i) => (shown.length - 1 - i) % every ? '' : `<text x="${xs[i].toFixed(1)}" y="${H - 5}" text-anchor="middle">${shortDate(p.date)}</text>`).join('');
+  const chart = shown.length ? `<div class="ucg-legend"><span><i style="background:var(--accent)"></i>nieuw (lichter = vast verschil)</span><span><i style="background:var(--accent2)"></i>huidig</span><span>boven 0 = te hoog voorspeld</span></div>
+    <svg class="ucg-svg" id="new-method-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+      ${grid}<line class="axis0" x1="${padL}" x2="${W - padR}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}"/>${bars}${xLabels}
+      <line class="cross" id="new-method-cross" y1="${top}" y2="${H - bot}"/>
+    </svg><div class="ucg-tip" id="new-method-tip"></div>` : '';
+
+  el.innerHTML = `<div class="ucg-line neu">Gewone dag: eigen counter &times; mediaan factor (7 dagen). Rond een release (of zonder recente schone dagen): eigen counter + vast verschil (14 dagen). Staat naast de bestaande voorspelling en verandert die niet.</div>
+    ${accTable}${dayTable}${chart}`;
+
+  const svg = document.getElementById('new-method-svg');
+  if (!svg) return;
+  const tip = document.getElementById('new-method-tip'), cross = document.getElementById('new-method-cross');
+  const show = (clientX, clientY) => {
+    const r = svg.getBoundingClientRect(), box = el.getBoundingClientRect();
+    const i = Math.max(0, Math.min(shown.length - 1, Math.floor((clientX - r.left - padL) / step)));
+    const p = shown[i];
+    cross.style.display = 'block';
+    cross.setAttribute('x1', xs[i]); cross.setAttribute('x2', xs[i]);
+    tip.innerHTML = `<b>${esc(dayName(p.date))}</b> · ${p.useDiff ? (p.release ? 'vast verschil (rond release)' : 'vast verschil (factor verouderd)') : 'factor'}<br>nieuw ${fmt(floor1000(p.mid))} (${sPct(p.errNew)})<br>huidig ${fmt(floor1000(p.old))} (${sPct(p.errOld)})<br>officieel ${fmt(floor1000(p.global_charts))}`;
+    tip.style.display = 'block';
+    tip.style.left = Math.max(0, Math.min(xs[i] + 12 + (r.left - box.left), box.width - tip.offsetWidth - 4)) + 'px';
+    tip.style.top = Math.max(0, clientY - box.top - tip.offsetHeight - 10) + 'px';
+  };
+  svg.addEventListener('mousemove', e => show(e.clientX, e.clientY));
+  svg.addEventListener('mouseleave', () => { tip.style.display = 'none'; cross.style.display = 'none'; });
+  svg.addEventListener('touchstart', e => show(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+  svg.addEventListener('touchmove', e => show(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+}
+
 let ucgChartResizeTimer = null;
 window.addEventListener('resize', () => {
   if (activeView !== 'prediction') return;
   clearTimeout(ucgChartResizeTimer);
-  ucgChartResizeTimer = setTimeout(() => { renderUcgChart(); renderWeekForecastChart(); }, 150);
+  ucgChartResizeTimer = setTimeout(() => { renderUcgChart(); renderNewMethod(); renderWeekForecastChart(); }, 150);
 });
 
 function toggleUcgOlder() {
