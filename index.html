@@ -394,14 +394,13 @@
     .hc-map td.day { text-align: left; font-size: 0.62rem; color: var(--text); cursor: pointer; }
     .hc-map td.tot { text-align: right; font-size: 0.6rem; }
     .hc-map tr.sel td.day { color: var(--accent); font-weight: 700; }
-    .hc-map tr.glitch td { background: rgba(245,166,35,.13); color: #f5a623; }
+    .hc-map tr.glitch td { color: #f5a623; }
     .hc-map tr.glitch td.hit, .hc-map tr.glitch td.tot { font-weight: 800; }
     .hc-note { color: var(--muted); margin-top: 8px; line-height: 1.5; }
     @media (max-width: 480px) {
       .hc-map { min-width: 420px; }
       .hc-map th:first-child, .hc-map td.day { position: sticky; left: 0; z-index: 1; background: var(--surface); }
       .hc-map th:last-child, .hc-map td.tot { position: sticky; right: 0; z-index: 1; background: var(--surface); }
-      .hc-map tr.glitch td.day, .hc-map tr.glitch td.tot { background: linear-gradient(rgba(245,166,35,.13), rgba(245,166,35,.13)), var(--surface); }
       .hc-map th:first-child { width: 68px; }
       .hc-map th:last-child { width: 30px; }
       .hc-map td { font-size: 0.5rem; letter-spacing: -0.03em; }
