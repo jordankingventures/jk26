@@ -1944,7 +1944,7 @@ function renderWeekForecastChart() {
     let prev = -Infinity;
     return items.sort((a, b) => a.y - b.y).map((l) => {
       prev = Math.max(l.y, prev + 10);
-      return `<text x="${lx.toFixed(1)}" y="${(prev + 3).toFixed(1)}" text-anchor="${anchor}" style="fill:${l.color};font-size:${l.size || 8}px;font-weight:600">${fmtM(l.v)}</text>`;
+      return `<text x="${lx.toFixed(1)}" y="${(prev + 3).toFixed(1)}" text-anchor="${anchor}" style="fill:${l.color};font-size:9px;font-weight:600">${fmtM(l.v)}</text>`;
     }).join('');
   };
   const marks = data.map((d, i) => {
@@ -1977,7 +1977,7 @@ function renderWeekForecastChart() {
     if (d.official != null) {
       const y = yOf(d.official);
       g += `<rect x="${(x - 4).toFixed(1)}" y="${(y - 4).toFixed(1)}" width="8" height="8" transform="rotate(45 ${x.toFixed(1)} ${y.toFixed(1)})" style="fill:var(--green);stroke:var(--bg);stroke-width:1"/>`;
-      right.push({ y, v: d.official, color: 'var(--green)', size: 9 });
+      right.push({ y, v: d.official, color: 'var(--green)' });
     }
     return g + sideLabels(x - 14, 'end', left) + sideLabels(x + 14, 'start', right);
   }).join('');
