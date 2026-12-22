@@ -270,34 +270,7 @@
     .ucg-line { font-size: 0.7rem; margin: 5px 0 0; line-height: 1.5; }
     .ucg-line b { color: var(--text); }
 
-    /* Gecombineerd weekoverzicht van de voorspelmethodes */
-    .wf-row { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr) 2.5rem 2.9rem 2.5rem; align-items: center; column-gap: 6px; min-height: 17px; font-size: 0.66rem; }
-    .wf-cols { font-size: 0.56rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
-    .wf-cols span:first-child { grid-column: 1 / 3; }
-    .wf-cols span:nth-child(2) { display: none; }
-    .wf-day { border-top: 1px solid var(--border); padding: 4px 0 3px; }
-    .wf-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 8px; font-size: 0.68rem; margin-bottom: 1px; }
-    .wf-head b { color: var(--text); }
-    .wf-single { border-top: 1px solid var(--border); min-height: 22px; }
-    .wf-single .wf-name b { color: var(--text); white-space: nowrap; }
-    .wf-note { font-size: 0.6rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .wf-name { white-space: nowrap; }
-    .wf-n { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
-    .wf-mid { color: var(--text); font-weight: 700; }
-    .wf-track { position: relative; height: 17px; }
-    .wf-track i { position: absolute; display: block; }
-    .wf-overlap { top: 0; bottom: 0; background: var(--text); opacity: .09; min-width: 2px; }
-    .wf-bar { top: 6px; height: 5px; border-radius: 3px; min-width: 2px; background: var(--c); }
-    .wf-dot { top: 4px; width: 3px; height: 9px; margin-left: -1.5px; border-radius: 1px; background: var(--text); }
-    .wf-factor { --c: var(--accent); }
-    .wf-fixed { --c: #f5a623; }
-    .wf-wp { --c: var(--accent2); }
-    .wf-blend { --c: var(--text); }
-    .wf-official { --c: var(--green); }
-    .wf-row:not(.wf-single) > .wf-name { color: var(--c); }
-    .wf-wp .wf-dot, .wf-blend .wf-dot, .wf-official .wf-dot { top: 5px; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: var(--c); }
-    .wf-official .wf-dot { border-radius: 1px; transform: rotate(45deg); }
-    .wf-official .wf-mid { color: var(--green); }
+    .wf-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 
     /* Data-gezondheid: waarschuwing als metingen van een artiest ontbreken */
     .tab .dh { display: inline-block; margin-left: 6px; min-width: 14px; height: 14px; line-height: 14px; border-radius: 999px; font-size: 0.62rem; font-weight: 800; text-align: center; vertical-align: 1px; color: #0f0f13; }
@@ -475,7 +448,7 @@
         <li><b>Verwerking:</b> de workflow "Verwerk Global Charts-upload" controleert het bestand, vult alleen ontbrekende dagen aan en verwijdert de upload weer. Controleer op het tabblad Actions of de run groen is; rood = afgekeurd.</li>
         <li><b>Regel:</b> de <b>eerst beschikbare waarde</b> van een dag blijft staan (Kalshi resolveert op wat YouTube direct toont). Bestaande waarden worden nooit overschreven; alleen de laatste 2 dagen mogen nog worden bijgewerkt.</li>
         <li><b>Achterstand:</b> Global Charts loopt 2&ndash;4 dagen achter op de actuele dag.</li>
-        <li><b>Twee reeksen:</b> de UCG-historie (alleen betrouwbare dagen) en een aparte reeks met <b>alle</b> officiële waarden. Het overzicht "Deze week bekend &amp; voorspeld" gebruikt die tweede, zodat alle officiële dagen zichtbaar zijn.</li>
+        <li><b>Twee reeksen:</b> de UCG-historie (alleen betrouwbare dagen) en een aparte reeks met <b>alle</b> officiële waarden. De grafiek "Deze week bekend &amp; voorspeld" gebruikt die tweede, zodat alle officiële dagen zichtbaar zijn.</li>
       </ul>
     </details>
 
@@ -486,7 +459,7 @@
         <li><b>Gebruikt:</b> het gemiddelde van de laatste <b>14 schone dagen</b>; de range is hun minimum en maximum. (Getoetst: 14 dagen is beter dan 10 of 21.)</li>
         <li><b>Releasedagen tellen niet mee:</b> de dag voor, de dag zelf en 3 dagen na een nieuwe video van meer dan 60 sec. Global Charts verwerkt de views van nieuwe video's vertraagd, dus de factor valt dan laag uit.</li>
         <li><b>Uitgesloten dagen:</b> dagen waarop de eigen counter aantoonbaar niet klopte (storingen, tijdelijk verdwenen video's) staan niet in de historie, tenzij ze achteraf zijn hersteld en gecontroleerd.</li>
-        <li><b>Schuif:</b> de UCG-schuif in de Voorspelling-tab is los van het overzicht "Deze week bekend &amp; voorspeld": dat overzicht reageert er niet op.</li>
+        <li><b>Schuif:</b> de UCG-schuif in de Voorspelling-tab is los van de grafiek "Deze week bekend &amp; voorspeld": die grafiek reageert er niet op.</li>
       </ul>
     </details>
 
@@ -507,7 +480,7 @@
         <li><b>Pattern</b>: per dag de toename van de API-teller per 2 uur, werkelijk tegen verwacht (verwacht = alleen de gekozen artiest: dagniveau van de afgelopen 7 dagen &times; eigen weekdagfactor, verdeeld over de dag zoals dezelfde weekdag in de 4 weken ervoor). Afwijkende blokken zijn gemarkeerd; inklapbaar: de laatste 14 dagen van alle artiesten.</li>
         <li><b>Log:</b> de metingen, het dagtotaal per dag en de videolijst per kanaal.</li>
         <li><b>Voorspelling, blok "UCG-factor: vast verschil":</b> proef naast de bestaande voorspelling: officieel = eigen counter + een vast aantal views (laag/midden/hoog van de laatste 14 dagen).</li>
-        <li><b>Voorspelling:</b> de UCG-factor met historie, en "Deze week bekend &amp; voorspeld": per dag alle methodes onder elkaar (UCG-factor, vast verschil, weekpatroon, gecombineerd, officieel) met de overlap.</li>
+        <li><b>Voorspelling:</b> de UCG-factor met historie, en "Deze week bekend &amp; voorspeld" (officieel, eigen counter &times; UCG als range, eigen counter + vast verschil als range met de overlap, gecombineerd en weekpatroon per dag).</li>
         <li><b>Kalshi:</b> live marktprijzen voor week en maand, met jouw range (min&ndash;max UCG) en de gecombineerde schatting. Strikes buiten je range worden uitgelicht: onder je minimum een YES, boven je maximum een NO. Het maximum kan alleen stijgen, dus een YES onder je ondergrens is veiliger dan een NO, en een NO zegt pas iets na vrijdag/zaterdag.</li>
         <li><b>Orders:</b> staat verborgen (nog niet in gebruik).</li>
       </ul>
@@ -1899,11 +1872,8 @@ function weekForecastData(artistKey, totals = predictionDays, mondayKeyArg = nul
   return out;
 }
 
-// Gecombineerd overzicht van alle voorspelmethodes, per dag van deze week.
-// Per afgeronde dag: balk = laag t/m hoog, streepje = midden, het lichte vlak
-// erachter = waar factor en vast verschil elkaar overlappen. Elke dag heeft
-// z'n eigen schaal (ingezoomd), zodat de overlap goed te zien is. Dagen zonder
-// eigen counter (vandaag, toekomst, verstoord) hebben alleen het weekpatroon.
+const DAY_SHORT = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'];
+
 function renderWeekForecastChart() {
   const el = document.getElementById('week-forecast-chart');
   if (!el) return;
@@ -1913,90 +1883,167 @@ function renderWeekForecastChart() {
     return;
   }
 
-  const data = weekForecastData(activeArtist);
-  const todayKey = todayKeyNow();
   const disturbed = disturbedDays();
-  const releaseExcl = releaseExcludedDates(predictionReleaseDays);
   const usable = hist.points.filter(p => p.date >= DIFF_FROM && !disturbed.has(p.date));
-  const mil = v => (v / 1e6).toFixed(2).replace('.', ',');
-  const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
-
-  // Factor-range: voor dagen zonder officieel cijfer dezelfde als in de tabel
-  // "Deze week". Is het officiële cijfer er al, dan alleen met de dagen ervoor
-  // -- anders telt de dag zelf mee en valt 'ie vanzelf binnen de range.
-  const factorBand = (d) => {
-    if (!d.known) return null;
-    if (d.official == null) return d.known.lo == null ? null : d.known;
-    const f = usable.filter(p => p.date < d.key && !releaseExcl.has(p.date)).slice(-UCG_ROLLING_WINDOW_DAYS).map(p => p.factor);
-    if (f.length < 5) return null;
-    return { lo: d.known.ownVal * Math.min(...f), mid: d.known.ownVal * mean(f), hi: d.known.ownVal * Math.max(...f) };
-  };
-
-  const days = data.map((d) => {
-    const rows = [];
-    const factor = factorBand(d);
+  const data = weekForecastData(activeArtist).map((d) => {
     const diff = d.known ? diffBand(d.key, usable) : null;
-    const fixed = diff && { lo: d.known.ownVal + diff.lo, mid: d.known.ownVal + diff.mid, hi: d.known.ownVal + diff.hi };
-    const wp = d.weekpattern || d.wp;
-    if (factor) rows.push({ cls: 'factor', name: 'UCG-factor', tip: 'Eigen counter × UCG-factor (laag = laagste, midden = gemiddelde, hoog = hoogste factor)', ...factor });
-    if (fixed) rows.push({ cls: 'fixed', name: 'Vast verschil', tip: 'Eigen counter + vast aantal views (laag = kleinste, midden = gemiddelde, hoog = grootste verschil)', ...fixed });
-    if (wp) rows.push({ cls: 'wp', name: 'Weekpatroon', tip: 'Verhouding tussen weekdagen, doorgerekend vanaf de laatste bekende dagen (één waarde)', mid: wp.mid });
-    if (d.blend) rows.push({ cls: 'blend', name: 'Gecombineerd', tip: '70% UCG-factor + 30% weekpatroon (één waarde)', mid: d.blend.mid });
-    if (d.official != null) rows.push({ cls: 'official', name: 'Officieel', tip: 'Global Charts', mid: d.official });
-    return { ...d, rows, factor, fixed };
+    if (!diff) return d;
+    const fixed = { lo: d.known.ownVal + diff.lo, mid: d.known.ownVal + diff.mid, hi: d.known.ownVal + diff.hi };
+    const lo = Math.max(d.known.lo ?? Infinity, fixed.lo), hi = Math.min(d.known.hi ?? -Infinity, fixed.hi);
+    return { ...d, fixed, overlap: hi >= lo ? { lo, hi } : null };
   });
-  if (!days.some(d => d.rows.length)) {
+  const todayKey = todayKeyNow();
+  const hasAny = data.some(d => d.known || d.weekpattern || d.official != null);
+  if (!hasAny) {
     el.innerHTML = '<div class="log-empty">Nog geen enkele dag deze week bekend -- kom later terug voor een voorspelling.</div>';
     return;
   }
 
-  const dayName = k => new Date(k + 'T12:00:00Z').toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
-  const cells = r => `<span class="wf-n">${r.lo != null ? mil(r.lo) : ''}</span><span class="wf-n wf-mid">${mil(r.mid)}</span><span class="wf-n">${r.hi != null ? mil(r.hi) : ''}</span>`;
+  // Twee ranges naast elkaar per dag hebben breedte nodig: op smalle schermen
+  // schuift de grafiek horizontaal i.p.v. de cijfers over elkaar te zetten.
+  const W = Math.max(820, (el.clientWidth || 600) - 24);
+  const H = 250, padL = 40, padR = 10, padT = 20, padB = 52;
+  const slot = (W - padL - padR) / 7;
+  const xOf = i => padL + slot * (i + 0.5);
+  // Compacte notatie (bv. "12.34M") voor de staafjes en de hover -- twee
+  // decimalen voor precisie. De as zelf op 1 decimaal.
+  const fmtM = v => v == null ? '—' : (v / 1e6).toFixed(2) + 'M';
+  const fmtAxis = v => (v / 1e6).toFixed(1) + 'M';
 
-  const blocks = days.map((d) => {
-    const note = disturbed.has(d.key) ? `<span class="est-tag" data-tooltip="${esc(disturbedText(disturbed.get(d.key)) + ' Daarom geen UCG-factor en vast verschil.')}">teller verstoord</span>`
-      : d.key === todayKey ? '<span class="neu">vandaag</span>' : '';
-    const release = predictionReleaseDays.has(d.key) ? ' <span data-tooltip="Nieuwe video op deze dag">🎵</span>' : '';
-    const title = `<b>${esc(dayName(d.key))}</b>${release}`;
+  const allVals = [];
+  data.forEach((d) => {
+    if (d.known) { if (d.known.lo != null) allVals.push(d.known.lo); if (d.known.hi != null) allVals.push(d.known.hi); allVals.push(d.known.mid); }
+    if (d.weekpattern) allVals.push(d.weekpattern.mid);
+    if (d.blend) allVals.push(d.blend.mid);
+    if (d.official != null) allVals.push(d.official);
+    if (d.fixed) allVals.push(d.fixed.lo, d.fixed.hi);
+  });
+  let y0 = Math.min(...allVals), y1 = Math.max(...allVals);
+  const pad = (y1 - y0) * 0.24 || y1 * 0.08 || 1;
+  y0 = Math.max(0, y0 - pad); y1 += pad;
+  const yOf = v => padT + (1 - (v - y0) / (y1 - y0)) * (H - padT - padB);
 
-    // Alleen één methode (meestal: toekomstige dag met weekpatroon) -> één regel
-    if (d.rows.length <= 1) {
-      const r = d.rows[0];
-      return `<div class="wf-row wf-single ${r ? 'wf-' + r.cls : ''}">
-        <span class="wf-name">${title}</span>
-        <span class="wf-note">${note}${r ? `${note ? ' <span class="neu">·</span>' : ''} <span class="neu" data-tooltip="${esc(r.tip)}">${r.name.toLowerCase()}</span>` : ' <span class="neu">geen voorspelling</span>'}</span>
-        ${r ? cells(r) : '<span></span><span></span><span></span>'}
-      </div>`;
-    }
-
-    const vals = d.rows.flatMap(r => [r.lo, r.mid, r.hi]).filter(v => v != null);
-    let x0 = Math.min(...vals), x1 = Math.max(...vals);
-    const span = Math.max(x1 - x0, x1 * 0.04), center = (x0 + x1) / 2;
-    x0 = center - span * 0.56; x1 = center + span * 0.56;
-    const pos = v => ((v - x0) / (x1 - x0) * 100).toFixed(1) + '%';
-    const width = (lo, hi) => ((hi - lo) / (x1 - x0) * 100).toFixed(1) + '%';
-
-    let overlap = null, verdict = '';
-    if (d.factor && d.fixed) {
-      const lo = Math.max(d.factor.lo, d.fixed.lo), hi = Math.min(d.factor.hi, d.fixed.hi);
-      if (hi >= lo) { overlap = { lo, hi }; verdict = `overlap <b>${mil(lo)}–${mil(hi)}</b>`; }
-      else verdict = '<span class="neg">geen overlap</span>';
-    }
-    const band = overlap ? `<i class="wf-overlap" style="left:${pos(overlap.lo)};width:${width(overlap.lo, overlap.hi)}"></i>` : '';
-
-    const rows = d.rows.map(r => `<div class="wf-row wf-${r.cls}">
-        <span class="wf-name" data-tooltip="${esc(r.tip)}">${r.name}</span>
-        <span class="wf-track">${band}${r.lo != null ? `<i class="wf-bar" style="left:${pos(r.lo)};width:${width(r.lo, r.hi)}"></i>` : ''}<i class="wf-dot" style="left:${pos(r.mid)}"></i></span>
-        ${cells(r)}
-      </div>`).join('');
-
-    return `<div class="wf-day">
-      <div class="wf-head"><span>${title} ${note}</span><span class="neu">${verdict}</span></div>
-      ${rows}
-    </div>`;
+  const grid = [0, 1, 2, 3].map((k) => {
+    const v = y0 + (y1 - y0) * k / 3;
+    return `<line class="grid" x1="${padL}" x2="${W - padR}" y1="${yOf(v).toFixed(1)}" y2="${yOf(v).toFixed(1)}"/><text x="${padL - 4}" y="${(yOf(v) + 3).toFixed(1)}" text-anchor="end">${fmtAxis(v)}</text>`;
   }).join('');
 
-  el.innerHTML = `<div class="wf-row wf-cols"><span>Miljoenen views</span><span></span><span class="wf-n">Laag</span><span class="wf-n">Midden</span><span class="wf-n">Hoog</span></div>${blocks}`;
+  // Min-max-band met de waarden bij de uiteinden en het midden als streepje
+  // (label aan de buitenkant: `side` -1 = links, 1 = rechts) -- of een losse
+  // puntwaarde zonder range (weekpattern: lo/hi worden niet meegegeven).
+  const band = (x, lo, mid, hi, color, side) => {
+    const label = (ly, v, lx = x, anchor = 'middle') => `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" style="fill:${color};font-size:9px;font-weight:600">${fmtM(v)}</text>`;
+    if (lo != null && hi != null && hi > lo) {
+      const yLo = yOf(lo), yHi = yOf(hi), yMid = yOf(mid);
+      const capW = 14;
+      const line = (x1, x2, y1, y2, stroke, w) => `<line x1="${x1.toFixed(1)}" x2="${x2.toFixed(1)}" y1="${y1.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${stroke}" stroke-width="${w}"/>`;
+      return line(x, x, yHi, yLo, color, 2.2)
+        + line(x - capW / 2, x + capW / 2, yLo, yLo, color, 2.2)
+        + line(x - capW / 2, x + capW / 2, yHi, yHi, color, 2.2)
+        + line(x - 5, x + 5, yMid, yMid, 'var(--text)', 2)
+        + label(yHi - 5, hi) + label(yLo + 12, lo)
+        + label(yMid + 3, mid, x + side * 8, side < 0 ? 'end' : 'start');
+    }
+    if (mid != null) return `<circle cx="${x.toFixed(1)}" cy="${yOf(mid).toFixed(1)}" r="3.2" style="fill:${color}"/>${label(yOf(mid) - 7, mid)}`;
+    return '';
+  };
+
+  // Per afgeronde dag: links eigen counter x UCG-factor, rechts eigen counter
+  // + vast verschil, het lichte vlak ertussen is hun overlap. Gecombineerd
+  // (streepje) en officieel (ruitje) staan in het midden, met hun cijfer onder
+  // de dag -- in de grafiek zelf zouden die over de ranges heen vallen.
+  const off = 19;
+  const marks = data.map((d, i) => {
+    const x = xOf(i);
+    const isToday = d.key === todayKey;
+    let g = isToday ? `<rect x="${(x - slot / 2).toFixed(1)}" y="${padT}" width="${slot.toFixed(1)}" height="${H - padT - padB}" fill="var(--border)" opacity="0.3"/>` : '';
+    if (d.overlap) g += `<rect x="${(x - off).toFixed(1)}" y="${yOf(d.overlap.hi).toFixed(1)}" width="${off * 2}" height="${Math.max(1, yOf(d.overlap.lo) - yOf(d.overlap.hi)).toFixed(1)}" style="fill:var(--text);opacity:.12"/>`;
+    if (d.known) {
+      g += band(d.fixed ? x - off : x, d.known.lo, d.known.mid, d.known.hi, 'var(--accent)', -1);
+      if (d.fixed) g += band(x + off, d.fixed.lo, d.fixed.mid, d.fixed.hi, '#f5a623', 1);
+    } else if (d.weekpattern) g += band(x, null, d.weekpattern.mid, null, 'var(--accent2)');
+    if (d.blend) {
+      const by = yOf(d.blend.mid);
+      g += `<line x1="${(x - 7).toFixed(1)}" x2="${(x + 7).toFixed(1)}" y1="${by.toFixed(1)}" y2="${by.toFixed(1)}" stroke="var(--text)" stroke-width="3"/>`;
+    }
+    if (d.official != null) {
+      const y = yOf(d.official);
+      g += `<rect x="${(x - 3.6).toFixed(1)}" y="${(y - 3.6).toFixed(1)}" width="7.2" height="7.2" transform="rotate(45 ${x.toFixed(1)} ${y.toFixed(1)})" style="fill:var(--green)"/>`;
+    }
+    const under = (dy, text, color) => `<text x="${x.toFixed(1)}" y="${H - padB + dy}" text-anchor="middle" style="fill:${color};font-size:9px;font-weight:600">${text}</text>`;
+    let line = 27;
+    if (d.blend) { g += under(line, 'gecomb. ' + fmtM(d.blend.mid), 'var(--text)'); line += 12; }
+    if (d.official != null) g += under(line, 'officieel ' + fmtM(d.official), 'var(--green)');
+    return g;
+  }).join('');
+
+  const xAxis = data.map((d, i) => {
+    const dnum = new Date(d.key + 'T12:00:00Z').getUTCDate();
+    return `<text x="${xOf(i).toFixed(1)}" y="${H - padB + 14}" text-anchor="middle">${DAY_SHORT[i]} ${dnum}</text>`;
+  }).join('');
+
+  el.innerHTML = `
+    <div class="ucg-legend">
+      <span><i style="background:var(--accent)"></i>eigen counter &times; UCG (min&ndash;max)</span>
+      <span><i style="background:#f5a623"></i>eigen counter + vast verschil (laag&ndash;hoog)</span>
+      <span><i style="background:var(--text);opacity:.25;border-radius:1px"></i>overlap</span>
+      <span><i style="background:var(--accent2)"></i>weekpatroon</span>
+      <span><i style="background:var(--text);border-radius:1px;height:3px;vertical-align:2px"></i>gecombineerd (70/30)</span>
+      <span><i style="background:var(--green);border-radius:2px"></i>officieel (Global Charts)</span>
+    </div>
+    <div class="wf-scroll"><svg class="ucg-svg" id="wf-svg" style="width:${W}px" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${grid}${marks}${xAxis}</svg></div>
+    <div class="ucg-tip" id="wf-tip"></div>
+  `;
+
+  const tip = document.getElementById('wf-tip');
+  const svgEl = document.getElementById('wf-svg');
+  const show = (clientX, clientY) => {
+    const r = svgEl.getBoundingClientRect(), box = el.getBoundingClientRect();
+    const idx = Math.max(0, Math.min(6, Math.floor((clientX - r.left - padL) / slot)));
+    const d = data[idx];
+    if (!d) { tip.style.display = 'none'; return; }
+    const dayLabel = new Date(d.key + 'T12:00:00Z').toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' });
+    const lines = [];
+    if (d.known) {
+      const kBand = (d.known.lo != null && d.known.hi != null) ? `<b>${fmtM(d.known.lo)}–${fmtM(d.known.hi)}</b>` : `<b>${fmtM(d.known.mid)}</b>`;
+      lines.push(`Live counter afgerond -- eigen counter <b>${fmtM(d.known.ownVal)}</b> &times; UCG &rarr; ${kBand}`);
+    }
+    if (d.fixed) {
+      lines.push(`Eigen counter + vast verschil &rarr; <b>${fmtM(d.fixed.lo)}–${fmtM(d.fixed.hi)}</b> <span class="neu">(midden ${fmtM(d.fixed.mid)})</span>`);
+      lines.push(d.overlap ? `Overlap van beide: <b>${fmtM(d.overlap.lo)}–${fmtM(d.overlap.hi)}</b>` : '<span class="neg">Geen overlap tussen beide ranges</span>');
+    }
+    const disturbedDev = disturbed.get(d.key);
+    if (disturbedDev != null) lines.push(`⚠️ ${disturbedText(disturbedDev)} Niet meegenomen in de voorspelling.`);
+    if (d.blend) {
+      lines.push(`Gecombineerd (70% UCG + 30% weekpatroon ${fmtM(d.wp.mid)}): <b>${fmtM(d.blend.mid)}</b>`);
+    }
+    if (d.official != null) {
+      let verdict = '';
+      if (d.known && d.known.lo != null && d.known.hi != null) {
+        verdict = d.official >= d.known.lo && d.official <= d.known.hi ? ' <span class="pos">(binnen de range)</span>' : ' <span class="neg">(buiten de range)</span>';
+      }
+      if (d.blend) {
+        const dev = (d.blend.mid / d.official - 1) * 100;
+        verdict += ` <span class="neu">gecomb. ${dev > 0 ? '+' : ''}${dev.toFixed(1).replace('.', ',')}% t.o.v. officieel</span>`;
+      }
+      lines.push(`Officieel (Global Charts): <b>${fmtM(d.official)}</b>${verdict}`);
+    }
+    if (!d.known && !d.official && d.weekpattern) {
+      const f = d.weekpattern.factorInfo;
+      lines.push(`Weekpatroon (gemiddelde van de laatste ${d.weekpattern.nAnchors} dagen${d.weekpattern.nOwn ? `: ${d.weekpattern.nAnchors - d.weekpattern.nOwn} officieel + ${d.weekpattern.nOwn} via eigen counter x UCG` : ', officieel'}${f ? `, factor ${f.factor.toFixed(2)} ${f.own ? 'eigen' : 'gepoold'}` : ''}) &rarr; <b>${fmtM(d.weekpattern.mid)}</b>`);
+    }
+    if (!lines.length) lines.push('Nog geen data of voorspelling voor deze dag.');
+    tip.innerHTML = `<b>${esc(dayLabel)}</b><br>${lines.join('<br>')}`;
+    tip.style.display = 'block';
+    const tw = tip.offsetWidth;
+    tip.style.left = Math.max(0, Math.min(xOf(idx) + 12 + (r.left - box.left), box.width - tw - 4)) + 'px';
+    tip.style.top = Math.max(0, clientY - box.top - tip.offsetHeight - 10) + 'px';
+  };
+  const hide = () => { tip.style.display = 'none'; };
+  svgEl.addEventListener('mousemove', e => show(e.clientX, e.clientY));
+  svgEl.addEventListener('mouseleave', hide);
+  svgEl.addEventListener('touchstart', e => show(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+  svgEl.addEventListener('touchmove', e => show(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
 }
 
 function renderUcgHistory() {
