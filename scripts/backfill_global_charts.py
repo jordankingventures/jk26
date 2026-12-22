@@ -28,7 +28,7 @@ import json
 import sys
 from datetime import datetime, timedelta, timezone
 
-from fetch_global_charts import ANALYSIS_FILE, ARTISTS, WINDOW_DAYS, fetch_daily_views, merge_artist
+from fetch_global_charts import ANALYSIS_FILE, ARTISTS, WINDOW_DAYS, fetch_daily_views, merge_artist, update_disturbed_days
 
 
 def main():
@@ -70,6 +70,7 @@ def main():
         total_added += added
         print(f"[{key}] {added} dagen aangevuld, {total} dagen totaal")
 
+    update_disturbed_days(analysis)
     with open(ANALYSIS_FILE, "w") as f:
         json.dump(analysis, f, indent=2, ensure_ascii=False)
         f.write("\n")

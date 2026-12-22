@@ -458,6 +458,7 @@
       <ul>
         <li><b>Methode 1, eigen counter &times; UCG:</b> voor een afgelopen dag waarvan de eigen counter af is, maar het officiële cijfer er nog niet is.</li>
         <li><b>Methode 2, weekpatroon:</b> weekdagfactoren t.o.v. vrijdag (ma&ndash;do: vrijdag/dag; za/zo: dag/vrijdag), per artiest eigen waarden vanaf 2 schone weken, anders gepoold over alle artiesten. De schatting is het gemiddelde over de <b>laatste 5 dagen</b>, elk omgerekend naar de gevraagde weekdag. Daarbij tellen de officiële dagen mee, en voor de dagen sinds het laatste officiële cijfer eigen counter &times; UCG ("verse ankers").</li>
+        <li><b>Verstoorde dagen:</b> wijkt de teller van alle artiesten samen over een hele dag meer dan 5% af van verwacht (YouTube loopt achter of haalt in), dan telt die dag niet mee in de UCG-factorrange en krijgt hij het label "teller verstoord".</li>
         <li><b>Gecombineerd:</b> voor afgeronde dagen 70% eigen counter &times; UCG + 30% weekpatroon. Voor vandaag en de rest van de week: het weekpatroon. Officiële dagen zijn leidend. De Kalshi-rij "Gecomb." is het hoogste van die waarden.</li>
         <li><b>Nauwkeurigheid (getoetst):</b> ongeveer 1,7% fout op een gewone dag, ~3,5% rond een release, weekmax ~3&ndash;4% midden in de week. Een groot deel van de fout is een schok die alle artiesten op dezelfde dag raakt en niet te voorspellen is.</li>
       </ul>
@@ -1379,6 +1380,27 @@ function releaseExcludedDates(releaseDays) {
   return excluded;
 }
 
+// Verstoorde dagen (datum -> mediane afwijking): de teller liep voor alle
+// artiesten tegelijk achter of haalde in, dus eigen counter x UCG klopt die dag
+// niet. Verwerkte dagen staan vast in analysis_data.json ("disturbed_days",
+// zie fetch_global_charts.py); voor dagen die nog geen officieel cijfer hebben
+// rekent de pagina hetzelfde live uit de statusbestanden.
+const DISTURBED_DEV = 0.05;
+function disturbedDays() {
+  const out = new Map(Object.entries(analysisData?.disturbed_days || {}));
+  const gcDates = Object.values(analysisData?.ucg_factor || {}).map(h => h.points[h.points.length - 1]?.date || '');
+  const lastGc = gcDates.sort().pop() || '';
+  const all = Object.keys(ARTISTS).map(rollBlocks).filter(b => b.size);
+  for (const day of new Set(all.flatMap(b => [...b.keys()].map(rollPtDay)))) {
+    if (day <= lastGc) continue;
+    const dev = rollPlatform(all, rollDaySlots(day, Infinity));
+    if (dev != null && Math.abs(dev) > DISTURBED_DEV) out.set(day, dev);
+  }
+  return out;
+}
+
+const disturbedText = dev => `Teller van alle artiesten ${dev > 0 ? '+' : '−'}${Math.abs(dev * 100).toFixed(0)}% t.o.v. verwacht (zie Pattern): eigen counter x UCG is op deze dag onbetrouwbaar.`;
+
 // Incl.- en excl.-releasedagen statistiek voor deze artiest in één keer,
 // gebaseerd op de actuele predictionReleaseDays (moet dus na
 // computeReleaseDays() voor deze artiest aangeroepen worden). Valt terug op
@@ -1395,6 +1417,7 @@ function getUcgStats(artistKey) {
   const hist = analysisData?.ucg_factor?.[artistKey];
   if (!hist) return null;
   const excluded = releaseExcludedDates(predictionReleaseDays);
+  for (const d of disturbedDays().keys()) excluded.add(d);
   const allFactors   = hist.points.slice(-UCG_ROLLING_WINDOW_DAYS).map(p => p.factor);
   const cleanFactors = hist.points.filter(p => !excluded.has(p.date)).slice(-UCG_ROLLING_WINDOW_DAYS).map(p => p.factor);
   const incl = computeUcgStats(allFactors);
@@ -1946,6 +1969,8 @@ function renderWeekForecastChart() {
       const kBand = (d.known.lo != null && d.known.hi != null) ? `<b>${fmtM(d.known.lo)}–${fmtM(d.known.hi)}</b>` : `<b>${fmtM(d.known.mid)}</b>`;
       lines.push(`Live counter afgerond -- eigen counter <b>${fmtM(d.known.ownVal)}</b> &times; UCG &rarr; ${kBand}`);
     }
+    const disturbedDev = disturbedDays().get(d.key);
+    if (disturbedDev != null) lines.push(`⚠️ ${disturbedText(disturbedDev)}`);
     if (d.blend) {
       lines.push(`Gecombineerd (70% UCG + 30% weekpatroon ${fmtM(d.wp.mid)}): <b>${fmtM(d.blend.mid)}</b>`);
     }
@@ -1988,7 +2013,7 @@ function renderUcgHistory() {
   // Global Charts nieuwe views vertraagd verwerkt. Die dagen tellen niet mee
   // in de "excl."-statistiek, maar blijven gewoon zichtbaar in de tabel
   // eronder.
-  const { hist, excluded: excludedDates, incl: inclStats, excl: exclStats } = stats;
+  const { hist, incl: inclStats, excl: exclStats } = stats;
 
   // "Weekpatroon"-kolom: verhouding t.o.v. vrijdag diezelfde (ma-zo-)week,
   // puur op basis van de officiele Global Charts-cijfers -- los van de
@@ -2011,6 +2036,8 @@ function renderUcgHistory() {
     return dow <= 4 ? fv / p.global_charts : p.global_charts / fv;
   };
 
+  const disturbed = disturbedDays();
+  const releaseExcl = releaseExcludedDates(predictionReleaseDays);
   const pointRow = (p) => {
     if (p.officialOnly) {
       // Officieel cijfer zonder betrouwbare eigen counter: toont het getal, maar telt
@@ -2027,7 +2054,9 @@ function renderUcgHistory() {
     }
     const isRelease = predictionReleaseDays.has(p.date);
     const isDayBefore = !isRelease && predictionReleaseDays.has(addDaysToDateKey(p.date, 1));
-    const isDayAfter = !isRelease && !isDayBefore && excludedDates.has(p.date);
+    const isDayAfter = !isRelease && !isDayBefore && releaseExcl.has(p.date);
+    const dev = disturbed.get(p.date);
+    const disturbedTag = dev == null ? '' : ` <span class="est-tag" data-tooltip="${esc(disturbedText(dev) + ' Telt niet mee in de UCG-factorrange.')}">teller verstoord</span>`;
     const tag = isRelease
       ? ` <span class="badge release day-badge" data-tooltip="${RELEASE_DAY_TOOLTIP}">🎵 nieuwe video</span>`
       : isDayBefore
@@ -2037,7 +2066,7 @@ function renderUcgHistory() {
       : '';
     const ratio = weekPatternRatio(p);
     return `<tr>
-    <td>${ptDateLabel(p.date + 'T12:00:00Z')}${tag}</td>
+    <td>${ptDateLabel(p.date + 'T12:00:00Z')}${tag}${disturbedTag}</td>
     <td>${fmt(floor1000(p.own_counter))}</td>
     <td>${fmt(floor1000(p.global_charts))}</td>
     <td>${p.factor.toFixed(2)}</td>
@@ -2084,7 +2113,7 @@ function renderUcgHistory() {
     <div class="ucg-line neu" style="margin-top:6px" data-tooltip="Factor t.o.v. vrijdag dezelfde week, excl. releaseweken -- dezelfde factoren die de weekgrafiek hierboven gebruikt.${anyPooled ? ' * = gepoold (te weinig eigen schone weken, factor over alle 16 artiesten).' : ''}">Weekpatroon: ${summaryLabels.map((lab, i) => `${lab} <b>${summaryFactors[i].factor.toFixed(2)}</b>${summaryFactors[i].own ? '' : '*'}`).join(' · ')}</div>`;
 
   el.innerHTML = `<table class="log-table prediction-stats-table">
-    <thead><tr><th>Statistiek</th><th>Excl. releasedagen, laatste 14d</th><th>Incl. releasedagen, laatste 14d</th></tr></thead>
+    <thead><tr><th>Statistiek</th><th>Excl. release + verstoord, laatste 14d</th><th>Alle dagen, laatste 14d</th></tr></thead>
     <tbody>
       ${statRow('Aantal dagen', s => s.n)}
       ${statRow('Gem. (min–max)', s => `<b>${s.avg.toFixed(2)}</b> <span class="neu">(${s.min.toFixed(2)}–${s.max.toFixed(2)})</span>`)}
@@ -2111,6 +2140,8 @@ function renderUcgChart() {
     return;
   }
   const excl = stats.excluded;
+  const disturbed = disturbedDays();
+  const releaseExcl = releaseExcludedDates(predictionReleaseDays);
   const mean = stats.excl.avg;
   const P = stats.hist.points;
   const pts = P.map((p, i) => {
@@ -2118,10 +2149,10 @@ function renderUcgChart() {
     const m = priorVals.length >= 5 ? priorVals.reduce((a, b) => a + b, 0) / priorVals.length : null;
     const isRelease = predictionReleaseDays.has(p.date);
     const isDayBefore = !isRelease && predictionReleaseDays.has(addDaysToDateKey(p.date, 1));
-    return { ...p, excluded: excl.has(p.date), isRelease, isDayBefore, pred: m, err: m == null ? null : m / p.factor - 1 };
+    return { ...p, excluded: excl.has(p.date), disturbed: disturbed.has(p.date), isDayAfter: !isRelease && !isDayBefore && releaseExcl.has(p.date), isRelease, isDayBefore, pred: m, err: m == null ? null : m / p.factor - 1 };
   });
-  const tag = p => p.isRelease ? ' · 🎵 releasedag' : (p.isDayBefore ? ' · dag vóór release' : (p.excluded ? ' · dag na release' : ''));
-  const p_tag = p => p.isRelease ? ' 🎵' : (p.isDayBefore ? ' (voor release)' : (p.excluded ? ' (na release)' : ''));
+  const tag = p => p.isRelease ? ' · 🎵 releasedag' : (p.isDayBefore ? ' · dag vóór release' : (p.isDayAfter ? ' · dag na release' : (p.disturbed ? ' · teller verstoord' : '')));
+  const p_tag = p => p.isRelease ? ' 🎵' : (p.isDayBefore ? ' (voor release)' : (p.isDayAfter ? ' (na release)' : (p.disturbed ? ' (teller verstoord)' : '')));
   const pct = (v, d = 1) => (v * 100).toFixed(d).replace('.', ',') + '%';
   const shortDate = k => { const [, m, d] = k.split('-'); return `${+d}/${+m}`; };
 
@@ -2207,7 +2238,7 @@ function renderUcgChart() {
 
   el.innerHTML = `
     ${accTable}${varTxt}
-    <div class="ucg-legend"><span><i style="background:var(--accent)"></i>dag</span><span><i style="background:var(--accent2)"></i>buiten range</span><span><i style="background:var(--bg);border:1.5px solid var(--muted)"></i>release / na release</span><span>vlak = min&ndash;max laatste 14d</span><span>fout: boven 0 = te hoog voorspeld</span></div>
+    <div class="ucg-legend"><span><i style="background:var(--accent)"></i>dag</span><span><i style="background:var(--accent2)"></i>buiten range</span><span><i style="background:var(--bg);border:1.5px solid var(--muted)"></i>release / verstoord (telt niet mee)</span><span>vlak = min&ndash;max laatste 14d</span><span>fout: boven 0 = te hoog voorspeld</span></div>
     ${svg1}
     ${svg2}
     <div class="ucg-tip" id="ucg-tip"></div>`;
@@ -2824,6 +2855,8 @@ async function loadDataStatus() {
   }));
   renderDataHealth();
   if (activeView === 'health') renderHealthView();
+  if (appData && activeView === 'prediction') renderPrediction();
+  if (appData && activeView === 'kalshi') renderKalshiTab();
 }
 
 function dataHealth(key) {

@@ -27,10 +27,13 @@ kanaal-ID per artiest.
 
 import json
 import os
+import statistics
 import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
+
+from data_status import _pt_day, status_path
 
 USER_AGENT = "Mozilla/5.0 (compatible; PersonalViewTracker/1.0)"
 WINDOW_DAYS = 2
@@ -249,6 +252,55 @@ def merge_artist(analysis, key, info, gc_by_date, fresh_from=None):
     return updated, len(points)
 
 
+# Verstoorde dagen: de publieke teller liep platformbreed achter of haalde in
+# (mediaan over de artiesten van werkelijk/verwacht - 1 over een hele UTC-8-dag,
+# zelfde definitie als "Alle artiesten" in het tabblad Pattern). Op zo'n dag
+# klopt eigen counter x UCG niet, dus telt hij niet mee in de UCG-factorrange.
+DISTURBED_DEV = 0.05          # zelfde grens als in index.html
+DISTURBED_MIN_ARTISTS = 7     # zelfde als ROLL_MIN_ARTISTS in index.html
+DISTURBED_RECHECK_DAYS = 9    # oudere dagen blijven staan zoals ze zijn
+
+
+def platform_deviations(rolls):
+    """{datum: mediane dagafwijking} uit een reeks "roll"-lijsten (1 per artiest)."""
+    per_day = {}
+    for roll in rolls:
+        days = {}
+        for row in roll:
+            slot, actual, expected = row[:3]
+            if actual is None or not expected:
+                continue
+            day = _pt_day(datetime.fromtimestamp(slot * 60, timezone.utc)).isoformat()
+            days.setdefault(day, []).append((actual, expected))
+        for day, blocks in days.items():
+            if len(blocks) == 12:  # alleen volledig gemeten dagen
+                per_day.setdefault(day, []).append(sum(a for a, _ in blocks) / sum(e for _, e in blocks) - 1)
+    return {day: statistics.median(devs) for day, devs in per_day.items() if len(devs) >= DISTURBED_MIN_ARTISTS}
+
+
+def update_disturbed_days(analysis):
+    """Legt verstoorde dagen vast in analysis["disturbed_days"]; de statusbestanden
+    bewaren maar 2 weken, dus zonder dit zou een oude verstoorde dag later weer
+    stilletjes meetellen."""
+    rolls = []
+    for info in ARTISTS.values():
+        try:
+            with open(status_path(info["data_file"])) as f:
+                rolls.append(json.load(f).get("roll", []))
+        except (OSError, ValueError):
+            continue
+    disturbed = analysis.get("disturbed_days", {})
+    oldest = (datetime.now(timezone.utc) - timedelta(days=DISTURBED_RECHECK_DAYS)).strftime("%Y-%m-%d")
+    for day, dev in platform_deviations(rolls).items():
+        if day < oldest:
+            continue
+        if abs(dev) > DISTURBED_DEV:
+            disturbed[day] = round(dev, 4)
+        else:
+            disturbed.pop(day, None)
+    analysis["disturbed_days"] = dict(sorted(disturbed.items()))
+
+
 def main():
     analysis = json.loads(open(ANALYSIS_FILE).read()) if os.path.exists(ANALYSIS_FILE) else {"note": "", "ucg_factor": {}}
     analysis.setdefault("ucg_factor", {})
@@ -292,6 +344,8 @@ def main():
         "run die zelf verder terug tot de laatst opgeslagen dag en markeert die aangevulde "
         "dagen met backfill=true."
     )
+
+    update_disturbed_days(analysis)
 
     with open(ANALYSIS_FILE, "w") as f:
         json.dump(analysis, f, indent=2, ensure_ascii=False)
