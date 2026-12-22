@@ -2353,17 +2353,20 @@ function renderDiffMethod() {
   }
   const releaseSet = releaseExcludedDates(predictionReleaseDays);
   const disturbed = disturbedDays();
-  const all = hist.points.filter(p => p.date >= DIFF_FROM);
-  const usable = all.filter(p => !disturbed.has(p.date));
-  const pts = all.map(p => {
+  const usable = hist.points.filter(p => p.date >= DIFF_FROM && !disturbed.has(p.date));
+  // Alle dagen (zelfde tijdlijn als de grafiek "nauwkeurigheid & variatie");
+  // dagen die niet meetellen blijven zichtbaar, als open rondje.
+  const pts = hist.points.map(p => {
     const dis = disturbed.has(p.date);
+    const counted = p.date >= DIFF_FROM && !dis;
     const band = diffBand(p.date, usable);
     const factors = usable.filter(q => q.date < p.date && !releaseSet.has(q.date)).slice(-UCG_ROLLING_WINDOW_DAYS).map(q => q.factor);
     const oldPred = factors.length < UCG_ROLLING_WINDOW_DAYS ? null : p.own_counter * factors.reduce((a, b) => a + b, 0) / factors.length;
     return {
       ...p, diff: p.global_charts - p.own_counter, disturbed: dis, release: releaseSet.has(p.date), band,
-      err: band && !dis ? (p.own_counter + band.mid) / p.global_charts - 1 : null,
-      oldErr: oldPred && !dis ? oldPred / p.global_charts - 1 : null,
+      counted,
+      err: band && counted ? (p.own_counter + band.mid) / p.global_charts - 1 : null,
+      oldErr: oldPred && counted ? oldPred / p.global_charts - 1 : null,
     };
   });
   const tested = pts.filter(p => p.err != null && p.oldErr != null);
@@ -2389,8 +2392,10 @@ function renderDiffMethod() {
     <div class="ucg-line neu">Verschil officieel &minus; eigen counter, laatste ${UCG_ROLLING_WINDOW_DAYS} dagen (verstoorde dagen niet)</div>`;
 
   // ---- grafiek: verschil per dag, met de laag-hoog-band zoals die toen bekend was ----
-  const shown = pts.filter(p => !p.disturbed).slice(-45);
-  const W = Math.max(280, (el.clientWidth || 600) - 24), H = 108, padL = 40, padR = 8, top = 6, bot = 18;
+  // Breedte, marges en datumlabels gelijk aan renderUcgChart, zodat dezelfde
+  // dag in beide grafieken recht onder elkaar staat.
+  const shown = pts;
+  const W = Math.max(280, (el.clientWidth || 600) - 24), H = 108, padL = 34, padR = 8, top = 6, bot = 18;
   const time = p => new Date(p.date + 'T12:00:00Z').getTime();
   const t0 = time(shown[0]), t1 = time(shown[shown.length - 1]);
   const xs = shown.map(p => padL + ((time(p) - t0) / Math.max(1, t1 - t0)) * (W - padL - padR));
@@ -2404,8 +2409,9 @@ function renderDiffMethod() {
   const banded = shown.map((p, i) => ({ p, x: xs[i] })).filter(q => q.p.band);
   const path = key => banded.map(q => q.x.toFixed(1) + ',' + yD(q.p.band[key]).toFixed(1));
   const dots = shown.map((p, i) => {
-    const out = p.band && (p.diff < p.band.lo || p.diff > p.band.hi);
-    return `<circle cx="${xs[i].toFixed(1)}" cy="${yD(p.diff).toFixed(1)}" r="${out ? 3.2 : 2.4}" style="fill:${out ? 'var(--accent2)' : 'var(--accent)'}"/>`;
+    const out = p.counted && p.band && (p.diff < p.band.lo || p.diff > p.band.hi);
+    const st = !p.counted ? 'fill:var(--bg);stroke:var(--muted);stroke-width:1.5' : out ? 'fill:var(--accent2)' : 'fill:var(--accent)';
+    return `<circle cx="${xs[i].toFixed(1)}" cy="${yD(p.diff).toFixed(1)}" r="${!p.counted || out ? 3.2 : 2.4}" style="${st}"/>`;
   }).join('');
   const n = Math.max(2, Math.floor((W - padL) / 62));
   const xLabels = [...new Set(Array.from({ length: n }, (_, k) => Math.round(k * (shown.length - 1) / (n - 1))))]
@@ -2425,7 +2431,8 @@ function renderDiffMethod() {
       <b>${pct(mape(tested, 'err'))}</b> <span class="neu">(factor ${pct(mape(tested, 'oldErr'))})</span>
       · <span data-tooltip="Geen berekend kansinterval: laag en hoog zijn de kleinste en grootste van de laatste 14 verschillen. Dit is hoe vaak het officiële cijfer daar sinds september echt tussen viel.">officieel binnen laag&ndash;hoog <b>${Math.round(inside * 100)}%</b></span></div>`;
 
-  el.innerHTML = `${tiles}${svg}${acc}<div class="ucg-tip" id="diff-tip"></div>`;
+  const legend = `<div class="ucg-legend"><span><i style="background:var(--bg);border:1.5px solid var(--muted)"></i>telt niet mee (teller verstoord, of vóór 1 sept)</span></div>`;
+  el.innerHTML = `${tiles}${legend}${svg}${acc}<div class="ucg-tip" id="diff-tip"></div>`;
 
   // hover / touch: dichtstbijzijnde dag
   const tip = document.getElementById('diff-tip');
@@ -2438,7 +2445,8 @@ function renderDiffMethod() {
     const p = shown[best];
     cross.style.display = 'block';
     cross.setAttribute('x1', xs[best]); cross.setAttribute('x2', xs[best]);
-    tip.innerHTML = `<b>${esc(dayName(p.date))}</b>${p.release ? ' · rond release' : ''}<br>verschil ${plus(p.diff)}`
+    const why = p.counted ? (p.release ? ' · rond release' : '') : p.disturbed ? ' · teller verstoord, telt niet mee' : ' · telt niet mee (oudere daggrens)';
+    tip.innerHTML = `<b>${esc(dayName(p.date))}</b>${why}<br>verschil ${plus(p.diff)}`
       + (p.err != null ? `<br>afwijking voorspelling ${sPct(p.err)}` : '');
     tip.style.display = 'block';
     tip.style.left = Math.max(0, Math.min(xs[best] + 12 + (r.left - box.left), box.width - tip.offsetWidth - 4)) + 'px';
