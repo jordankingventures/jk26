@@ -458,7 +458,7 @@
       <ul>
         <li><b>Methode 1, eigen counter &times; UCG:</b> voor een afgelopen dag waarvan de eigen counter af is, maar het officiële cijfer er nog niet is.</li>
         <li><b>Methode 2, weekpatroon:</b> weekdagfactoren t.o.v. vrijdag (ma&ndash;do: vrijdag/dag; za/zo: dag/vrijdag), per artiest eigen waarden vanaf 2 schone weken, anders gepoold over alle artiesten. De schatting is het gemiddelde over de <b>laatste 5 dagen</b>, elk omgerekend naar de gevraagde weekdag. Daarbij tellen de officiële dagen mee, en voor de dagen sinds het laatste officiële cijfer eigen counter &times; UCG ("verse ankers").</li>
-        <li><b>Verstoorde dagen:</b> wijkt de teller van alle artiesten samen over een hele dag meer dan 5% af van verwacht (YouTube loopt achter of haalt in), dan telt die dag niet mee in de UCG-factorrange en krijgt hij het label "teller verstoord".</li>
+        <li><b>Verstoorde dagen:</b> wijkt de teller van alle artiesten samen over een hele dag meer dan 5% af van verwacht (YouTube loopt achter of haalt in), dan telt die dag niet mee in de UCG-factorrange en krijgt hij het label "teller verstoord". Zonder officieel cijfer telt de dag ook niet mee in de voorspelling (geen eigen counter &times; UCG, niet als basis voor het weekpatroon); het weekpatroon schat hem dan. Omdat zo'n dag toch de hoogste kan zijn, geeft de Kalshi-tab voor die week of maand geen NO-signalen zolang het officiële cijfer ontbreekt.</li>
         <li><b>Gecombineerd:</b> voor afgeronde dagen 70% eigen counter &times; UCG + 30% weekpatroon. Voor vandaag en de rest van de week: het weekpatroon. Officiële dagen zijn leidend. De Kalshi-rij "Gecomb." is het hoogste van die waarden.</li>
         <li><b>Nauwkeurigheid (getoetst):</b> ongeveer 1,7% fout op een gewone dag, ~3,5% rond een release, weekmax ~3&ndash;4% midden in de week. Een groot deel van de fout is een schok die alle artiesten op dezelfde dag raakt en niet te voorspellen is.</li>
       </ul>
@@ -1516,13 +1516,17 @@ function renderPredictionDays() {
   // Welke dag heeft de hoogste EIGEN counter (niet incl. UCG) -- dat is de
   // dag die bepalend is voor een "hoogste dagtotaal deze week"-inschatting,
   // dus die wordt visueel gemarkeerd zodat 'ie in één oogopslag opvalt.
-  const withTotal = predictionDays.filter(d => d.total != null);
+  const disturbed = disturbedDays();
+  const withTotal = predictionDays.filter(d => d.total != null && !disturbed.has(d.key));
   const highestDay = withTotal.length ? withTotal.reduce((a, b) => (b.total > a.total ? b : a)) : null;
 
   const rows = [...predictionDays].reverse().map((d) => {
-    const projected    = d.total == null ? null : d.total * factor;
-    const minProjected = (d.total == null || minFactor == null) ? null : d.total * minFactor;
-    const maxProjected = (d.total == null || maxFactor == null) ? null : d.total * maxFactor;
+    const dev = disturbed.get(d.key);
+    const usable = d.total != null && dev == null;
+    const projected    = !usable ? null : d.total * factor;
+    const minProjected = (!usable || minFactor == null) ? null : d.total * minFactor;
+    const maxProjected = (!usable || maxFactor == null) ? null : d.total * maxFactor;
+    const disturbedTag = dev == null ? '' : ` <span class="est-tag" data-tooltip="${esc(disturbedText(dev))}">teller verstoord</span>`;
     const isHighest = highestDay && d.key === highestDay.key;
     const todayBadge = d.isToday ? ' <span class="badge ok day-badge">vandaag</span>' : '';
     const highestBadge = isHighest ? ' <span class="badge release day-badge" title="Hoogste eigen counter van deze week">🏆 hoogste</span>' : '';
@@ -1531,7 +1535,7 @@ function renderPredictionDays() {
       : '';
     const rowClasses = [d.isToday ? 'prediction-today-row' : '', isHighest ? 'prediction-highest-row' : ''].filter(Boolean).join(' ');
     return `<tr class="${rowClasses}">
-      <td>${d.label}${todayBadge}${highestBadge}${releaseBadge}</td>
+      <td>${d.label}${todayBadge}${highestBadge}${releaseBadge}${disturbedTag}</td>
       <td>${d.total == null ? '<span class="neu">—</span>' : fmt(floor1000(d.total))}</td>
       <td class="prediction-min-col">${minProjected == null ? '<span class="neu">—</span>' : fmt(floor1000(minProjected))}</td>
       <td class="prediction-ucg-col">${projected == null ? '<span class="neu">—</span>' : fmt(floor1000(projected))}</td>
@@ -1765,6 +1769,7 @@ function weekForecastData(artistKey, totals = predictionDays, mondayKeyArg = nul
 
   const todayKey = todayKeyNow();
   const out = days.map((key) => ({ key, official: null, known: null, weekpattern: null }));
+  const disturbed = disturbedDays();
   out.forEach((d) => {
     const gcVal = gcByDate.get(d.key);
     if (gcVal != null) d.official = gcVal;
@@ -1773,6 +1778,7 @@ function weekForecastData(artistKey, totals = predictionDays, mondayKeyArg = nul
     // Val voor vandaag terug op het weekpatroon, net als een nog niet
     // verstreken dag.
     if (d.key === todayKey) return;
+    if (disturbed.has(d.key)) return; // teller verstoord: eigen x UCG klopt niet
     const ownVal = ownByDate.get(d.key);
     if (ownVal != null) {
       d.known = {
@@ -1826,7 +1832,7 @@ function weekForecastData(artistKey, totals = predictionDays, mondayKeyArg = nul
     const pts = keys.map(k => {
       const gc = gcByDate.get(k);
       if (gc != null) return { date: k, v: gc, src: 'officieel' };
-      const o = ownByKey.get(k);
+      const o = disturbed.has(k) ? null : ownByKey.get(k);
       return o != null ? { date: k, v: o * fixedFactor, src: 'eigen' } : null;
     }).filter(Boolean);
     if (pts.length >= 3) freshAnchors = pts;
@@ -1970,7 +1976,7 @@ function renderWeekForecastChart() {
       lines.push(`Live counter afgerond -- eigen counter <b>${fmtM(d.known.ownVal)}</b> &times; UCG &rarr; ${kBand}`);
     }
     const disturbedDev = disturbedDays().get(d.key);
-    if (disturbedDev != null) lines.push(`⚠️ ${disturbedText(disturbedDev)}`);
+    if (disturbedDev != null) lines.push(`⚠️ ${disturbedText(disturbedDev)} Niet meegenomen in de voorspelling.`);
     if (d.blend) {
       lines.push(`Gecombineerd (70% UCG + 30% weekpatroon ${fmtM(d.wp.mid)}): <b>${fmtM(d.blend.mid)}</b>`);
     }
@@ -2381,7 +2387,7 @@ function renderKalshiTab() {
   const weekEnd = endKey ? endKey.slice(0, 7) : (market?.close_time ? new Date(new Date(market.close_time).getTime() - 3 * 86400000).toISOString().slice(0, 7) : null);
   const monthly = (market?.monthly || []).find(m => m.month && m.month === weekEnd) || null;
 
-  const week = kalshiWeekRange(weekTotals, minFactor, maxFactor);
+  const week = kalshiWeekRange(weekTotals, minFactor, maxFactor, activeArtist);
   let toggleHtml = '';
   if (hasPrev) {
     const lbl = (m) => { const e = eventEndDate(m.event_ticker); return e ? `t/m ${ptShortLabel(e + 'T12:00:00Z')}` : ''; };
@@ -2428,6 +2434,8 @@ function kalshiRangeRow(label, range) {
     ? '<span class="neu">nog geen range beschikbaar</span>'
     : range.settled
     ? `<span class="kalshi-range-value">${fmt(floor1000(range.min))}</span> <span class="kalshi-range-settled" data-tooltip="Alle relevante dagen zijn al bekend via Global Charts -- dit cijfer staat vast">definitief</span>`
+    : range.openCeiling
+    ? `<span class="kalshi-range-value">minimaal ${fmt(floor1000(range.min))}</span>`
     : `<span class="kalshi-range-value">${fmt(floor1000(range.min))} – ${fmt(floor1000(range.max))}</span>`;
   const meta = range.known ? ` <span class="kalshi-range-meta" data-tooltip="${esc(range.tooltip || '')}">${range.meta || ''}</span>` : '';
   return `<div class="kalshi-range-row"><span class="kalshi-range-label">${esc(label)}</span>${value}${meta}</div>`;
@@ -2456,18 +2464,30 @@ function kalshiBlendedWeekRow(artistKey, totals, mondayKey = null) {
 // UCG-factor (min en max) -- Global Charts heeft voor deze week nog geen
 // van de dagen definitief gepubliceerd, dus hier blijft de UCG-factor de
 // enige beschikbare methode.
-function kalshiWeekRange(days, minFactor, maxFactor) {
-  const withTotal = days.filter(d => d.total != null);
+// Verstoorde dagen: met officieel cijfer telt dat cijfer zelf mee; zonder
+// cijfer valt de dag weg, en dan is het maximum niet zeker (openCeiling).
+function kalshiWeekRange(days, minFactor, maxFactor, artistKey) {
+  const disturbed = disturbedDays();
+  const gcByDate = officialByDate(artistKey);
+  const withTotal = days.filter(d => d.total != null && !disturbed.has(d.key));
   const highestDay = withTotal.length ? withTotal.reduce((a, b) => (b.total > a.total ? b : a)) : null;
-  const min = (highestDay && minFactor != null) ? highestDay.total * minFactor : null;
-  const max = (highestDay && maxFactor != null) ? highestDay.total * maxFactor : null;
+  const officialPeak = Math.max(0, ...days.filter(d => disturbed.has(d.key)).map(d => gcByDate.get(d.key) || 0));
+  const skipped = days.filter(d => disturbed.has(d.key) && !gcByDate.has(d.key)).map(d => d.key);
+  const min = (highestDay && minFactor != null) ? Math.max(highestDay.total * minFactor, officialPeak) : null;
+  const max = (highestDay && maxFactor != null) ? Math.max(highestDay.total * maxFactor, officialPeak) : null;
   const known = min != null && max != null;
   const shortDay = highestDay ? new Date(highestDay.key + 'T12:00:00Z').toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }) : '';
   return {
-    min, max, known, settled: false,
-    meta: known ? `piekdag ${shortDay} · UCG ${minFactor.toFixed(2)}–${maxFactor.toFixed(2)}` : '',
+    min, max, known, settled: false, openCeiling: skipped.length > 0,
+    meta: known ? `piekdag ${shortDay} · UCG ${minFactor.toFixed(2)}–${maxFactor.toFixed(2)}${skippedNote(skipped)}` : '',
     tooltip: known ? `Hoogste eigen-counter-dag deze week (${esc(highestDay.label)}) vermenigvuldigd met de UCG-factor-range (excl. releasedagen)` : '',
   };
+}
+
+function skippedNote(keys) {
+  if (!keys.length) return '';
+  const lbl = k => new Date(k + 'T12:00:00Z').toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
+  return ` · ${keys.map(lbl).join(', ')}: teller verstoord, niet meegeteld`;
 }
 
 // Maand-range, in twee delen (splitsing op de maandag van de getoonde week,
@@ -2485,9 +2505,12 @@ function kalshiMonthRange(artistKey, monthKey, log, minFactor, maxFactor, weekSt
   const official = [...officialByDate(artistKey)].filter(([d]) => d.startsWith(monthKey));
   const days = official.map(([key, v]) => ({ key, lo: v, hi: v, src: 'official' }));
   const officialKeys = new Set(official.map(([d]) => d));
+  const disturbed = disturbedDays();
+  const skipped = [];
   for (const d of getMonthToDateTotals(log, monthKey)) {
     if (d.total == null || officialKeys.has(d.key) || minFactor == null || maxFactor == null) continue;
     if (weekStartKey && d.key < weekStartKey) continue; // eerdere weken: alleen officieel
+    if (disturbed.has(d.key)) { skipped.push(d.key); continue; }
     days.push({ key: d.key, lo: d.total * minFactor, hi: d.total * maxFactor, src: 'live' });
   }
 
@@ -2497,7 +2520,7 @@ function kalshiMonthRange(artistKey, monthKey, log, minFactor, maxFactor, weekSt
   const officialMax = official.length ? Math.max(...official.map(([, v]) => v)) : null;
   const liveMax = days.filter(d => d.src === 'live').reduce((m, d) => Math.max(m, d.hi), -Infinity);
   // "Definitief" zodra geen enkele nog-onbevestigde dag de bekende piek nog kan overtreffen.
-  const settled = known && (liveMax === -Infinity || (officialMax != null && officialMax >= liveMax));
+  const settled = known && !skipped.length && (liveMax === -Infinity || (officialMax != null && officialMax >= liveMax));
 
   const short = key => new Date(key + 'T12:00:00Z').toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', timeZone: 'UTC' });
   const val = v => fmt(floor1000(v));
@@ -2532,7 +2555,8 @@ function kalshiMonthRange(artistKey, monthKey, log, minFactor, maxFactor, weekSt
         : 'Eerdere weken van de maand: alleen officiële Global Charts-totalen (een dag zonder officieel cijfer, zoals 6 nov, telt niet mee). Getoonde week: per dag officieel als bekend, anders live eigen counter x UCG-range. Ondergrens = hoogste ondergrens van alle dagen; bovengrens gaat ervan uit dat de nog niet gepubliceerde dag(en) bovenaan van de UCG-range uitkomen.';
     }
   }
-  return { min, max, known, settled, meta, tooltip };
+  if (meta) meta += skippedNote(skipped);
+  return { min, max, known, settled, meta, tooltip, openCeiling: skipped.length > 0 };
 }
 
 // Eén tabel voor week + maand: rij per strike (samenvoeging van beide
@@ -2544,7 +2568,7 @@ function renderKalshiTable(oppEl, bodyEl, weekBrackets, week, monthBrackets, mon
   const oppFor = (b, range) => {
     if (!b || !range || !range.known || b.floor_strike == null) return null;
     if (b.floor_strike < range.min) return { side: 'YES', price: b.yes_ask };
-    if (b.floor_strike > range.max) return { side: 'NO', price: b.no_ask };
+    if (b.floor_strike > range.max && !range.openCeiling) return { side: 'NO', price: b.no_ask };
     return null;
   };
 
