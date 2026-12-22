@@ -2061,6 +2061,7 @@ function renderUcgHistory() {
 
   const disturbed = disturbedDays();
   const releaseExcl = releaseExcludedDates(predictionReleaseDays);
+  const diffText = v => (v < 0 ? '−' : '+') + fmt(floor1000(Math.abs(v)));
   const pointRow = (p) => {
     if (p.officialOnly) {
       // Officieel cijfer zonder betrouwbare eigen counter: toont het getal, maar telt
@@ -2071,6 +2072,7 @@ function renderUcgHistory() {
     <td>${ptDateLabel(p.date + 'T12:00:00Z')} <span class="est-tag" data-tooltip="${esc(reason + ' Het officiële cijfer is wel correct; de dag telt alleen niet mee in de UCG-factor.')}">niet in factor</span></td>
     <td><span class="neu">—</span></td>
     <td>${fmt(floor1000(p.global_charts))}</td>
+    <td><span class="neu">—</span></td>
     <td><span class="neu">—</span></td>
     <td class="ucg-weekpattern-col">${r0 == null ? '<span class="neu">—</span>' : r0.toFixed(2)}</td>
   </tr>`;
@@ -2093,6 +2095,7 @@ function renderUcgHistory() {
     <td>${fmt(floor1000(p.own_counter))}</td>
     <td>${fmt(floor1000(p.global_charts))}</td>
     <td>${p.factor.toFixed(2)}</td>
+    <td>${diffText(p.global_charts - p.own_counter)}</td>
     <td class="ucg-weekpattern-col" data-tooltip="Ma-do: vrijdag / deze dag (officiele Global Charts-cijfers, ongefilterd -- ook releasedagen tellen mee). Za/zo: deze dag / vrijdag ervoor, zelfde week.">${ratio == null ? '<span class="neu">—</span>' : ratio.toFixed(2)}</td>
   </tr>`;
   };
@@ -2108,7 +2111,7 @@ function renderUcgHistory() {
 
   let rows = recentPoints.map(pointRow).join('');
   if (olderPoints.length) {
-    rows += `<tr class="day-row older-row" onclick="toggleUcgOlder()"><td colspan="5">
+    rows += `<tr class="day-row older-row" onclick="toggleUcgOlder()"><td colspan="6">
       <div class="day-row-inner">
         <span class="day-label"><span class="day-chevron">${collapsedUcgOlder ? '▸' : '▾'}</span>Oudere data</span>
         <span class="day-total">${olderPoints.length} ${olderPoints.length === 1 ? 'dag' : 'dagen'}</span>
@@ -2145,7 +2148,7 @@ function renderUcgHistory() {
   </table>
   ${weekPatternSummary}
   <table class="log-table prediction-history-table" style="margin-top:10px">
-    <thead><tr><th>Datum</th><th>Eigen counter</th><th>Global Charts</th><th>Factor</th><th class="ucg-weekpattern-col" data-tooltip="Ma-do: vrijdag / deze dag. Za/zo: deze dag / vrijdag ervoor, zelfde week. Officiele Global Charts-cijfers, ongefilterd op releasedagen.">Weekpatroon</th></tr></thead>
+    <thead><tr><th>Datum</th><th>Eigen counter</th><th>Global Charts</th><th>Factor</th><th data-tooltip="Global Charts min eigen counter, in views">Vast verschil</th><th class="ucg-weekpattern-col" data-tooltip="Ma-do: vrijdag / deze dag. Za/zo: deze dag / vrijdag ervoor, zelfde week. Officiele Global Charts-cijfers, ongefilterd op releasedagen.">Weekpatroon</th></tr></thead>
     <tbody>${rows}</tbody>
   </table>`;
 }
