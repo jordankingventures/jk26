@@ -334,12 +334,8 @@
     #prediction-days, #ucg-history { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     .diff-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 6px 0 2px; }
     .diff-tile { border: 1px solid var(--border); border-radius: 6px; padding: 3px 4px; text-align: center; display: flex; flex-direction: column; }
-    .diff-tile.mid { border-color: var(--accent); }
     .diff-label { font-size: 0.56rem; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
     .diff-value { font-size: 0.74rem; font-weight: 700; color: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .diff-week { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-bottom: 6px; }
-    #new-method .diff-week td, #new-method .diff-week th { white-space: nowrap; padding: 3px 3px; font-size: 0.64rem; }
-    #new-method .diff-week th { font-size: 0.56rem; }
 
     /* Mobiel */
     @media (max-width: 640px) {
@@ -2371,33 +2367,12 @@ function renderDiffMethod() {
 
   // ---- tegels: het verschil zoals het nu is ----
   const now = diffBand(todayKeyNow(), usable);
-  const tile = (label, key) => `<div class="diff-tile${key === 'mid' ? ' mid' : ''}">
+  const tile = (label, key) => `<div class="diff-tile">
       <span class="diff-label">${label}</span>
       <span class="diff-value">${plus(now[key])}</span>
     </div>`;
   const tiles = `<div class="diff-tiles">${tile('Laag (min)', 'lo')}${tile('Midden (gem.)', 'mid')}${tile('Hoog (max)', 'hi')}</div>
     <div class="ucg-line neu">Verschil officieel &minus; eigen counter, laatste ${UCG_ROLLING_WINDOW_DAYS} dagen (verstoorde dagen niet)</div>`;
-
-  // ---- deze week: eigen counter + verschil, dezelfde dagen als "Deze week" ----
-  const gcByDate = officialByDate(activeArtist);
-  const hasOfficial = predictionDays.some(d => gcByDate.get(d.key) != null);
-  const num = v => v == null ? '<span class="neu">—</span>' : views(v);
-  const weekRows = [...predictionDays].reverse().map(d => {
-    const official = gcByDate.get(d.key);
-    const off = hasOfficial ? `<td>${num(official)}</td>` : '';
-    const dis = disturbed.get(d.key);
-    const band = d.total != null && !d.isToday && dis == null ? diffBand(d.key, usable) : null;
-    const note = dis != null ? `<span class="est-tag" data-tooltip="${esc(disturbedText(dis))}">teller verstoord</span>`
-      : d.isToday ? '<span class="neu">dag loopt nog</span>' : null;
-    const cells = note
-      ? `<td colspan="3" style="text-align:center">${note}</td>`
-      : `<td>${num(band && d.total + band.lo)}</td><td><b>${num(band && d.total + band.mid)}</b></td><td>${num(band && d.total + band.hi)}</td>`;
-    return `<tr><td>${esc(dayName(d.key).replace(/ \S+$/, ''))}</td><td>${num(d.total)}</td>${cells}${off}</tr>`;
-  }).join('');
-  const week = `<div class="diff-week"><table class="ucg-acc">
-      <thead><tr><th>Dag</th><th>Counter</th><th>Laag</th><th>Midden</th><th>Hoog</th>${hasOfficial ? '<th>Officieel</th>' : ''}</tr></thead>
-      <tbody>${weekRows}</tbody>
-    </table></div>`;
 
   // ---- grafiek: verschil per dag, met de laag-hoog-band zoals die toen bekend was ----
   const shown = pts.filter(p => !p.disturbed).slice(-45);
@@ -2436,7 +2411,7 @@ function renderDiffMethod() {
       <b>${pct(mape(tested, 'err'))}</b> <span class="neu">(factor ${pct(mape(tested, 'oldErr'))})</span>
       · <span data-tooltip="Geen berekend kansinterval: laag en hoog zijn de kleinste en grootste van de laatste 14 verschillen. Dit is hoe vaak het officiële cijfer daar sinds september echt tussen viel.">officieel binnen laag&ndash;hoog <b>${Math.round(inside * 100)}%</b></span></div>`;
 
-  el.innerHTML = `${tiles}${week}${svg}${acc}<div class="ucg-tip" id="diff-tip"></div>`;
+  el.innerHTML = `${tiles}${svg}${acc}<div class="ucg-tip" id="diff-tip"></div>`;
 
   // hover / touch: dichtstbijzijnde dag
   const tip = document.getElementById('diff-tip');
