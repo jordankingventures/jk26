@@ -317,6 +317,14 @@
       display: flex; align-items: center; justify-content: space-between;
       padding: 14px 16px; border-top: 1px solid var(--border); background: var(--surface2);
     }
+    #prediction-days th, #prediction-days td { padding-left: 8px; padding-right: 8px; }
+    #prediction-days .prediction-th-factor { display: block; }
+    .pred-checks { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 12px 16px 0; font-size: 0.74rem; color: var(--muted); }
+    .pred-checks label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+    .pred-checks input { accent-color: var(--accent); }
+    .prediction-controls input[type=number].wide { width: 110px; }
+    .pred-note { padding: 0 16px 10px; font-size: 0.68rem; color: var(--muted); line-height: 1.5; }
+    .pred-raw { display: block; font-size: 0.62rem; color: var(--muted); white-space: nowrap; }
     .prediction-result-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
     .prediction-result-value { font-size: 1.15rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
     .prediction-ucg-col { color: var(--green); }
@@ -469,7 +477,7 @@
         <li><b>Gebruikt:</b> het gemiddelde van de laatste <b>14 schone dagen</b>; de range is hun minimum en maximum. (Getoetst: 14 dagen is beter dan 10 of 21.)</li>
         <li><b>Releasedagen tellen niet mee:</b> de dag voor, de dag zelf en 3 dagen na een nieuwe video van meer dan 60 sec. Global Charts verwerkt de views van nieuwe video's vertraagd, dus de factor valt dan laag uit.</li>
         <li><b>Uitgesloten dagen:</b> dagen waarop de eigen counter aantoonbaar niet klopte (storingen, tijdelijk verdwenen video's) staan niet in de historie, tenzij ze achteraf zijn hersteld en gecontroleerd.</li>
-        <li><b>Schuif:</b> de UCG-schuif in de Voorspelling-tab is los van de grafiek "Deze week bekend &amp; voorspeld": die grafiek reageert er niet op.</li>
+        <li><b>Weektabel:</b> met de vinkjes reken je met een vaste waarde (aantal views) in plaats van de factor, en/of met een gecorrigeerde teller (teller &divide; (1 + Pattern-afwijking van de dag)). <b>Schuif:</b> de UCG-schuif in de Voorspelling-tab is los van de grafiek "Deze week bekend &amp; voorspeld": die grafiek reageert er niet op.</li>
       </ul>
     </details>
 
@@ -625,11 +633,21 @@
     <summary class="log-header">
       <h2>Deze week (maandag t/m vandaag, UTC-8)</h2>
     </summary>
-    <div class="prediction-controls">
+    <div class="pred-checks">
+      <label><input type="checkbox" id="pred-fixed" autocomplete="off" onchange="onPredModeChange()"> Vaste waarde i.p.v. factor</label>
+      <label><input type="checkbox" id="pred-corrected" autocomplete="off" onchange="onPredModeChange()"> Counter gecorrigeerd (Pattern)</label>
+    </div>
+    <div class="prediction-controls" id="ucg-controls">
       <span class="prediction-result-label">UCG-factor</span>
       <input type="range" id="ucg-slider" min="1" max="1.5" step="0.01" value="1" oninput="onUcgSliderInput()">
       <input type="number" id="ucg-number" min="1" max="5" step="0.01" value="1" oninput="onUcgNumberInput()">
     </div>
+    <div class="prediction-controls" id="diff-controls" style="display:none">
+      <span class="prediction-result-label">UCG vaste waarde</span>
+      <input type="range" id="diff-slider" min="0" max="1" step="10000" value="0" oninput="onDiffSliderInput()">
+      <input type="number" id="diff-number" class="wide" step="10000" value="0" oninput="onDiffNumberInput()">
+    </div>
+    <div class="pred-note" id="pred-note" style="display:none">Gecorrigeerd = teller &divide; (1 + Pattern-afwijking van die dag, alle artiesten samen). Vaak is zo'n afwijking echt kijkgedrag: gebruik dit om te vergelijken, niet als betere teller.</div>
     <div id="prediction-days"><div class="log-empty"><div class="spinner" style="margin:0 0 8px"></div>Data ophalen...</div></div>
   </details>
 
@@ -1512,11 +1530,58 @@ function renderPrediction() {
   sliderEl.value = Math.min(Math.max(factor, Number(sliderEl.min)), Number(sliderEl.max));
   numberEl.value = factor.toFixed(2); // altijd 2 decimalen tonen, ook bv. "1.10" i.p.v. "1.1"
 
+  initDiffSlider();
   renderPredictionDays();
   renderUcgHistory();
   renderUcgChart();
   renderDiffMethod();
   renderWeekForecastChart();
+}
+
+// ---- Weektabel: factor of vaste waarde, teller zoals gemeten of gecorrigeerd ----
+function currentDiffBand() {
+  const hist = analysisData?.ucg_factor?.[activeArtist];
+  if (!hist) return null;
+  const disturbed = disturbedDays();
+  return diffBand(todayKeyNow(), hist.points.filter(p => p.date >= DIFF_FROM && !disturbed.has(p.date)));
+}
+
+// Schuif voor de vaste waarde: het gemiddelde staat in het midden.
+function initDiffSlider() {
+  const band = currentDiffBand();
+  const slider = document.getElementById('diff-slider'), number = document.getElementById('diff-number');
+  const mid = band ? Math.round(band.mid / 1000) * 1000 : 0;
+  slider.min = Math.min(0, 2 * mid);
+  slider.max = Math.max(2 * mid, band ? Math.ceil(band.hi * 1.2 / 10000) * 10000 : 0);
+  slider.value = mid;
+  number.value = mid;
+}
+
+function onDiffSliderInput() {
+  document.getElementById('diff-number').value = document.getElementById('diff-slider').value;
+  renderPredictionDays();
+}
+
+function onDiffNumberInput() {
+  document.getElementById('diff-slider').value = document.getElementById('diff-number').value;
+  renderPredictionDays();
+}
+
+function onPredModeChange() {
+  const fixed = document.getElementById('pred-fixed').checked;
+  document.getElementById('ucg-controls').style.display = fixed ? 'none' : '';
+  document.getElementById('diff-controls').style.display = fixed ? '' : 'none';
+  document.getElementById('pred-note').style.display = document.getElementById('pred-corrected').checked ? '' : 'none';
+  renderPredictionDays();
+}
+
+// Pattern-afwijking (mediaan over alle artiesten) van een dag; voor vandaag over
+// de blokken die al gemeten zijn.
+function patternDevForDay(day) {
+  const own = rollBlocks(activeArtist);
+  const slots = rollDaySlots(day, Infinity).filter(s => own.get(s)?.actual != null && own.get(s)?.expected);
+  if (!slots.length) return null;
+  return rollPlatform(Object.keys(ARTISTS).map(rollBlocks).filter(b => b.size), slots);
 }
 
 function currentUcgFactor() {
@@ -1536,26 +1601,35 @@ function currentUcgFactor() {
 // soort uitschieterdagen.
 function renderPredictionDays() {
   const daysEl = document.getElementById('prediction-days');
+  const fixedMode = document.getElementById('pred-fixed').checked;
+  const corrected = document.getElementById('pred-corrected').checked;
   const factor = currentUcgFactor();
   const missing = predictionDays.some(d => d.total == null);
   const stats = getUcgStats(activeArtist);
   const minFactor = stats ? stats.excl.min : null;
   const maxFactor = stats ? stats.excl.max : null;
+  const band = fixedMode ? currentDiffBand() : null;
+  const fixedValue = Number(document.getElementById('diff-number').value) || 0;
+
+  const disturbed = disturbedDays();
+  // Per dag: de teller waarmee gerekend wordt (gemeten of gecorrigeerd).
+  const days = predictionDays.map((d) => {
+    const dev = corrected && d.total != null ? patternDevForDay(d.key) : null;
+    return { ...d, dev, used: d.total == null ? null : dev == null ? d.total : d.total / (1 + dev) };
+  });
 
   // Welke dag heeft de hoogste EIGEN counter (niet incl. UCG) -- dat is de
   // dag die bepalend is voor een "hoogste dagtotaal deze week"-inschatting,
   // dus die wordt visueel gemarkeerd zodat 'ie in één oogopslag opvalt.
-  const disturbed = disturbedDays();
-  const withTotal = predictionDays.filter(d => d.total != null && !disturbed.has(d.key));
-  const highestDay = withTotal.length ? withTotal.reduce((a, b) => (b.total > a.total ? b : a)) : null;
+  const withTotal = days.filter(d => d.used != null && (d.dev != null || !disturbed.has(d.key)));
+  const highestDay = withTotal.length ? withTotal.reduce((a, b) => (b.used > a.used ? b : a)) : null;
 
-  const rows = [...predictionDays].reverse().map((d) => {
-    const dev = disturbed.get(d.key);
-    const usable = d.total != null && dev == null;
-    const projected    = !usable ? null : d.total * factor;
-    const minProjected = (!usable || minFactor == null) ? null : d.total * minFactor;
-    const maxProjected = (!usable || maxFactor == null) ? null : d.total * maxFactor;
-    const disturbedTag = dev == null ? '' : ` <span class="est-tag" data-tooltip="${esc(disturbedText(dev))}">teller verstoord</span>`;
+  const num = v => v == null ? '<span class="neu">—</span>' : fmt(floor1000(v));
+  const rows = [...days].reverse().map((d) => {
+    const isDisturbed = disturbed.has(d.key);
+    // Een verstoorde dag krijgt alleen cijfers als de teller gecorrigeerd kon worden.
+    const usable = d.used != null && (!isDisturbed || d.dev != null);
+    const disturbedTag = !isDisturbed ? '' : ` <span class="est-tag" data-tooltip="${esc(disturbedText(disturbed.get(d.key)))}">teller verstoord</span>`;
     const isHighest = highestDay && d.key === highestDay.key;
     const todayBadge = d.isToday ? ' <span class="badge ok day-badge">vandaag</span>' : '';
     const highestBadge = isHighest ? ' <span class="badge release day-badge" title="Hoogste eigen counter van deze week">🏆 hoogste</span>' : '';
@@ -1563,22 +1637,33 @@ function renderPredictionDays() {
       ? ` <span class="badge release day-badge" data-tooltip="${RELEASE_DAY_TOOLTIP}">🎵 nieuwe video</span>`
       : '';
     const rowClasses = [d.isToday ? 'prediction-today-row' : '', isHighest ? 'prediction-highest-row' : ''].filter(Boolean).join(' ');
+    const counter = num(d.used) + (d.dev == null ? '' : `<span class="pred-raw">teller ${fmt(floor1000(d.total))}<br>Pattern ${rollPct(d.dev)}</span>`);
+    let cells;
+    if (fixedMode && d.isToday) {
+      // een vaste waarde hoort bij een hele dag -- niet optellen bij een halve teller
+      cells = '<td colspan="3"><span class="neu">dag loopt nog</span></td>';
+    } else {
+      const lo = !usable ? null : fixedMode ? band && d.used + band.lo : minFactor == null ? null : d.used * minFactor;
+      const mid = !usable ? null : fixedMode ? band && d.used + fixedValue : d.used * factor;
+      const hi = !usable ? null : fixedMode ? band && d.used + band.hi : maxFactor == null ? null : d.used * maxFactor;
+      cells = `<td class="prediction-min-col">${num(lo)}</td><td class="prediction-ucg-col">${num(mid)}</td><td class="prediction-max-col">${num(hi)}</td>`;
+    }
     return `<tr class="${rowClasses}">
       <td>${d.label}${todayBadge}${highestBadge}${releaseBadge}${disturbedTag}</td>
-      <td>${d.total == null ? '<span class="neu">—</span>' : fmt(floor1000(d.total))}</td>
-      <td class="prediction-min-col">${minProjected == null ? '<span class="neu">—</span>' : fmt(floor1000(minProjected))}</td>
-      <td class="prediction-ucg-col">${projected == null ? '<span class="neu">—</span>' : fmt(floor1000(projected))}</td>
-      <td class="prediction-max-col">${maxProjected == null ? '<span class="neu">—</span>' : fmt(floor1000(maxProjected))}</td>
+      <td>${counter}</td>
+      ${cells}
     </tr>`;
   }).join('');
 
-  const minFactorTh = minFactor != null ? `<span class="prediction-th-factor">(${minFactor.toFixed(2)})</span>` : '';
-  const inclFactorTh = `<span class="prediction-th-factor">(${factor.toFixed(2)})</span>`;
-  const maxFactorTh = maxFactor != null ? `<span class="prediction-th-factor">(${maxFactor.toFixed(2)})</span>` : '';
+  const th = v => `<span class="prediction-th-factor">(${v})</span>`;
+  const mil = v => `${v < 0 ? '−' : '+'}${(Math.abs(v) / 1e6).toFixed(2).replace('.', ',')}M`;
+  const heads = fixedMode
+    ? [`Laag${band ? th(mil(band.lo)) : ''}`, `Incl. vast${th(mil(fixedValue))}`, `Hoog${band ? th(mil(band.hi)) : ''}`]
+    : [`Min UCG${minFactor != null ? th(minFactor.toFixed(2)) : ''}`, `Incl. UCG${th(factor.toFixed(2))}`, `Max UCG${maxFactor != null ? th(maxFactor.toFixed(2)) : ''}`];
   daysEl.innerHTML = `<table class="log-table">
-    <thead><tr><th>Dag (UTC-8)</th><th>Eigen counter</th><th>Min UCG${minFactorTh}</th><th>Incl. UCG${inclFactorTh}</th><th>Max UCG${maxFactorTh}</th></tr></thead>
+    <thead><tr><th>Dag (UTC-8)</th><th>${corrected ? 'Gecorrigeerd' : 'Eigen counter'}</th>${heads.map(h => `<th>${h}</th>`).join('')}</tr></thead>
     <tbody>${rows}</tbody>
-  </table>${missing ? '<div class="log-empty">Let op: voor één of meer dagen was geen betrouwbaar dagtotaal beschikbaar.</div>' : ''}`;
+  </table>${missing ? '<div class="log-empty">Let op: voor één of meer dagen was geen betrouwbaar dagtotaal beschikbaar.</div>' : ''}${fixedMode && !band ? '<div class="log-empty">Nog te weinig historie voor een vaste waarde.</div>' : ''}`;
 }
 
 function onUcgSliderInput() {
