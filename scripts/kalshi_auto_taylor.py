@@ -3,7 +3,7 @@ Kalshi daily view count -- geautomatiseerde versie voor Taylor Swift.
 
 Draait via GitHub Actions (getriggerd door cron-job.org, zelfde patroon als
 fetch_views.py). Bepaalt zelf, uit taylor_data.json, of de meest recent
-afgesloten dag (gisteren, 02:00-02:00 UTC-8) betrouwbaar berekend kan worden -- dezelfde
+afgesloten dag (gisteren, 00:00-00:00 UTC-10) betrouwbaar berekend kan worden -- dezelfde
 dag-afsluitlogica als computeDayInfo() in index.html -- en zo ja, plaatst
 via kalshi_daily_mm.py's plan_orders_by_probability() een order per strike
 die veilig genoeg is.
@@ -59,7 +59,7 @@ TAKE_MARGIN = 0.25      # alleen een koopje pakken als het minstens dit veel goe
 # Orders blijven gewoon open staan tot de markt resolved (good_till_canceled
 # zonder expiration_time) -- geen automatische vervaltijd.
 
-DAY_TZ_OFFSET_HOURS = 10  # dag begint 02:00 UTC-8, zie DAY_TZ in index.html / DAY_BOUNDARY_TZ in fetch_views.py
+DAY_TZ_OFFSET_HOURS = 10  # dag begint 00:00 UTC-10, zie DAY_TZ in index.html / DAY_BOUNDARY_TZ in fetch_views.py
 
 
 def floor1000(n: float) -> int:
@@ -67,7 +67,7 @@ def floor1000(n: float) -> int:
 
 
 def date_key_utc8(ts_iso: str) -> str:
-    """Poort van ptDateKey() (index.html): op welke dag (02:00-02:00 UTC-8) valt deze timestamp."""
+    """Poort van ptDateKey() (index.html): op welke dag (00:00-00:00 UTC-10) valt deze timestamp."""
     ts = datetime.fromisoformat(ts_iso.replace("Z", "+00:00"))
     shifted = ts - timedelta(hours=DAY_TZ_OFFSET_HOURS)
     return shifted.strftime("%Y-%m-%d")
@@ -156,7 +156,7 @@ def main():
         sys.exit(f"Geen UCG-factor-historie voor '{ARTIST_KEY}' in {ANALYSIS_FILE} -- kan geen MIN/MAX bepalen.")
 
     target_date = (datetime.now(timezone.utc) - timedelta(hours=DAY_TZ_OFFSET_HOURS) - timedelta(days=1)).strftime("%Y-%m-%d")
-    print(f"Doeldag (gisteren, 02:00-02:00 UTC-8): {target_date}")
+    print(f"Doeldag (gisteren, 00:00-00:00 UTC-10): {target_date}")
 
     state = load_state()
     artist_state = state.setdefault(ARTIST_KEY, {})

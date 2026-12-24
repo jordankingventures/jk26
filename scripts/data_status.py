@@ -38,7 +38,7 @@ def status_path(data_file):
 # duidelijk slechter (4,4% per dag). Goed genoeg om afwijkingen te signaleren,
 # niet om eigen x UCG te vervangen.
 SLOT = timedelta(hours=2)
-# Een dag loopt van 02:00 tot 02:00 UTC-8 = 10:00 tot 10:00 UTC (zie fetch_views.py).
+# Een dag loopt van 00:00 tot 00:00 UTC-10 = 10:00 tot 10:00 UTC (zie fetch_views.py).
 DAY_START_UTC = 10
 PT_OFFSET = timedelta(hours=DAY_START_UTC)
 FIRST_SLOT = DAY_START_UTC + 2  # eindtijd (UTC) van het eerste blok van een dag
@@ -84,13 +84,13 @@ def _value_at(segments, slot):
 
 
 def _pt_day(slot):
-    """Dag (02:00-02:00 UTC-8) waar een blok (aangeduid met zijn eindtijd) in valt."""
+    """Dag (00:00-00:00 UTC-10) waar een blok (aangeduid met zijn eindtijd) in valt."""
     return (slot - PT_OFFSET - timedelta(minutes=1)).date()
 
 
 def rolling_blocks(log, now=None, days=14):
     """[[eindtijd blok (unix-minuten), werkelijk, verwacht, laag, hoog, laag7, hoog7], ...] (None
-    waar onbekend) voor de laatste `days` dagen (02:00-02:00 UTC-8), inclusief de nog komende
+    waar onbekend) voor de laatste `days` dagen (00:00-00:00 UTC-10), inclusief de nog komende
     blokken van vandaag (alleen een verwachting). laag/hoog = de normale spreiding
     van DEZELFDE weekdag: het laagste en hoogste aandeel van dit blok in de dag
     over de afgelopen 4 weken, x het verwachte dagtotaal. laag7/hoog7 = de 2e en

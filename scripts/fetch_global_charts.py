@@ -42,7 +42,7 @@ ANALYSIS_FILE = "data/analysis_data.json"
 
 # Zelfde vaste dag-grens als fetch_views.py's DAY_BOUNDARY_TZ, zodat een dag
 # hier en daar exact hetzelfde blok uren dekt.
-DAY_BOUNDARY_TZ = timezone(timedelta(hours=-10))  # dag begint 02:00 UTC-8
+DAY_BOUNDARY_TZ = timezone(timedelta(hours=-10))  # dag begint 00:00 UTC-10
 
 # Datums die bewust NOOIT worden opgeslagen in de UCG-factor-historie, met
 # reden erbij (die reden wordt ook meegeschreven naar analysis_data.json,
@@ -170,7 +170,7 @@ def fetch_daily_views(entity_id, start_date, end_date):
 
 
 def own_counter_by_date(data_file):
-    """Datum (UTC-8) -> definitief dagtotaal, uit het log dat fetch_views.py bijhoudt."""
+    """Datum (UTC-10) -> definitief dagtotaal, uit het log dat fetch_views.py bijhoudt."""
     if not os.path.exists(data_file):
         return {}
     data = json.loads(open(data_file).read())
@@ -253,7 +253,7 @@ def merge_artist(analysis, key, info, gc_by_date, fresh_from=None):
 
 
 # Verstoorde dagen: de publieke teller liep platformbreed achter of haalde in
-# (mediaan over de artiesten van werkelijk/verwacht - 1 over een hele dag (02:00-02:00 UTC-8),
+# (mediaan over de artiesten van werkelijk/verwacht - 1 over een hele dag (00:00-00:00 UTC-10),
 # zelfde definitie als "Alle artiesten" in het tabblad Pattern). Op zo'n dag
 # klopt eigen counter x UCG niet, dus telt hij niet mee in de UCG-factorrange.
 DISTURBED_DEV = 0.05          # zelfde grens als in index.html

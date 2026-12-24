@@ -33,7 +33,7 @@ API_KEY = os.environ["YOUTUBE_API_KEY"]
 # opgebouwd en blijft ongewijzigd staan (zie ook index.html: zoneFor()/
 # TZ_CUTOVER_MS, die op hetzelfde moment overschakelt bij het weergeven).
 #
-# Per 24 december 2026 begint een dag 2 uur later: om 02:00 UTC-8 (= 10:00 UTC),
+# Per 24 december 2026 begint een dag 2 uur later: om 00:00 UTC-10 (= 02:00 UTC-8 = 10:00 UTC),
 # dus een vaste offset van -10. Getoetst op sept-dec: views van vlak na
 # middernacht horen in Global Charts vooral nog bij de vorige dag. Alle
 # dagtotalen vanaf 24 augustus zijn op deze grens herberekend.
@@ -562,7 +562,7 @@ def save_snapshot(videos, official_total):
     today      = now_utc.astimezone(DAY_BOUNDARY_TZ).strftime("%Y-%m-%d")  # matcht (naar schatting) charts.youtube.com se daggrens
     curr_views = {v["id"]: v["views"] for v in counted}
 
-    # Dag-baseline: reset elke dag op de daggrens (02:00 UTC-8), geschat via interpolatie.
+    # Dag-baseline: reset elke dag op de daggrens (00:00 UTC-10), geschat via interpolatie.
     if not data["day_baseline"] or data["day_baseline"].get("date") != today:
         old_baseline = data["day_baseline"]
         new_baseline = estimate_midnight_baseline(counted, data.get("last_snapshot"), today, now_utc)
