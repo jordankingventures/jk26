@@ -2025,9 +2025,10 @@ function renderWeekForecastChart() {
 
   // Per dag staan de twee ranges als balken strak tegen elkaar: links eigen x
   // UCG, rechts eigen + vast verschil. Gecombineerd (streepje) en officieel
-  // (ruitje) liggen daar overheen. Cijfers: links UCG en gecombineerd, rechts
-  // vast verschil en officieel.
+  // (ruitje) liggen daar overheen. Cijfers: links UCG, rechts vast verschil en
+  // officieel.
   const BW = 10; // breedte van elke balk
+  const OFFICIAL = '#22d3ee';
   const bar = (x0, r, color) => {
     const yLo = yOf(r.lo), yHi = yOf(r.hi);
     const line = (y) => `<line x1="${x0.toFixed(1)}" x2="${(x0 + BW).toFixed(1)}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${color}" stroke-width="2"/>`;
@@ -2067,12 +2068,11 @@ function renderWeekForecastChart() {
     if (d.blend) {
       const y = yOf(d.blend.mid);
       g += `<line x1="${(x - 11).toFixed(1)}" x2="${(x + 11).toFixed(1)}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--text)" stroke-width="2.5"/>`;
-      left.push({ y, v: d.blend.mid, color: 'var(--text)' });
     }
     if (d.official != null) {
       const y = yOf(d.official);
-      g += `<rect x="${(x - 4).toFixed(1)}" y="${(y - 4).toFixed(1)}" width="8" height="8" transform="rotate(45 ${x.toFixed(1)} ${y.toFixed(1)})" style="fill:var(--green);stroke:var(--bg);stroke-width:1"/>`;
-      right.push({ y, v: d.official, color: 'var(--green)' });
+      g += `<rect x="${(x - 5).toFixed(1)}" y="${(y - 5).toFixed(1)}" width="10" height="10" transform="rotate(45 ${x.toFixed(1)} ${y.toFixed(1)})" style="fill:${OFFICIAL};stroke:var(--bg);stroke-width:1.5"/>`;
+      right.push({ y, v: d.official, color: OFFICIAL });
     }
     return g + sideLabels(x - 14, 'end', left) + sideLabels(x + 14, 'start', right);
   }).join('');
@@ -2088,7 +2088,7 @@ function renderWeekForecastChart() {
       <span><i style="background:#f5a623"></i>eigen counter + vast verschil (laag&ndash;hoog)</span>
       <span><i style="background:var(--accent2)"></i>weekpatroon</span>
       <span><i style="background:var(--text);border-radius:1px;height:3px;vertical-align:2px"></i>gecombineerd (70/30)</span>
-      <span><i style="background:var(--green);border-radius:2px"></i>officieel (Global Charts)</span>
+      <span><i style="background:${OFFICIAL};border-radius:1px;transform:rotate(45deg)"></i>officieel (Global Charts)</span>
     </div>
     <div class="wf-scroll"><svg class="ucg-svg" id="wf-svg" style="width:${W}px" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${grid}${marks}${xAxis}</svg></div>
     <div class="ucg-tip" id="wf-tip"></div>
