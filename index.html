@@ -447,13 +447,13 @@
     <details>
       <summary>2. Eigen counter: hoe de data binnenkomt</summary>
       <ul>
-        <li><b>Schema:</b> elke 2 uur, op de even UTC-uren (cron-job.org, tijdzone UTC), een GitHub Action per artiest. De Kalshi-prijzen worden elke 5 minuten opgehaald. De tijden in de app staan in vaste UTC-8.</li>
+        <li><b>Schema:</b> elke 2 uur, op de even UTC-uren (cron-job.org, tijdzone UTC), een GitHub Action per artiest. De Kalshi-prijzen worden elke 5 minuten opgehaald. De tijden in de app staan in vaste UTC-8; een dag loopt van 02:00 tot 02:00.</li>
         <li><b>Bron:</b> de YouTube Data API. Dagquotum 10.000 units voor alle artiesten samen; er wordt ongeveer 7.000&ndash;9.000 gebruikt, dus weinig marge.</li>
         <li><b>Wat telt:</b> alle video's van beide kanalen. <b>Shorts (&le; 60 sec) en actieve livestreams tellen niet mee</b> (zij zijn wel zichtbaar in de videolijst).</li>
         <li><b>Nieuwe video's:</b> elke run controleert de 50 nieuwste uploads; 1&times; per dag wordt de hele catalogus ververst. Een nieuwe video start op zijn huidige stand (baseline): alleen groei daarna telt als groei.</li>
         <li><b>Bekende video's blijven gevolgd.</b> YouTube laat soms video's uit de uploads-playlist van een Topic-kanaal verdwijnen (3&ndash;5 nov 2026: honderden per artiest) terwijl ze blijven bestaan. De tracker volgt een bekend video-ID daarom door, en laat het pas los als YouTube het 3 dagen achter elkaar niet meer teruggeeft (verwijderd/priv&eacute;). Ontbreekt de uploads-playlist van een kanaal (sinds nov 2026 bij alle Topic-kanalen), dan zoekt de tracker 1&times; per dag naar nieuwe uploads, plus tot 3&times; extra gedurende 6 uur nadat het hoofdkanaal een nieuwe video van meer dan 60 sec krijgt (zodat de eerste uren van een nieuwe Topic-track wel meetellen).</li>
         <li><b>Tijdelijke API-fouten</b> (time-out, 5xx) krijgen 3 pogingen, zodat &eacute;&eacute;n hapering geen meting kost.</li>
-        <li><b>Daggrens:</b> 00:00 vaste UTC-8 (geen zomertijd). Het exacte middernachttotaal wordt lineair ge&iuml;nterpoleerd tussen de metingen eromheen. De afgesloten dag krijgt zijn definitieve dagtotaal op de laatste logregel.</li>
+        <li><b>Daggrens:</b> 02:00 vaste UTC-8 (geen zomertijd), dus 11:00 Nederlandse wintertijd. Views van vlak na middernacht tellen in Global Charts vooral nog bij de vorige dag. Het totaal op de daggrens wordt lineair ge&iuml;nterpoleerd tussen de metingen eromheen. De afgesloten dag krijgt zijn definitieve dagtotaal op de laatste logregel.</li>
         <li><b>Geschiedenis:</b> per artiest ~450 metingen (ruim 5 weken bij 2-uurlijks). Daarnaast een klein statusbestand per artiest met de meettijdstippen.</li>
       </ul>
     </details>
@@ -601,7 +601,7 @@
           <option value="views-desc">Meeste views</option>
           <option value="views-asc">Minste views</option>
           <option value="delta-desc">Meeste groei dit uur</option>
-          <option value="delta-day-desc">Meeste groei vandaag (UTC-8)</option>
+          <option value="delta-day-desc">Meeste groei vandaag (vanaf 02:00)</option>
           <option value="date-desc">Nieuwste eerst</option>
           <option value="title-asc">Titel A–Z</option>
         </select>
@@ -617,7 +617,7 @@
             <th>Titel</th>
             <th onclick="setSortAndRender('views-desc')">Views</th>
             <th onclick="setSortAndRender('delta-desc')">+/− dit uur</th>
-            <th onclick="setSortAndRender('delta-day-desc')">+/− vandaag (UTC-8)</th>
+            <th onclick="setSortAndRender('delta-day-desc')">+/− vandaag (vanaf 02:00)</th>
           </tr>
         </thead>
         <tbody id="video-tbody">
@@ -631,7 +631,7 @@
 <div id="prediction-view" style="display:none">
   <details class="log-wrap" open>
     <summary class="log-header">
-      <h2>Deze week (maandag t/m vandaag, UTC-8)</h2>
+      <h2>Deze week (maandag t/m vandaag, dag = 02:00–02:00 UTC-8)</h2>
     </summary>
     <div class="pred-checks">
       <label><input type="checkbox" id="pred-fixed" autocomplete="off" onchange="onPredModeChange()"> Vaste waarde i.p.v. factor</label>
@@ -710,13 +710,14 @@
 
 <script>
 const fmt = (n) => Number(n).toLocaleString('nl-NL');
-// Vaste daggrens UTC-8 (zie fetch_views.py -- DAY_BOUNDARY_TZ -- voor de
+// Een dag loopt van 02:00 tot 02:00 UTC-8 (zie fetch_views.py -- DAY_BOUNDARY_TZ -- voor de
 // analyse hierachter). Dagtotalen worden hieronder client-side herberekend
 // uit de ruwe pub_total-reeks op deze grens (zie computeDayInfo), zodat ook
 // dagen van vóór de omschakeling (31 augustus 2026, toen de backend nog
 // Pacific Time gebruikte) hier consistent op UTC-8 getoond worden i.p.v. op
 // de PT-cijfers waarmee ze destijds zijn opgeslagen.
-const DAY_TZ = 'Etc/GMT+8';
+const DAY_TZ = 'Etc/GMT+10';   // alleen voor "welke dag is dit" (= UTC-8 min 2 uur)
+const CLOCK_TZ = 'Etc/GMT+8';  // getoonde kloktijden blijven UTC-8
 
 // Intl-datumformattering (toLocaleDateString/toLocaleTimeString met timeZone)
 // is relatief traag (~20-30 microseconden per aanroep) en werd voor dezelfde
@@ -736,11 +737,11 @@ function memoized(fn) {
 const ptDateKey    = memoized((ts) => new Date(ts).toLocaleDateString('en-CA', { timeZone: DAY_TZ })); // YYYY-MM-DD, sorteerbaar
 const ptDateLabel  = memoized((ts) => new Date(ts).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: DAY_TZ }));
 const ptShortLabel = memoized((ts) => new Date(ts).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', timeZone: DAY_TZ }));
-const ptTimeLabel  = memoized((ts) => new Date(ts).toLocaleTimeString('nl-NL', { hour:'2-digit', minute:'2-digit', timeZone: DAY_TZ }));
-const pubDateLabel = memoized((publishedAt) => new Date(publishedAt).toLocaleDateString('nl-NL', { year:'numeric', month:'short', day:'numeric', timeZone: DAY_TZ }));
+const ptTimeLabel  = memoized((ts) => new Date(ts).toLocaleTimeString('nl-NL', { hour:'2-digit', minute:'2-digit', timeZone: CLOCK_TZ }));
+const pubDateLabel = memoized((publishedAt) => new Date(publishedAt).toLocaleDateString('nl-NL', { year:'numeric', month:'short', day:'numeric', timeZone: CLOCK_TZ }));
 const todayKeyNow  = () => new Date().toLocaleDateString('en-CA', { timeZone: DAY_TZ }); // "vandaag" verandert, dus bewust NIET memoized
 
-// ---- Dagtotalen client-side herberekenen op de vaste UTC-8-grens ----
+// ---- Dagtotalen client-side herberekenen op de daggrens (02:00 UTC-8) ----
 // Wordt gebruikt door zowel het Refresh log als de Voorspelling-tab, zodat
 // er maar één plek is met deze (nogal precieze) interpolatie- en
 // catalogus-sprong-bescherming -- zie renderLog() voor de volledige uitleg.
@@ -768,7 +769,7 @@ function computeDayInfo(log) {
   const dayInfo = {};
   for (const key of new Set(log.map(e => ptDateKey(e.ts)))) {
     const [y, m, d] = key.split('-').map(Number);
-    const startMs = Date.UTC(y, m - 1, d) + 8 * 3600 * 1000; // 00:00 UTC-8
+    const startMs = Date.UTC(y, m - 1, d) + 10 * 3600 * 1000; // 02:00 UTC-8
     const endMs   = startMs + 24 * 3600 * 1000;
     const lastMs  = pts[pts.length - 1].ms;
     const dayOver = endMs <= lastMs; // hebben we uberhaupt al metingen voorbij deze dag se eigen einde?
@@ -991,7 +992,7 @@ function renderLog() {
   // De backend sloeg vóór 31 augustus 2026 final_day_total/views_today nog
   // op basis van Pacific Time op. In plaats van die (deels PT-, deels
   // UTC-8-gebaseerde) velden te tonen, interpoleren we hier zelf de
-  // cumulatieve pub_total-reeks op elke UTC-8-middernacht -- exact dezelfde
+  // cumulatieve pub_total-reeks op elke daggrens (02:00 UTC-8) -- exact dezelfde
   // aanpak als fetch_views.py's eigen middernacht-interpolatie, maar dan
   // uniform toegepast op het hele log, ook met terugwerkende kracht.
   const { dayInfo, dayTotalFor, viewsTodayFor } = computeDayInfo(log);
@@ -1052,11 +1053,11 @@ function renderLog() {
     if (baseTotal === null) return '';
     const title = interpolated
       ? (gapMinutes != null
-          ? `Geïnterpoleerd tussen de laatste meting vóór en de eerste ná middernacht (meetgat ${gapMinutes} min)`
-          : 'Geïnterpoleerd op de UTC-8-daggrens uit de omliggende metingen')
+          ? `Geïnterpoleerd tussen de laatste meting vóór en de eerste ná 02:00 (meetgat ${gapMinutes} min)`
+          : 'Geïnterpoleerd op de daggrens (02:00) uit de omliggende metingen')
       : 'Teruggerekend uit de eerst gemeten waarde van die dag (geen interpolatie beschikbaar)';
     return `<tr class="midnight-row" title="${title}">
-      <td>00:00 <span class="est-tag">geschat</span></td>
+      <td>02:00 <span class="est-tag">geschat</span></td>
       <td>—</td>
       <td>${fmt(baseTotal)}</td>
       <td>${videoCount ?? '—'}</td>
@@ -1231,7 +1232,7 @@ function renderLog() {
       <th>Officieel totaal</th>
       <th>Som publieke video's</th>
       <th>Aantal video's</th>
-      <th>Views vandaag (UTC-8)</th>
+      <th>Views vandaag (vanaf 02:00)</th>
       <th>+/− vorige meting</th>
     </tr></thead>
     <tbody>${rows}</tbody>
@@ -1661,7 +1662,7 @@ function renderPredictionDays() {
     ? [`Laag${band ? th(mil(band.lo)) : ''}`, `Incl. vast${th(mil(fixedValue))}`, `Hoog${band ? th(mil(band.hi)) : ''}`]
     : [`Min UCG${minFactor != null ? th(minFactor.toFixed(2)) : ''}`, `Incl. UCG${th(factor.toFixed(2))}`, `Max UCG${maxFactor != null ? th(maxFactor.toFixed(2)) : ''}`];
   daysEl.innerHTML = `<table class="log-table">
-    <thead><tr><th>Dag (UTC-8)</th><th>${corrected ? 'Gecorrigeerd' : 'Eigen counter'}</th>${heads.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+    <thead><tr><th>Dag (vanaf 02:00)</th><th>${corrected ? 'Gecorrigeerd' : 'Eigen counter'}</th>${heads.map(h => `<th>${h}</th>`).join('')}</tr></thead>
     <tbody>${rows}</tbody>
   </table>${missing ? '<div class="log-empty">Let op: voor één of meer dagen was geen betrouwbaar dagtotaal beschikbaar.</div>' : ''}${fixedMode && !band ? '<div class="log-empty">Nog te weinig historie voor een vaste waarde.</div>' : ''}`;
 }
@@ -2422,7 +2423,7 @@ function renderUcgChart() {
 // dit beter dan een factor), verstoorde dagen niet. Teruggerekend (sept-dec
 // 2026, 16 artiesten) t.o.v. de factor: gewone dagen 1,86% tegen 1,75%, rond
 // een release 2,3% tegen 5,0%, alle dagen 1,95% tegen 2,34%.
-const DIFF_FROM = '2026-09-01'; // sinds de daggrens van UTC-8
+const DIFF_FROM = '2026-08-24'; // eerste dag die op de daggrens van 02:00 herberekend kon worden
 function diffBand(dateKey, points) {
   const d = points.filter(p => p.date < dateKey).slice(-UCG_ROLLING_WINDOW_DAYS).map(p => p.global_charts - p.own_counter);
   if (d.length < UCG_ROLLING_WINDOW_DAYS) return null;
@@ -2512,11 +2513,11 @@ function renderDiffMethod() {
   // ---- kerncijfers ----
   const mape = (list, key) => list.reduce((a, p) => a + Math.abs(p[key]), 0) / list.length;
   const inside = tested.filter(p => p.diff >= p.band.lo && p.diff <= p.band.hi).length / tested.length;
-  const acc = `<div class="ucg-line"><span data-tooltip="Gemiddelde afwijking van de middenwaarde t.o.v. Global Charts (alle dagen sinds september, incl. release). Tussen haakjes: de huidige factor-methode.">🎯 Afwijking</span>
+  const acc = `<div class="ucg-line"><span data-tooltip="Gemiddelde afwijking van de middenwaarde t.o.v. Global Charts (alle dagen sinds eind augustus, incl. release). Tussen haakjes: de huidige factor-methode.">🎯 Afwijking</span>
       <b>${pct(mape(tested, 'err'))}</b> <span class="neu">(factor ${pct(mape(tested, 'oldErr'))})</span>
-      · <span data-tooltip="Geen berekend kansinterval: laag en hoog zijn de kleinste en grootste van de laatste 14 verschillen. Dit is hoe vaak het officiële cijfer daar sinds september echt tussen viel.">officieel binnen laag&ndash;hoog <b>${Math.round(inside * 100)}%</b></span></div>`;
+      · <span data-tooltip="Geen berekend kansinterval: laag en hoog zijn de kleinste en grootste van de laatste 14 verschillen. Dit is hoe vaak het officiële cijfer daar sinds eind augustus echt tussen viel.">officieel binnen laag&ndash;hoog <b>${Math.round(inside * 100)}%</b></span></div>`;
 
-  const legend = `<div class="ucg-legend"><span><i style="background:var(--bg);border:1.5px solid var(--muted)"></i>telt niet mee (teller verstoord, of vóór 1 sept)</span></div>`;
+  const legend = `<div class="ucg-legend"><span><i style="background:var(--bg);border:1.5px solid var(--muted)"></i>telt niet mee (teller verstoord)</span></div>`;
   el.innerHTML = `${tiles}${legend}${svg}${acc}<div class="ucg-tip" id="diff-tip"></div>`;
 
   // hover / touch: dichtstbijzijnde dag
@@ -2530,7 +2531,7 @@ function renderDiffMethod() {
     const p = shown[best];
     cross.style.display = 'block';
     cross.setAttribute('x1', xs[best]); cross.setAttribute('x2', xs[best]);
-    const why = p.counted ? (p.release ? ' · rond release' : '') : p.disturbed ? ' · teller verstoord, telt niet mee' : ' · telt niet mee (oudere daggrens)';
+    const why = p.counted ? (p.release ? ' · rond release' : '') : p.disturbed ? ' · teller verstoord, telt niet mee' : ' · telt niet mee';
     tip.innerHTML = `<b>${esc(dayName(p.date))}</b>${why}<br>verschil ${plus(p.diff)}`
       + (p.err != null ? `<br>afwijking voorspelling ${sPct(p.err)}` : '');
     tip.style.display = 'block';
@@ -2980,7 +2981,7 @@ const ROLL_BAD = 0.20;      // laatste 4 uur: rood
 const ROLL_DAY_WARN = 0.07; // dag tot nu (vanaf 8 uur meten): oranje
 const ROLL_MIN_ARTISTS = 7;
 
-const rollPtDay = slot => new Date(slot * 60000 - 8 * 3600000 - 60000).toISOString().slice(0, 10);
+const rollPtDay = slot => new Date(slot * 60000 - 10 * 3600000 - 60000).toISOString().slice(0, 10);
 const rollPct = v => v == null ? '—' : `${v >= 0 ? '+' : '−'}${Math.abs(v * 100).toFixed(0)}%`;
 const rollCls = v => v == null ? '' : Math.abs(v) >= ROLL_BAD ? 'bad' : Math.abs(v) >= ROLL_WARN ? 'warn' : '';
 const rollDayCls = v => v != null && Math.abs(v) >= ROLL_DAY_WARN ? 'warn' : '';
@@ -3012,7 +3013,7 @@ function rollPlatform(all, slots) {
 
 const rollLast4 = slot => [slot - 120, slot];
 const rollDaySlots = (day, upTo) => {
-  const first = Date.parse(day + 'T10:00:00Z') / 60000;
+  const first = Date.parse(day + 'T12:00:00Z') / 60000; // eindtijd eerste blok: 04:00 UTC-8
   return Array.from({ length: 12 }, (_, i) => first + i * 120).filter(s => s <= upTo);
 };
 
@@ -3040,7 +3041,7 @@ const glitchText = g => {
 };
 
 // ---- Health Check: teller per 2 uur, verwacht vs. werkelijk ----
-let hcDay = null;        // gekozen UTC-8-dag (null = nieuwste)
+let hcDay = null;        // gekozen dag (null = nieuwste)
 let hcMapOpen = true;
 const HC_ACTUAL = '#7c5cfc', HC_EXPECT = '#a9a9c8', HC_BAND7 = '#1baf7a';
 const hcHour = slot => { const h = new Date(slot * 60000 - 8 * 3600000).getUTCHours(); return h === 0 ? 24 : h; };
@@ -3141,7 +3142,8 @@ function hcHeatmap(own, all, days, selected) {
   // Bewust zonder kleurschaal: alleen afwijkende blokken krijgen een getal, en
   // kleur is er uitsluitend voor dagen met een tellerstoring.
   const num = v => `${v > 0 ? '+' : '−'}${Math.abs(v * 100).toFixed(0)}%`;
-  const head = Array.from({ length: 12 }, (_, k) => `<th>${String((k + 1) * 2).padStart(2, '0')}</th>`).join('');
+  // kolomkop = eindtijd van het blok (UTC-8): 04, 06, ... 24, 02
+  const head = Array.from({ length: 12 }, (_, k) => `<th>${String(((k + 2) * 2) % 24 || 24).padStart(2, '0')}</th>`).join('');
   const rows = days.map(d => {
     const slots = rollDaySlots(d, Infinity);
     const total = rollPlatform(all, slots.filter(s => own.get(s)?.actual != null));
@@ -3187,7 +3189,7 @@ function dataHealth(key) {
   diffs.sort((a, b) => a - b);
   const med = diffs.length ? diffs[Math.floor(diffs.length / 2)] : 120 * 60000;
   const expected = Math.min(180 * 60000, Math.max(30 * 60000, med));
-  const weekStart = new Date(mondayKeyOf(todayKeyNow()) + 'T08:00:00Z').getTime(); // maandag 00:00 UTC-8
+  const weekStart = new Date(mondayKeyOf(todayKeyNow()) + 'T10:00:00Z').getTime(); // maandag 02:00 UTC-8
   const before = pts.filter(t => t < weekStart).pop();
   const seq = (before != null ? [before] : []).concat(pts.filter(t => t >= weekStart), [now]);
   const gaps = [];

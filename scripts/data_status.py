@@ -38,7 +38,10 @@ def status_path(data_file):
 # duidelijk slechter (4,4% per dag). Goed genoeg om afwijkingen te signaleren,
 # niet om eigen x UCG te vervangen.
 SLOT = timedelta(hours=2)
-PT_OFFSET = timedelta(hours=8)
+# Een dag loopt van 02:00 tot 02:00 UTC-8 = 10:00 tot 10:00 UTC (zie fetch_views.py).
+DAY_START_UTC = 10
+PT_OFFSET = timedelta(hours=DAY_START_UTC)
+FIRST_SLOT = DAY_START_UTC + 2  # eindtijd (UTC) van het eerste blok van een dag
 
 
 def _cumulative(log):
@@ -81,13 +84,13 @@ def _value_at(segments, slot):
 
 
 def _pt_day(slot):
-    """UTC-8-dag waar een blok (aangeduid met zijn eindtijd) in valt."""
+    """Dag (02:00-02:00 UTC-8) waar een blok (aangeduid met zijn eindtijd) in valt."""
     return (slot - PT_OFFSET - timedelta(minutes=1)).date()
 
 
 def rolling_blocks(log, now=None, days=14):
     """[[eindtijd blok (unix-minuten), werkelijk, verwacht, laag, hoog, laag7, hoog7], ...] (None
-    waar onbekend) voor de laatste `days` UTC-8-dagen, inclusief de nog komende
+    waar onbekend) voor de laatste `days` dagen (02:00-02:00 UTC-8), inclusief de nog komende
     blokken van vandaag (alleen een verwachting). laag/hoog = de normale spreiding
     van DEZELFDE weekdag: het laagste en hoogste aandeel van dit blok in de dag
     over de afgelopen 4 weken, x het verwachte dagtotaal. laag7/hoog7 = de 2e en
@@ -137,7 +140,7 @@ def rolling_blocks(log, now=None, days=14):
             vals = []
             for w in range(1, 5):
                 d = day - timedelta(days=7 * w)
-                t = datetime(d.year, d.month, d.day, 10, tzinfo=timezone.utc) + SLOT * j
+                t = datetime(d.year, d.month, d.day, FIRST_SLOT, tzinfo=timezone.utc) + SLOT * j
                 if t in blocks and day_total.get(d):
                     vals.append(blocks[t] / day_total[d])
             if len(vals) < 3:
@@ -156,7 +159,7 @@ def rolling_blocks(log, now=None, days=14):
         if base is None:
             return None
         day = _pt_day(t)
-        first = datetime(day.year, day.month, day.day, 10, tzinfo=timezone.utc)
+        first = datetime(day.year, day.month, day.day, FIRST_SLOT, tzinfo=timezone.utc)
         parts = [expected(first + SLOT * j) for j in range(12)]
         shape = weekday_shape(day)
         if shape is None or any(p is None for p in parts) or base[0] <= 0:
@@ -169,8 +172,8 @@ def rolling_blocks(log, now=None, days=14):
 
     today = (now - PT_OFFSET).date()
     first_day = today - timedelta(days=days - 1)
-    t = datetime(first_day.year, first_day.month, first_day.day, 10, tzinfo=timezone.utc)
-    end = datetime(today.year, today.month, today.day, 8, tzinfo=timezone.utc) + timedelta(days=1)
+    t = datetime(first_day.year, first_day.month, first_day.day, FIRST_SLOT, tzinfo=timezone.utc)
+    end = datetime(today.year, today.month, today.day, DAY_START_UTC, tzinfo=timezone.utc) + timedelta(days=1)
     out = []
     while t <= end:
         actual, exp = blocks.get(t), expected_by_weekday(t)
