@@ -1,7 +1,7 @@
 {
   "series_ticker": "KXYTVIEWSW",
   "monthly_series_ticker": "KXYTVIEWSHIGH",
-  "fetched_at": "2026-12-26T10:31:26Z",
+  "fetched_at": "2026-12-26T10:35:40Z",
   "artists": {
     "ariana": {
       "artist_name": "Ariana Grande",
@@ -31,10 +31,10 @@
           "ticker": "KXYTVIEWSW-ARI26DEC27-18.5M",
           "floor_strike": 18500000,
           "label": "Above 18.5M",
-          "yes_bid": 0.71,
+          "yes_bid": 0.91,
           "yes_ask": 1.0,
           "no_bid": 0.0,
-          "no_ask": 0.29
+          "no_ask": 0.09
         },
         {
           "ticker": "KXYTVIEWSW-ARI26DEC27-19.0M",
@@ -255,10 +255,10 @@
               "ticker": "KXYTVIEWSHIGH-ARI27JAN-23.5M",
               "floor_strike": 23500000,
               "label": "Above 23.5M",
-              "yes_bid": 0.6,
+              "yes_bid": 0.76,
               "yes_ask": 1.0,
               "no_bid": 0.0,
-              "no_ask": 0.4
+              "no_ask": 0.24
             },
             {
               "ticker": "KXYTVIEWSHIGH-ARI27JAN-24.0M",
@@ -947,10 +947,10 @@
           "ticker": "KXYTVIEWSW-DRA26DEC27-12.75M",
           "floor_strike": 12750000,
           "label": "Above 12.75M",
-          "yes_bid": 0.98,
+          "yes_bid": 0.97,
           "yes_ask": 1.0,
           "no_bid": 0.0,
-          "no_ask": 0.02
+          "no_ask": 0.03
         },
         {
           "ticker": "KXYTVIEWSW-DRA26DEC27-13.0M",
@@ -1476,10 +1476,10 @@
               "ticker": "KXYTVIEWSHIGH-FUE27JAN-53.0M",
               "floor_strike": 53000000,
               "label": "Above 53M",
-              "yes_bid": 0.03,
+              "yes_bid": 0.45,
               "yes_ask": 0.97,
               "no_bid": 0.03,
-              "no_ask": 0.97
+              "no_ask": 0.55
             },
             {
               "ticker": "KXYTVIEWSHIGH-FUE27JAN-54.0M",
@@ -1727,10 +1727,10 @@
               "ticker": "KXYTVIEWSHIGH-FUT27JAN-9.5M",
               "floor_strike": 9500000,
               "label": "Above 9.5M",
-              "yes_bid": 0.03,
+              "yes_bid": 0.05,
               "yes_ask": 0.34,
               "no_bid": 0.66,
-              "no_ask": 0.97
+              "no_ask": 0.95
             },
             {
               "ticker": "KXYTVIEWSHIGH-FUT27JAN-10.0M",
@@ -1755,8 +1755,8 @@
               "floor_strike": 11000000,
               "label": "Above 11M",
               "yes_bid": 0.01,
-              "yes_ask": 0.44,
-              "no_bid": 0.56,
+              "yes_ask": 0.42,
+              "no_bid": 0.58,
               "no_ask": 0.99
             }
           ]
@@ -1889,10 +1889,10 @@
           "ticker": "KXYTVIEWSW-JUS26DEC27-18.75M",
           "floor_strike": 18750000,
           "label": "Above 18.75M",
-          "yes_bid": 0.75,
+          "yes_bid": 0.94,
           "yes_ask": 1.0,
           "no_bid": 0.0,
-          "no_ask": 0.25
+          "no_ask": 0.06
         },
         {
           "ticker": "KXYTVIEWSW-JUS26DEC27-19.0M",
@@ -1952,28 +1952,28 @@
           "ticker": "KXYTVIEWSW-JUS26DEC27-20.5M",
           "floor_strike": 20500000,
           "label": "Above 20.5M",
-          "yes_bid": 0.71,
+          "yes_bid": 0.89,
           "yes_ask": 1.0,
           "no_bid": 0.0,
-          "no_ask": 0.29
+          "no_ask": 0.11
         },
         {
           "ticker": "KXYTVIEWSW-JUS26DEC27-20.75M",
           "floor_strike": 20750000,
           "label": "Above 20.75M",
-          "yes_bid": 0.7,
+          "yes_bid": 0.9,
           "yes_ask": 1.0,
           "no_bid": 0.0,
-          "no_ask": 0.3
+          "no_ask": 0.1
         },
         {
           "ticker": "KXYTVIEWSW-JUS26DEC27-21.0M",
           "floor_strike": 21000000,
           "label": "Above 21M",
-          "yes_bid": 0.6,
+          "yes_bid": 0.67,
           "yes_ask": 1.0,
           "no_bid": 0.0,
-          "no_ask": 0.4
+          "no_ask": 0.33
         },
         {
           "ticker": "KXYTVIEWSW-JUS26DEC27-21.25M",
@@ -2465,8 +2465,8 @@
           "floor_strike": 24000000,
           "label": "Above 24M",
           "yes_bid": 0.01,
-          "yes_ask": 0.27,
-          "no_bid": 0.73,
+          "yes_ask": 0.26,
+          "no_bid": 0.74,
           "no_ask": 0.99
         },
         {
@@ -2697,10 +2697,10 @@
           "ticker": "KXYTVIEWSW-KEN26DEC27-6.0M",
           "floor_strike": 6000000,
           "label": "Above 6M",
-          "yes_bid": 0.02,
+          "yes_bid": 0.03,
           "yes_ask": 0.1,
           "no_bid": 0.9,
-          "no_ask": 0.98
+          "no_ask": 0.97
         },
         {
           "ticker": "KXYTVIEWSW-KEN26DEC27-6.5M",
@@ -2958,8 +2958,8 @@
           "floor_strike": 6000000,
           "label": "Above 6M",
           "yes_bid": 0.01,
-          "yes_ask": 0.11,
-          "no_bid": 0.89,
+          "yes_ask": 0.1,
+          "no_bid": 0.9,
           "no_ask": 0.99
         },
         {
@@ -3074,8 +3074,8 @@
               "floor_strike": 6000000,
               "label": "Above 6M",
               "yes_bid": 0.02,
-              "yes_ask": 0.58,
-              "no_bid": 0.42,
+              "yes_ask": 0.56,
+              "no_bid": 0.44,
               "no_ask": 0.98
             },
             {
@@ -3397,8 +3397,8 @@
               "floor_strike": 12000000,
               "label": "Above 12M",
               "yes_bid": 0.02,
-              "yes_ask": 0.68,
-              "no_bid": 0.32,
+              "yes_ask": 0.66,
+              "no_bid": 0.34,
               "no_ask": 0.98
             },
             {
@@ -3720,8 +3720,8 @@
           "floor_strike": 4100000,
           "label": "Above 4.1M",
           "yes_bid": 0.0,
-          "yes_ask": 0.23,
-          "no_bid": 0.77,
+          "yes_ask": 0.05,
+          "no_bid": 0.95,
           "no_ask": 1.0
         },
         {
@@ -3729,8 +3729,8 @@
           "floor_strike": 4200000,
           "label": "Above 4.2M",
           "yes_bid": 0.01,
-          "yes_ask": 0.07,
-          "no_bid": 0.93,
+          "yes_ask": 0.05,
+          "no_bid": 0.95,
           "no_ask": 0.99
         },
         {
@@ -3783,8 +3783,8 @@
           "floor_strike": 4800000,
           "label": "Above 4.8M",
           "yes_bid": 0.0,
-          "yes_ask": 0.12,
-          "no_bid": 0.88,
+          "yes_ask": 0.1,
+          "no_bid": 0.9,
           "no_ask": 1.0
         },
         {
@@ -3792,18 +3792,18 @@
           "floor_strike": 4900000,
           "label": "Above 4.9M",
           "yes_bid": 0.0,
-          "yes_ask": 0.67,
-          "no_bid": 0.33,
+          "yes_ask": 0.36,
+          "no_bid": 0.64,
           "no_ask": 1.0
         },
         {
           "ticker": "KXYTVIEWSW-TAT26DEC27-5.0M",
           "floor_strike": 5000000,
           "label": "Above 5M",
-          "yes_bid": 0.01,
+          "yes_bid": 0.0,
           "yes_ask": 0.03,
           "no_bid": 0.97,
-          "no_ask": 0.99
+          "no_ask": 1.0
         }
       ],
       "monthly": [
@@ -3845,8 +3845,8 @@
               "floor_strike": 4400000,
               "label": "Above 4.4M",
               "yes_bid": 0.02,
-              "yes_ask": 0.31,
-              "no_bid": 0.69,
+              "yes_ask": 0.28,
+              "no_bid": 0.72,
               "no_ask": 0.98
             },
             {
@@ -4340,8 +4340,8 @@
           "floor_strike": 15100000,
           "label": "Above 15.1M",
           "yes_bid": 0.01,
-          "yes_ask": 0.16,
-          "no_bid": 0.84,
+          "yes_ask": 0.15,
+          "no_bid": 0.85,
           "no_ask": 0.99
         },
         {
@@ -5041,8 +5041,8 @@
           "floor_strike": 24000000,
           "label": "Above 24M",
           "yes_bid": 0.01,
-          "yes_ask": 0.52,
-          "no_bid": 0.48,
+          "yes_ask": 0.47,
+          "no_bid": 0.53,
           "no_ask": 0.99
         },
         {
@@ -5317,10 +5317,10 @@
               "ticker": "KXYTVIEWSHIGH-YE27JAN-6.0M",
               "floor_strike": 6000000,
               "label": "Above 6M",
-              "yes_bid": 0.02,
-              "yes_ask": 0.49,
-              "no_bid": 0.51,
-              "no_ask": 0.98
+              "yes_bid": 0.01,
+              "yes_ask": 0.44,
+              "no_bid": 0.56,
+              "no_ask": 0.99
             },
             {
               "ticker": "KXYTVIEWSHIGH-YE27JAN-6.5M",
@@ -5497,10 +5497,10 @@
           "ticker": "KXYTVIEWSW-YOU26DEC27-12.0M",
           "floor_strike": 12000000,
           "label": "Above 12M",
-          "yes_bid": 0.0,
+          "yes_bid": 0.01,
           "yes_ask": 0.03,
           "no_bid": 0.97,
-          "no_ask": 1.0
+          "no_ask": 0.99
         }
       ],
       "monthly": [
