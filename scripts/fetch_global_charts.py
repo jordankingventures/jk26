@@ -243,6 +243,7 @@ def merge_artist(analysis, key, info, gc_by_date, fresh_from=None):
     points = sorted(points_by_date.values(), key=lambda p: p["date"])
     factors = [p["factor"] for p in points]
     analysis["ucg_factor"][key] = {
+        **analysis["ucg_factor"].get(key, {}),  # overige velden (bv. points_old_boundary) behouden
         "points": points,
         "min": min(factors) if factors else None,
         "max": max(factors) if factors else None,
