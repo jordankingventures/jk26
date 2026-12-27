@@ -3,12 +3,9 @@ name: Vessel Traffic
 # Staat los van de YouTube-teller: draait alleen vessel/update.py en commit alleen
 # vessel/state.json, vessel/data.json en vessel/map.json.
 on:
-  # Voor cron-job.org, net als de andere workflows.
+  # Alleen handmatig/via API te starten: cron-job.org start deze workflow elk uur.
+  # Een overgeslagen run is geen probleem: het script haalt tot 3 uur terug in.
   workflow_dispatch:
-  # Elk uur. Een vertraagde of overgeslagen run is geen probleem: het script haalt
-  # tot 3 uur terug in.
-  schedule:
-    - cron: "23 * * * *"
 
 permissions:
   contents: write

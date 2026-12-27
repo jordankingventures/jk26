@@ -12,8 +12,7 @@ cijfers van IMF PortWatch, waarop Kalshi afrekent. Er zit bewust geen voorspelli
 - Workflow: `.github/workflows/vessel_traffic.yml`, elk uur. Valt er een run uit, dan haalt
   de volgende tot 3 uur terug in. Gemiste runs staan in het workflow-log op de pagina.
 
-Slaat GitHub vaak runs over, maak dan in cron-job.org een taak voor `vessel_traffic.yml`,
-zoals bij de andere workflows. Beide tegelijk mag; er draait er nooit meer dan één.
+De workflow heeft geen eigen schema: cron-job.org start hem, zoals bij de andere workflows.
 
 Suez, Hormuz en Bab el-Mandeb worden niet live geteld: daar is te weinig AIS-ontvangst.
 
