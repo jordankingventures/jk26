@@ -1,0 +1,65 @@
+name: Vessel Traffic (Straat van Malakka)
+
+# Staat los van de YouTube-teller: draait alleen vessel/update.py en commit alleen
+# vessel/state.json en vessel/data.json.
+on:
+  # Voor cron-job.org, net als de andere workflows.
+  workflow_dispatch:
+  # Elk uur. Een vertraagde of overgeslagen run is geen probleem: het script haalt
+  # tot 3 uur terug in.
+  schedule:
+    - cron: "23 * * * *"
+
+permissions:
+  contents: write
+
+# Nooit twee metingen tegelijk (ze schrijven naar hetzelfde bestand).
+concurrency:
+  group: vessel-traffic
+  cancel-in-progress: false
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Run vessel script
+        env:
+          # Optioneel; het script werkt ook zonder.
+          OPENWATERS_TOKEN: ${{ secrets.OPENWATERS_TOKEN }}
+          VESSEL_USER_AGENT: ${{ secrets.VESSEL_USER_AGENT }}
+        run: python3 vessel/update.py
+
+      - name: Commit & push data
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add vessel/state.json vessel/data.json
+          if git diff --staged --quiet; then
+            echo "Geen wijzigingen om te committen"
+            exit 0
+          fi
+          git commit -m "Update vessel traffic $(date -u '+%Y-%m-%d %H:%M') UTC"
+
+          # Zelfde retry/rebase-aanpak als de andere fetch-workflows.
+          for i in $(seq 1 20); do
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Push mislukt (poging $i/20) -- rebasen en opnieuw proberen..."
+            git fetch origin main
+            if git rebase origin/main; then
+              sleep $((RANDOM % 12 + 3))
+              continue
+            fi
+            git rebase --abort
+            echo "Rebase-conflict -- eigen update overgeslagen."
+            exit 0
+          done
+          echo "::error::Kon na 20 pogingen niet pushen naar main"
+          exit 1
