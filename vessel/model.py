@@ -1,54 +1,34 @@
 """Rekenkern: tellijn-geometrie en de weekraming. Geen netwerk, geen database."""
 import math
+import random
 import statistics as st
-from datetime import date, timedelta
+from datetime import timedelta
 
-# Meetpunt dat IMF PortWatch zelf voor "Malacca Strait" (chokepoint5) opgeeft.
-PW_POINT = [1.516954817, 102.6651061]
-# Daar is geen AIS-ontvangst. Onze lijn ligt 38 zeemijl noordwestelijker, midden in het
-# stuk (circa 65 tot 12 zeemijl voor het PortWatch-punt) waar schepen wel hoorbaar zijn.
-GATE_LAT, GATE_LON = 1.907, 102.166
-AXIS_DEG = 128.0  # vaarrichting richting Singapore
-MAX_OFFSET_NM = 40.0
 MAX_GAP_S = 12 * 3600
 MAX_KNOTS = 40.0
 
 
-def project(lat, lon):
-    """(afstand langs de vaarroute, afstand dwars erop) t.o.v. de tellijn, in zeemijl.
-
-    Positief = Singapore-kant, negatief = Klang-kant.
-    """
-    x = (lon - GATE_LON) * 60 * math.cos(math.radians(GATE_LAT))
-    y = (lat - GATE_LAT) * 60
-    a = math.radians(AXIS_DEG)
+def project(lat, lon, gate):
+    """(afstand langs de vaarroute, afstand dwars erop) t.o.v. de tellijn, in zeemijl."""
+    x = (lon - gate[1]) * 60 * math.cos(math.radians(gate[0]))
+    y = (lat - gate[0]) * 60
+    a = math.radians(gate[2])
     return x * math.sin(a) + y * math.cos(a), x * math.cos(a) - y * math.sin(a)
 
 
-def gate_line(half_nm=22):
-    """Eindpunten van de tellijn als [lat, lon], voor op de kaart."""
-    a = math.radians(AXIS_DEG)
-    out = []
-    for h in (-half_nm, half_nm):
-        x, y = h * math.cos(a), -h * math.sin(a)
-        out.append([GATE_LAT + y / 60,
-                    GATE_LON + x / 60 / math.cos(math.radians(GATE_LAT))])
-    return out
-
-
-def find_crossing(p, q):
+def find_crossing(p, q, gate):
     """Passage tussen twee posities (t, lat, lon), of None. Geeft (tijd, 'E'|'W')."""
     dt = q[0] - p[0]
     if dt <= 0 or dt > MAX_GAP_S:
         return None
-    s0, o0 = project(p[1], p[2])
-    s1, o1 = project(q[1], q[2])
+    s0, o0 = project(p[1], p[2], gate)
+    s1, o1 = project(q[1], q[2], gate)
     if (s0 < 0) == (s1 < 0):
         return None
     if math.hypot(s1 - s0, o1 - o0) / (dt / 3600) > MAX_KNOTS:
         return None  # GPS-sprong of dubbel gebruikt MMSI
     f = -s0 / (s1 - s0)
-    if abs(o0 + f * (o1 - o0)) > MAX_OFFSET_NM:
+    if abs(o0 + f * (o1 - o0)) > gate[3]:
         return None
     return p[0] + f * dt, "E" if s1 > s0 else "W"
 
@@ -57,47 +37,75 @@ def monday(d):
     return d - timedelta(days=d.weekday())
 
 
-def history_params(pw):
-    """Niveau en spreiding uit de PortWatch-historie. pw: {date: totaal}."""
+def history_params(pw, weeks=13):
+    """Niveau en spreiding uit de PortWatch-historie. pw: {date: totaal}, aaneengesloten.
+
+    Probeert enkele middelingsperiodes en kiest die de laatste weken het best voorspelde.
+    """
     last = max(pw)
-    base = st.mean(v for d, v in pw.items() if d > last - timedelta(days=56))
-    weeks = {}
-    for d, v in pw.items():
-        if d > last - timedelta(days=371):
-            weeks.setdefault(monday(d), []).append(v)
-    weeks = {k: v for k, v in weeks.items() if len(v) == 7}
-    sd_day = math.sqrt(st.mean(st.variance(v) for v in weeks.values()))
-    # Hoe ver zat 'gemiddelde van de laatste 56 bekende dagen' er per week naast?
-    errs = []
-    for m, v in weeks.items():
-        known = [pw[m - timedelta(days=i)] for i in range(8, 64)
-                 if m - timedelta(days=i) in pw]
-        if len(known) == 56:
-            errs.append(sum(v) - 7 * st.mean(known))
-    rmse = math.sqrt(st.mean(e * e for e in errs)) if errs else 80.0
-    sd_level = math.sqrt(max(4.0, (rmse ** 2 - 7 * sd_day ** 2) / 49))
-    return {"base": base, "sd_day": sd_day, "sd_level": sd_level,
-            "week_rmse": rmse, "weeks_tested": len(errs)}
+    best = None
+    ends = [last - timedelta(days=6 + 7 * i) for i in range(weeks)]
+    totals = {m: [pw[m + timedelta(days=j)] for j in range(7)] for m in ends}
+    for window in (14, 28, 56):
+        errs = [sum(totals[m]) - 7 * st.mean(pw[m - timedelta(days=j)]
+                                             for j in range(8, 8 + window)) for m in ends]
+        rmse = math.sqrt(st.mean(e * e for e in errs))
+        if best is None or rmse < best[0]:
+            best = (rmse, window)
+    rmse, window = best
+    sd_day = max(0.5, math.sqrt(st.mean(st.variance(v) for v in totals.values())))
+    return {"base": st.mean(pw[last - timedelta(days=j)] for j in range(window)),
+            "sd_day": sd_day, "week_rmse": rmse, "window": window,
+            "sd_level": math.sqrt(max(0.05, (rmse ** 2 - 7 * sd_day ** 2) / 49))}
+
+
+def simulate_peak(days, hist, n=20000):
+    """Kansen op de hoogste dag, met tellingen als Poisson-gamma. days: [int|None].
+
+    Geeft (hoogste dagwaarde per simulatie, aandeel per dag als hoogste; gelijk = gedeeld).
+    """
+    rng = random.Random(7)
+    base, extra = hist["base"], max(1e-6, hist["sd_day"] ** 2 - hist["base"])
+    peaks, share = [], [0.0] * len(days)
+    for _ in range(n):
+        mu = max(0.05, rng.gauss(base, hist["sd_level"]))
+        v = [d if d is not None else _poisson(rng, rng.gammavariate(mu * mu / extra, extra / mu))
+             for d in days]
+        top = max(v)
+        peaks.append(top)
+        ties = v.count(top)
+        for i, x in enumerate(v):
+            if x == top:
+                share[i] += 1 / ties
+    return peaks, [s / n for s in share]
+
+
+def _poisson(rng, lam):
+    limit, k, p = math.exp(-min(lam, 700)), 0, rng.random()
+    while p > limit:
+        k += 1
+        p *= rng.random()
+    return k
 
 
 # Zonder ijking weten we niet hoeveel PortWatch-schepen één AIS-telling waard is.
-RATIO_PRIOR, RATIO_PRIOR_SD = 1.0, 0.15
-NOISE_PRIOR, NOISE_PRIOR_N = 15.0, 5
+RATIO_PRIOR, RATIO_PRIOR_SD = 1.0, 0.5
+NOISE_PRIOR_N = 5
 
 
-def calibrate(pairs):
+def calibrate(pairs, noise_prior=15.0):
     """IJkfactor uit dagen waarop we zowel een volledige AIS-telling als PortWatch hebben.
 
     pairs: [(ais, portwatch)]. Geeft factor, onzekerheid en ruis per dag.
     """
     if not pairs:
         return {"ratio": RATIO_PRIOR, "ratio_sd": RATIO_PRIOR_SD,
-                "noise": NOISE_PRIOR, "days": 0}
+                "noise": noise_prior, "days": 0}
     sxx = sum(a * a for a, _ in pairs)
     raw = sum(a * b for a, b in pairs) / sxx if sxx else RATIO_PRIOR
     ss = sum((b - raw * a) ** 2 for a, b in pairs)
     n = len(pairs)
-    noise = math.sqrt((ss + NOISE_PRIOR_N * NOISE_PRIOR ** 2) / (n + NOISE_PRIOR_N))
+    noise = math.sqrt((ss + NOISE_PRIOR_N * noise_prior ** 2) / (n + NOISE_PRIOR_N))
     prec = 1 / RATIO_PRIOR_SD ** 2 + sxx / noise ** 2
     ratio = (RATIO_PRIOR / RATIO_PRIOR_SD ** 2 + raw * sxx / noise ** 2) / prec
     return {"ratio": ratio, "ratio_sd": math.sqrt(1 / prec), "noise": noise, "days": n}
@@ -151,7 +159,7 @@ def forecast(days, hist, cal, strikes=()):
         return sum(w * (1 - _phi((x - m) / s)) for w, m, s in comps) / tot
 
     def quantile(p):
-        lo, hi = 0.0, 5000.0
+        lo, hi = 0.0, 20000.0
         for _ in range(40):
             mid = (lo + hi) / 2
             lo, hi = (mid, hi) if 1 - above(mid) < p else (lo, mid)

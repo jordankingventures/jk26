@@ -1,4 +1,4 @@
-name: Vessel Traffic (Straat van Malakka)
+name: Vessel Traffic
 
 # Staat los van de YouTube-teller: draait alleen vessel/update.py en commit alleen
 # vessel/state.json en vessel/data.json.
@@ -21,7 +21,7 @@ concurrency:
 jobs:
   measure:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v4
