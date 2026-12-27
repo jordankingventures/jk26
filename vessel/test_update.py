@@ -139,17 +139,22 @@ class Compare(unittest.TestCase):
         self.assertEqual((x["n"], x["own"], x["pw"]), (2, 200, 200))
         self.assertEqual(u.deviation([d(5)]), {"n": 0})
 
-    def test_verdict(self):
+    def test_range_and_side(self):
         good = {"n": 7, "low": 0.9, "high": 1.1}
-        self.assertEqual(u.verdict(699, [d(0, 100)] * 7, good), "yes")
-        self.assertEqual(u.verdict(700, [d(0, 100)] * 7, good), "no")
-        self.assertEqual(u.verdict(199, [d(0, 100)] * 2 + [d(0, cover=0)] * 5, {"n": 0}), "yes")
-        self.assertEqual(u.verdict(629, [d(100)] * 7, good), "yes?")
-        self.assertEqual(u.verdict(700, [d(100)] * 7, good), "open")
-        self.assertEqual(u.verdict(771, [d(100)] * 7, good), "no?")
-        self.assertEqual(u.verdict(771, [d(100)] * 6 + [d(10, cover=0.1)], good), "open")
-        self.assertEqual(u.verdict(600, [d(100)] * 7, {"n": 0}), "count")
-        self.assertEqual(u.verdict(700, [d(100)] * 7, {"n": 0}), "open")
+        rng = lambda days, dev=good: u.week_range(days, dev)
+        final = rng([d(0, 100)] * 7)
+        self.assertEqual(final, {"min": 700, "max": 700, "settled": True})
+        self.assertEqual([u.side(k, final) for k in (699, 700)], ["yes", "no"])
+        full = rng([d(100)] * 7)
+        self.assertEqual((full["min"], full["max"]), (630, 771))  # 770,0000001 naar boven
+        self.assertEqual([u.side(k, full) for k in (629, 630, 770, 771)],
+                         ["yes", None, None, "no"])
+        busy = rng([d(100)] * 3 + [d(0, cover=0)] * 4)
+        self.assertEqual((busy["min"], busy["max"], u.side(5000, busy)), (270, None, None))
+        # Niet geijkt: eigen telling geeft geen range, officiële dagen wel een minimum.
+        self.assertIsNone(rng([d(100)] * 7, {"n": 0}))
+        self.assertIsNone(u.side(1, None))
+        self.assertEqual(rng([d(0, 100)] * 2 + [d(50)] * 5, {"n": 0})["min"], 200)
 
     def test_measurements_add_up_to_day_total(self):
         s = fresh()
@@ -167,8 +172,11 @@ class Compare(unittest.TestCase):
         s["days"]["2026-12-28"] = {"E": 5, "W": 4, "cargo": 9, "tanker": 0, "cover": 0.04}
         ms = [{"from": "2026-12-28", "to": "2027-01-03", "close": "x", "strike": 8,
                "yes": 0.9, "no": None}]
-        x = u.summarize(S, s, {date(2026, 12, 27): 200}, ms, NOW)
-        self.assertEqual((x["weeks"][0]["own"], x["weeks"][0]["markets"][0]["is"]), (9, "count"))
+        x = u.summarize(S, s, {date(2026, 12, 29): 200}, ms, NOW)
+        w = x["weeks"][0]
+        self.assertEqual((len(x["weeks"]), len(w["days"]), w["days"][0]["E"]), (1, 7, 5))
+        self.assertEqual((w["days"][1]["pw"], w["range"]["min"], w["markets"][0]["side"]),
+                         (200, 200, "yes"))
 
     def test_market_prices(self):
         m = {"rules_primary": "is above 16 from Dec 21, 2026 to Dec 27, 2026, then",

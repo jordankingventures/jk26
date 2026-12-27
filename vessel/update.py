@@ -6,6 +6,7 @@ Alleen de standaardbibliotheek. Zie vessel/README.md.
 """
 import hashlib
 import json
+import math
 import os
 import re
 import statistics as st
@@ -42,6 +43,7 @@ BUDGET = 25 * 60  # seconden voor alle zeestraten samen
 KEEP_LOG = 200
 KEEP_MAP = 72 * H
 KEEP_MEASUREMENTS = 14  # dagen
+KEEP_WEEKS = 5  # op de pagina
 
 
 def fetch(url, params=None, ais=False):
@@ -335,26 +337,31 @@ def deviation(days):
             "low": round(min(ratios), 4), "high": round(max(ratios), 4)}
 
 
-def verdict(strike, days, dev):
-    """Is 'meer dan strike' al beslist? Geen voorspelling: alleen wat al geteld is.
+def week_range(days, dev):
+    """Waar het weektotaal van PortWatch op uitkomt, uit wat al geteld is. Geen voorspelling.
 
-    yes/no: vast volgens officiële cijfers. yes?/no?: volgens eigen telling, met de grootste
-    dagafwijking tot nu toe als marge. count: geteld boven de grens, maar marge onbekend.
+    Officiële dagen tellen zoals ze zijn, eigen dagen maal de laagste en hoogste verhouding
+    tot PortWatch tot nu toe. Zolang niet alle dagen volledig geteld zijn is er alleen een
+    minimum. None: nog niets om op te baseren.
     """
     official = sum(d["pw"] or 0 for d in days)
-    if official > strike:
-        return "yes"
     if all(d["pw"] is not None for d in days):
-        return "no"
+        return {"min": official, "max": official, "settled": True}
     own = sum(d["E"] + d["W"] for d in days if d["pw"] is None)
     if dev["n"] < MIN_DAYS:
-        return "count" if official + own > strike else "open"
-    if official + own * dev["low"] > strike:
-        return "yes?"
-    if (all(d["pw"] is not None or d["cover"] > FULL for d in days)
-            and official + own * dev["high"] <= strike):
-        return "no?"
-    return "open"
+        return {"min": official, "max": None, "settled": False} if official else None
+    full = all(d["pw"] is not None or d["cover"] > FULL for d in days)
+    return {"min": official + math.floor(own * dev["low"]), "settled": False,
+            "max": official + math.ceil(own * dev["high"]) if full else None}
+
+
+def side(strike, rng):
+    """'yes' of 'no' als 'meer dan strike' buiten de range valt, anders None."""
+    if rng and rng["min"] > strike:
+        return "yes"
+    if rng and rng["max"] is not None and rng["max"] <= strike:
+        return "no"
+    return None
 
 
 def summarize(s, state, pw, markets, now):
@@ -365,26 +372,25 @@ def summarize(s, state, pw, markets, now):
         k = state["days"].get(str(d), empty)
         return {"date": str(d), "E": k["E"], "W": k["W"], "cover": k["cover"], "pw": pw.get(d),
                 "m": state["meas"].get(str(d), [])}
-    every = [day(date.fromisoformat(d)) for d in sorted(state["days"])]
-    dev = deviation(every)
-    this = model.monday(today)
-    spans = {str(this): str(this + timedelta(days=6)), **{m["from"]: m["to"] for m in markets}}
+    counted = [date.fromisoformat(d) for d in sorted(state["days"])]
+    dev = deviation([day(d) for d in counted])
+    # Deze week, weken met een open markt en de laatste weken waarin geteld is.
+    starts = {model.monday(d) for d in [*counted, today]}
+    spans = {str(m): str(m + timedelta(days=6)) for m in sorted(starts)[-KEEP_WEEKS:]}
+    spans.update({m["from"]: m["to"] for m in markets})
     weeks = []
     for a, b in sorted(spans.items()):
         first = date.fromisoformat(a)
         ds = [day(first + timedelta(days=i))
               for i in range((date.fromisoformat(b) - first).days + 1)]
+        rng = week_range(ds, dev)
         ms = [m for m in markets if m["from"] == a]
         weeks.append({"from": a, "to": b, "close": ms[0]["close"] if ms else None,
-                      "own": sum(d["E"] + d["W"] for d in ds),
-                      "cover": round(sum(d["cover"] for d in ds), 2),
-                      "pw": sum(d["pw"] or 0 for d in ds),
-                      "pw_days": sum(d["pw"] is not None for d in ds), "n": len(ds),
+                      "days": ds, "range": rng,
                       "markets": [{"strike": m["strike"], "yes": m["yes"], "no": m["no"],
-                                   "is": verdict(m["strike"], ds, dev)} for m in ms]})
+                                   "side": side(m["strike"], rng)} for m in ms]})
     return {**{k: s[k] for k in ("id", "name", "east", "west", "gate", "box", "cell", "zoom")},
-            "live": True, "line": model.gate_ends(s["gate"]), "dev": dev, "weeks": weeks,
-            "days": every[-35:]}
+            "live": True, "line": model.gate_ends(s["gate"]), "dev": dev, "weeks": weeks}
 
 
 def load(path, default):

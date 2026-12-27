@@ -10,7 +10,7 @@ cijfers van IMF PortWatch, waarop Kalshi afrekent. Er zit bewust geen voorspelli
 - `data.json`: wat de pagina toont; `state.json`: geheugen van de teller. Niet verwijderen,
   want daarin staan de tellingen.
 - Workflow: `.github/workflows/vessel_traffic.yml`, elk uur. Valt er een run uit, dan haalt
-  de volgende tot 3 uur terug in. Gemiste runs staan in het workflow-log op de pagina.
+  de volgende tot 3 uur terug in.
 
 De workflow heeft geen eigen schema: cron-job.org start hem, zoals bij de andere workflows.
 
