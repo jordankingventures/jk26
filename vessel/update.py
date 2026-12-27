@@ -40,6 +40,7 @@ LOOKBACK = 6 * H
 DEDUPE = 48 * H  # PortWatch telt hetzelfde schip pas na 48 uur opnieuw
 AREA_GAP, TRACK_GAP = 3.2, 5.5  # limieten zonder token: 20 gebieden, 12 sporen per minuut
 BUDGET = 25 * 60  # seconden voor alle zeestraten samen
+FORMAT = 2  # ophogen als data.json van vorm verandert, samen met V in index.html
 KEEP_LOG = 200
 KEEP_MAP = 72 * H
 KEEP_MEASUREMENTS = 14  # dagen
@@ -445,7 +446,7 @@ def main():
                    for s in STRAITS]
     entry["sec"] = round(time.time() - now)
     state["log"] = (state["log"] + [entry])[-KEEP_LOG:]
-    data = {"updated": round(time.time()), "straits": straits, "log": state["log"]}
+    data = {"v": FORMAT, "updated": round(time.time()), "straits": straits, "log": state["log"]}
     STATE.write_text(json.dumps(state, separators=(",", ":")) + "\n")
     MAP.write_text(json.dumps(frames, separators=(",", ":")) + "\n")
     DATA.write_text(json.dumps(data, separators=(",", ":")) + "\n")

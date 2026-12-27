@@ -134,6 +134,9 @@ def d(own=0, pw=None, cover=1):
 
 
 class Compare(unittest.TestCase):
+    def test_page_and_data_have_same_format(self):
+        self.assertIn(f"const V={u.FORMAT};", (u.HERE / "index.html").read_text())
+
     def test_deviation_uses_only_full_published_days(self):
         x = u.deviation([d(110, 100), d(90, 100), d(5, 100, 0.1), d(100)])
         self.assertEqual((x["n"], x["own"], x["pw"]), (2, 200, 200))
