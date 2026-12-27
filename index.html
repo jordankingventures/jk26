@@ -493,7 +493,7 @@
       <ul>
         <li><b>Methode 1, eigen counter &times; UCG:</b> voor een afgelopen dag waarvan de eigen counter af is, maar het officiële cijfer er nog niet is.</li>
         <li><b>Methode 2, weekpatroon:</b> weekdagfactoren t.o.v. vrijdag (ma&ndash;do: vrijdag/dag; za/zo: dag/vrijdag), per artiest eigen waarden vanaf 2 schone weken, anders gepoold over alle artiesten. De schatting is het gemiddelde over de <b>laatste 5 dagen</b>, elk omgerekend naar de gevraagde weekdag. Daarbij tellen de officiële dagen mee, en voor de dagen sinds het laatste officiële cijfer eigen counter &times; UCG ("verse ankers").</li>
-        <li><b>Verstoorde dagen:</b> wijkt de teller van alle artiesten samen over een hele dag meer dan 5% af van verwacht (YouTube loopt achter of haalt in), dan telt die dag niet mee in de UCG-factorrange en krijgt hij het label "teller verstoord". Zonder officieel cijfer telt de dag ook niet mee in de voorspelling (geen eigen counter &times; UCG, niet als basis voor het weekpatroon); het weekpatroon schat hem dan. Omdat zo'n dag toch de hoogste kan zijn, geeft de Kalshi-tab voor die week of maand geen NO-signalen zolang het officiële cijfer ontbreekt.</li>
+        <li><b>Verstoorde dagen:</b> wijkt de teller van alle artiesten samen over een hele dag meer dan 5% af van verwacht (YouTube loopt achter of haalt in), dan telt die dag niet mee in de UCG-factorrange en krijgt hij het label "teller verstoord". Zonder officieel cijfer telt de dag ook niet mee in de voorspelling (geen eigen counter &times; UCG, niet als basis voor het weekpatroon); het weekpatroon schat hem dan. Feestdagen met een ander kijkpatroon (Kerst) gelden niet als verstoord. Omdat zo'n dag toch de hoogste kan zijn, geeft de Kalshi-tab voor die week of maand geen NO-signalen zolang het officiële cijfer ontbreekt.</li>
         <li><b>Gecombineerd:</b> voor afgeronde dagen 70% eigen counter &times; UCG + 30% weekpatroon. Voor vandaag en de rest van de week: het weekpatroon. Officiële dagen zijn leidend. De Kalshi-rij "Gecomb." is het hoogste van die waarden.</li>
         <li><b>Nauwkeurigheid (getoetst):</b> ongeveer 1,7% fout op een gewone dag, ~3,5% rond een release, weekmax ~3&ndash;4% midden in de week. Een groot deel van de fout is een schok die alle artiesten op dezelfde dag raakt en niet te voorspellen is.</li>
       </ul>
@@ -1438,6 +1438,8 @@ function releaseExcludedDates(releaseDays) {
 // zie fetch_global_charts.py); voor dagen die nog geen officieel cijfer hebben
 // rekent de pagina hetzelfde live uit de statusbestanden.
 const DISTURBED_DEV = 0.05;
+// Feestdagen ("special_days" in analysis_data.json): ander kijkpatroon, geen tellerfout.
+const specialDays = () => analysisData?.special_days || {};
 function disturbedDays() {
   const out = new Map(Object.entries(analysisData?.disturbed_days || {}));
   const gcDates = Object.values(analysisData?.ucg_factor || {}).map(h => h.points[h.points.length - 1]?.date || '');
@@ -1448,6 +1450,7 @@ function disturbedDays() {
     const dev = rollPlatform(all, rollDaySlots(day, Infinity));
     if (dev != null && Math.abs(dev) > DISTURBED_DEV) out.set(day, dev);
   }
+  for (const day of Object.keys(specialDays())) out.delete(day);
   return out;
 }
 
@@ -3141,6 +3144,7 @@ const rollNl = slot => new Date(slot * 60000).toLocaleString('nl-NL', { weekday:
 // gevallen, dus een aanwijzing). `open` = dag loopt nog, eindstand onbekend.
 const GLITCH_BLOCK = 0.5;
 function rollGlitch(all, day) {
+  if (specialDays()[day]) return null;
   const slots = rollDaySlots(day, Infinity);
   const hits = slots.map(s => ({ s, dev: rollPlatform(all, [s]) })).filter(h => h.dev != null && Math.abs(h.dev) >= GLITCH_BLOCK);
   if (!hits.length) return null;

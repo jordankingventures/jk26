@@ -299,6 +299,9 @@ def update_disturbed_days(analysis):
             disturbed[day] = round(dev, 4)
         else:
             disturbed.pop(day, None)
+    # Feestdagen ("special_days") hebben een ander kijkpatroon, geen tellerfout.
+    for day in analysis.get("special_days", {}):
+        disturbed.pop(day, None)
     analysis["disturbed_days"] = dict(sorted(disturbed.items()))
 
 
