@@ -4,120 +4,199 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Vessel Counter</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
 :root{color-scheme:dark;--bg:#0f0f13;--surface:#1a1a24;--surface2:#22222f;--border:#2a2a3a;--accent:#7c5cfc;--accent2:#fc5c7d;--green:#2ecc71;--warn:#fbb315;--text:#e8e8f0;--muted:#9a9ac4;--s1:#338ced;--s2:#e76624}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;font-size:13px;line-height:1.45;max-width:1100px;margin:0 auto;padding:20px 20px 60px}
-.switch{display:flex;gap:5px;margin-bottom:14px}
-.tab{font:600 .76rem 'Segoe UI',system-ui,sans-serif;background:var(--surface);border:1px solid var(--border);border-radius:6px;color:var(--muted);padding:5px 12px;cursor:pointer;text-decoration:none}
+.tabs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
+.tab{font:600 .76rem 'Segoe UI',system-ui,sans-serif;background:var(--surface);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:5px 12px;cursor:pointer;text-decoration:none}
 .tab.active{color:#fff;background:var(--accent);border-color:var(--accent)}
+.tab.off{color:#77778c;background:#15151b;border-style:dashed}.tab.off.active{color:var(--text);background:#33333f;border-color:#55556a}
 :focus-visible{outline:2px solid var(--text);outline-offset:2px}
-.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
-.bar div{display:flex;flex-wrap:wrap;gap:5px}
-h1{font-size:1.05rem}h2{font-size:.8rem;color:var(--muted);font-weight:600;margin:12px 0 4px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin-bottom:10px}
+h1{font-size:1.05rem}h2{font-size:.82rem}
 .dim{color:var(--muted);font-size:.76rem}a{color:var(--muted)}
-.badge{font-size:.72rem;color:var(--muted);padding:3px 10px;border:1px solid var(--border);border-radius:999px;background:var(--surface)}
-.badge.ok{color:var(--green);border-color:var(--green)}.badge.err{color:var(--accent2);border-color:var(--accent2)}
-.box{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow-x:auto;margin-bottom:12px}
+.bad{color:var(--accent2)}.warn{color:var(--warn)}
+.box{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:12px}
+.box>.bar{padding:9px 12px 0;margin-bottom:6px}.box>p{padding:6px 12px 10px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px;align-items:start}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:12px}
+.facts div{padding:8px 12px;border-right:1px solid var(--border)}.facts div:last-child{border:0}.facts b{display:block;font-size:1.15rem}
+.scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:.8rem}
 th{color:var(--muted);font-weight:600;font-size:.72rem;text-align:right}td{text-align:right;font-variant-numeric:tabular-nums}
-th,td{padding:6px 10px;border-bottom:1px solid var(--border);white-space:nowrap}th:first-child,td:first-child,.l{text-align:left}
+th,td{padding:5px 10px;border-bottom:1px solid var(--border);white-space:nowrap}th:first-child,td:first-child,.l{text-align:left}
 tr:last-child>td{border-bottom:0}
-.row{cursor:pointer}.row:hover,.row.open{background:var(--surface2)}
-.name{font:inherit;font-weight:700;color:var(--text);background:none;border:0;cursor:pointer;text-align:left}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;border:1.5px solid var(--muted)}.dot.live{background:var(--green);border-color:var(--green)}.dot.bad{background:var(--accent2);border-color:var(--accent2)}
-.detail>td{white-space:normal;text-align:left;background:var(--surface2);padding:4px 14px 14px}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:4px 22px}
-.inner{position:sticky;left:14px;width:calc(min(100vw,1100px) - 70px)}
-.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.day{background:var(--surface);border-radius:6px;padding:5px 6px;font-size:.68rem;color:var(--muted)}.day b{display:block;font-size:.95rem;color:var(--text)}
-.detail table{font-size:.76rem}.detail th,.detail td{padding:3px 8px}
-.key{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 5px 0 0;vertical-align:-1px}
-svg{display:block;width:100%;height:auto}svg text{fill:var(--muted);font-size:11px}
+.day{cursor:pointer}.day:hover{background:var(--surface2)}
+.day button{font:inherit;font-weight:700;color:var(--text);background:none;border:0;cursor:pointer}
+.sub{background:var(--surface2)}.sub td{padding-top:3px;padding-bottom:3px;font-size:.76rem}.sub td:first-child{padding-left:26px}.sub td[colspan]{white-space:normal}
+.pill{font-size:.7rem;font-weight:600;border:1px solid var(--border);border-radius:999px;padding:1px 8px;color:var(--muted)}
+.pill.yes{color:var(--green);border-color:var(--green)}.pill.no{color:var(--accent2);border-color:var(--accent2)}.pill.maybe{border-style:dashed}
+#map{height:330px;background:#15151b}
+#map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.8) contrast(.85) saturate(.4)}
+#map .leaflet-control-attribution{background:rgba(15,15,19,.75);color:var(--muted)}
+.ship{display:flex;align-items:center;justify-content:center;font:700 10px system-ui;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
+.ship svg{position:absolute;inset:0;width:100%;height:100%}
+.time{display:flex;align-items:center;gap:10px;padding:8px 12px 0}.time input{flex:1;min-width:0;accent-color:var(--accent)}
+.key{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
 summary{cursor:pointer;color:var(--muted);font-weight:600;font-size:.8rem;padding:9px 12px}
-.gap td{color:var(--warn);text-align:left}.bad{color:var(--accent2)}
-#tip{position:fixed;display:none;pointer-events:none;white-space:pre-line;background:var(--text);color:var(--bg);font-size:.76rem;padding:6px 9px;border-radius:7px;z-index:9}
-@media(max-width:760px){body{padding:14px 12px 40px}.grid{grid-template-columns:1fr}.opt{display:none}#rows td,.main th{padding:7px 6px}.inner{left:8px;width:calc(100vw - 42px)}.detail>td{padding:4px 8px 12px}.day{padding:4px}}
-@media(max-width:480px){#rows>tr>td,.main>thead th{padding:7px 4px;font-size:.72rem}.opt2{display:none}#rows>tr>td:first-child{white-space:normal}.week{grid-template-columns:repeat(4,1fr)}}
+.none{padding:40px 12px;text-align:center;color:var(--muted)}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){body{padding:14px 12px 40px}.facts{grid-template-columns:1fr 1fr}.facts div:nth-child(2){border-right:0}.facts div:nth-child(-n+2){border-bottom:1px solid var(--border)}th,td{padding:5px 7px}#map{height:280px}}
 </style>
 </head>
 <body>
-<nav class="switch" aria-label="Teller"><a class="tab" href="../">YouTube Counter</a><a class="tab active" href="./" aria-current="page">Vessel Counter</a></nav>
-<div class="bar"><h1>Vessel Counter</h1><div id="status"><span class="badge">Laden…</span></div></div>
-<div class="bar"><div id="weeks"></div><span class="dim" id="close"></span></div>
-<div class="box"><table class="main"><thead><tr><th>Zeestraat</th><th class="opt">Laatste 24 uur</th><th class="opt2">Bekend</th><th>Raming</th><th class="opt">90%-band</th><th>Markt</th><th>Model</th><th>Bied / vraag</th></tr></thead><tbody id="rows"></tbody></table></div>
-<details class="box" id="logbox"><summary id="logsum">Workflow-log</summary><table><thead><tr><th>Gestart</th><th class="l">Door</th><th>Duur</th><th id="logheads"></th></tr></thead><tbody id="log"></tbody></table><p class="dim" style="padding:8px 12px">Per zeestraat: + nieuw getelde doorvaarten / vrachtschepen en tankers in beeld. Er hoort elk uur een run te zijn; de teller haalt tot 3 uur terug in. Bij grotere gaten ontbreken doorvaarten: stel dan cron-job.org in.</p></details>
-<p class="dim"><i class="dot live"></i>live geteld via AIS &nbsp; <i class="dot"></i>geen AIS-ontvangst, raming alleen op historie. "Markt" is de grens die het dichtst bij 50% staat. Dagen in UTC. Geteld worden vrachtschepen en tankers; een schip hooguit eens per 48 uur. AIS: <a href="https://openwaters.io/ais/">Open Waters AIS</a>, met data van <a href="https://www.aishub.net/">AISHub-bijdragers</a> en vrijwilligers (<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>). Dagcijfers: <a href="https://portwatch.imf.org/">IMF PortWatch</a>. Kansen zijn modeluitkomsten zonder kosten, geen advies.</p>
-<div id="tip"></div>
+<nav class="tabs" aria-label="Teller"><a class="tab" href="../">YouTube Counter</a><a class="tab active" href="./" aria-current="page">Vessel Counter</a></nav>
+<div class="bar"><h1>Vessel Counter</h1><span class="dim" id="status">Laden…</span></div>
+<div class="tabs" id="straits" aria-label="Zeestraat"></div>
+<div id="none" class="box none" hidden></div>
+<main id="main" hidden>
+  <div class="box facts" id="facts"></div>
+  <div class="grid">
+    <div>
+      <section class="box"><div class="bar"><h2>Tellingen per dag</h2><span class="dim">tijden in UTC, net als PortWatch</span></div><div class="scroll"><table><thead><tr><th>Dag</th><th>Geteld</th><th>Gemeten</th><th>PortWatch</th><th>Afwijking</th></tr></thead><tbody id="days"></tbody></table></div></section>
+    </div>
+    <div>
+      <section class="box"><div class="bar"><h2>Kaart</h2><span class="dim" id="legend"></span></div><div id="map"></div>
+        <div class="time"><button class="tab" id="play">Afspelen</button><input type="range" id="slider" min="0" value="0" step="1" aria-label="Tijdstip"><span id="when"></span></div><p class="dim" id="how"></p></section>
+      <section class="box"><div class="bar"><h2>Kalshi, nu direct kopen</h2><div id="weeks" style="display:flex;gap:5px"></div></div><div class="scroll"><table><thead><tr><th>Meer dan</th><th>Yes</th><th>No</th><th>Stand</th></tr></thead><tbody id="markets"></tbody></table></div><p class="dim" id="mnote"></p></section>
+    </div>
+  </div>
+</main>
+<details class="box" id="logbox"><summary id="logsum">Workflow-log</summary><div class="scroll"><table><thead><tr id="loghead"></tr></thead><tbody id="log"></tbody></table></div><p class="dim">Per zeestraat: nieuw gevonden doorvaarten / vrachtschepen en tankers in beeld. Er hoort elk uur een run te zijn; een meting haalt tot 3 uur terug in. Bij grotere gaten ontbreken doorvaarten: stel dan cron-job.org in.</p></details>
+<p class="dim">AIS: <a href="https://openwaters.io/ais/">Open Waters AIS</a>. Data: <a href="https://www.aishub.net">AISHub contributors</a> en vrijwilligers (<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>). Officiële dagcijfers: <a href="https://portwatch.imf.org/">IMF PortWatch</a>.</p>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
-const $=i=>document.getElementById(i),nf=new Intl.NumberFormat('nl-NL'),dec=x=>x.toFixed(2).replace('.',',');
+const $=i=>document.getElementById(i),nf=new Intl.NumberFormat('nl-NL'),now=()=>Date.now()/1000;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const pct=x=>x>0&&x<.01?'<1%':x<1&&x>.99?'>99%':Math.round(x*100)+'%',ct=x=>Math.round(x*100)+'¢';
-const day=(s,o={weekday:'short',day:'numeric'})=>new Date(s+'T00:00Z').toLocaleDateString('nl-NL',{...o,timeZone:'UTC'}),short=s=>day(s,{day:'numeric',month:'short'});
-const clock=t=>new Date(t*1000).toLocaleString('nl-NL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-const now=()=>Date.now()/1000,age=t=>{const m=Math.max(0,Math.round((now()-t)/60));return m<90?`${m} min geleden`:`${Math.round(m/60)} uur geleden`};
-const known=d=>d.pw??(d.cover>.02?d.ais:null);
-let S,week,open=new Set();
-function badge(name,get,limit){
-  const last=S.log.at(-1),good=[...S.log].reverse().find(e=>!get(e)),err=last&&get(last),late=!good||now()-good.t>limit*3600;
-  return `<span class="badge ${err||late?'err':'ok'}" title="${esc(err||'')}">${name}: ${!good?'nog niet':(err?'fout, laatst goed ':late?'verouderd, ':'')+age(good.t)}</span>`;
-}
+const date=(s,o)=>new Date(s+'T00:00Z').toLocaleDateString('nl-NL',{...o,timeZone:'UTC'}),short=s=>date(s,{day:'numeric',month:'short'});
+const hm=t=>new Date(t*1000).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit',timeZone:'UTC'});
+const dhm=t=>new Date(t*1000).toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})+' '+hm(t);
+const age=t=>{const m=Math.max(0,Math.round((now()-t)/60));return m<90?`${m} min geleden`:`${Math.round(m/60)} uur geleden`};
+const pct=x=>(x>0?'+':x<0?'−':'')+Math.abs(x*100).toFixed(1).replace('.',',')+'%';
+const total=d=>d.E+d.W,share=c=>c>.98?'hele dag':`${nf.format(Math.round(c*240)/10)} uur`;
+const N='var(--s1)',Z='var(--s2)';
+let S,F={},sid=location.hash.slice(1),week,open=null,map,layer,line,frame,timer;
+const cur=()=>S.straits.find(s=>s.id===sid);
+
 function render(){
-  const all=[...new Set(S.straits.flatMap(s=>s.weeks.map(w=>w.from)))].sort();
-  if(!all.includes(week))week=all.find(f=>S.straits.some(s=>s.weeks.some(w=>w.from===f&&w.markets.length)))||all[0];
-  const w0=S.straits.map(s=>s.weeks.find(w=>w.from===week)).find(w=>w);
-  $('status').innerHTML=badge('AIS',e=>Object.values(e.ais).map(a=>a.err).find(Boolean),3)+badge('PortWatch',e=>e.pw.err,3)+badge('Kalshi',e=>e.kalshi.err,3);
-  $('weeks').innerHTML=all.map(f=>{const w=S.straits.flatMap(s=>s.weeks).find(w=>w.from===f);return `<button class="tab ${f===week?'active':''}" aria-pressed="${f===week}" data-w="${esc(f)}">${short(f)} t/m ${short(w.to)}</button>`}).join('');
-  $('weeks').querySelectorAll('button').forEach(b=>b.onclick=()=>{week=b.dataset.w;render()});
-  $('close').textContent=w0?.close?`Handel sluit uiterlijk ${new Date(w0.close).toLocaleString('nl-NL',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`:'';
-  const last=S.log.at(-1);
-  $('rows').innerHTML=S.straits.map(s=>{
-    const w=s.weeks.find(w=>w.from===week);if(!w)return '';
-    const m=[...w.markets].sort((a,b)=>Math.abs((a.bid+a.ask)/2-.5)-Math.abs((b.bid+b.ask)/2-.5))[0],k=w.days.map(known).filter(x=>x!=null),bad=s.live&&last?.ais[s.id]?.err,o=open.has(s.id);
-    return `<tr class="row ${o?'open':''}" data-s="${esc(s.id)}"><td><button class="name" aria-expanded="${o}"><i class="dot ${bad?'bad':s.live?'live':''}" title="${bad?esc(bad):s.live?'live geteld':'geen live telling'}"></i>${esc(s.name)}</button></td><td class="opt">${s.last24&&s.last24.cover>0?`${s.last24.n}${s.last24.cover<.98?` <span class="dim">in ${Math.round(s.last24.cover*24)} u</span>`:''}`:'–'}</td><td class="opt2">${k.length?`${nf.format(k.reduce((a,b)=>a+b,0))} <span class="dim">in ${nf.format(Math.round(w.days.reduce((a,d)=>a+(d.pw!=null?1:d.cover),0)*10)/10)} d</span>`:'–'}</td><td><b>${nf.format(w.mean)}</b></td><td class="opt">${w.final?'definitief':`${nf.format(w.low)}–${nf.format(w.high)}`}</td>${m?`<td>&gt; ${nf.format(m.strike)}</td><td>${pct(m.prob)}</td><td>${ct(m.bid)} / ${ct(m.ask)}</td>`:'<td>–</td><td>–</td><td>–</td>'}</tr>${o?`<tr class="detail"><td colspan="8"><div class="inner">${detail(s,w)}</div></td></tr>`:''}`}).join('');
-  document.querySelectorAll('.row').forEach(r=>r.onclick=()=>{const i=r.dataset.s;open.has(i)?open.delete(i):open.add(i);render()});
-  bindTips();log();
+  if(!cur())sid=S.straits[0].id;
+  const s=cur(),last=S.log.at(-1);
+  $('status').innerHTML=last?`Laatste meting ${age(last.t)}${now()-last.t>3*3600?' <b class="bad">verouderd</b>':''}`:'Nog geen meting';
+  $('straits').innerHTML=S.straits.map(x=>`<button class="tab ${x.id===sid?'active':''} ${x.live?'':'off'}" aria-pressed="${x.id===sid}" data-i="${esc(x.id)}" ${x.live?'':'title="Geen AIS-dekking"'}>${esc(x.name)}</button>`).join('');
+  $('straits').querySelectorAll('button').forEach(b=>b.onclick=()=>{sid=b.dataset.i;history.replaceState(null,'','#'+sid);open=null;frame=null;stop();render()});
+  $('main').hidden=!s.live;$('none').hidden=s.live;
+  if(!s.live)$('none').textContent=`Geen AIS-dekking: ${s.why}. Hier valt dus niets te tellen.`;
+  else{facts(s);days(s);markets(s);drawMap(s)}
+  log();
 }
-// Grenzen waar zowel model als markt vrijwel zeker van is, blijven weg.
-const sure=p=>p<.03||p>.97;
-function table(title,all,label){const ms=(all||[]).filter(m=>typeof m.strike==='string'||!(sure(m.prob)&&sure((m.bid+m.ask)/2)));return ms.length?`<h2>${title}</h2><table><tr><th>${label}</th><th>Model</th><th>Bied</th><th>Vraag</th><th>Volume</th></tr>${ms.map(m=>`<tr><td>${typeof m.strike==='string'?day(m.strike):'&gt; '+nf.format(m.strike)}</td><td>${pct(m.prob)}</td><td>${ct(m.bid)}</td><td>${ct(m.ask)}</td><td>${nf.format(m.volume)}</td></tr>`).join('')}</table>${all.length>ms.length?`<p class="dim">${all.length-ms.length} vrijwel zekere grenzen verborgen</p>`:''}`:''}
-function detail(s,w){
-  const c=s.cal,n=c.days;
-  const trust=!s.live?`<b>Geen live telling:</b> ${esc(s.why)}. De raming komt alleen uit PortWatch-historie en zat er per week doorgaans circa ${s.rmse} naast.`:n<7?`<b>Nog niet geijkt</b> (${n} van minimaal 7 dagen). De raming leunt nog vooral op historie.`:`<b>${n>=28?'Geijkt':'Voorlopig geijkt'}</b> op ${n} dagen: één telling staat voor ${dec(c.ratio)} PortWatch-doorvaart, met circa ${Math.round(c.noise)} afwijking per dag.`;
-  const dir=s.last24?.n?` Laatste 24 uur: ${s.last24.E} richting ${esc(s.east)}, ${s.last24.W} richting ${esc(s.west)}.`:'';
-  return `<p class="dim" style="margin:8px 0">${trust}${dir}</p><div class="week">${w.days.map(d=>`<div class="day">${day(d.date)}<b>${known(d)??'–'}</b>${d.pw!=null?'officieel':d.cover>.02?`AIS, ${pct(d.cover)}`:''}</div>`).join('')}</div><div class="grid"><div>${table('Weektotaal',w.markets,'Meer dan')}${table('Hoogste dagtelling',w.peak,'Meer dan')}${table('Drukste dag',w.max,'Dag')}</div><div><h2>Per dag, laatste 35 dagen</h2><p class="dim"><i class="key" style="background:var(--s1)"></i>PortWatch &nbsp; ${s.live?'<i class="key" style="background:var(--s2);border-radius:50%"></i>eigen telling (volledige dagen)':''}</p>${chart(s)}</div></div>`;
+function facts(s){
+  const today=new Date().toISOString().slice(0,10),d=s.days.find(d=>d.date===today),all=s.days.flatMap(d=>d.m),t=all.length?Math.max(...all.map(m=>m[0])):0;
+  const plus=all.filter(m=>m[0]===t).reduce((a,m)=>a+m[1]+m[2],0),w=s.weeks.find(w=>w.from<=today&&today<=w.to),v=s.dev;
+  $('facts').innerHTML=`<div><b>${d?nf.format(total(d)):'–'}</b><span class="dim">vandaag geteld${d?`, ${share(d.cover)} gemeten`:''}</span></div><div><b>${t?'+'+plus:'–'}</b><span class="dim">laatste meting${t?', '+hm(t)+' UTC':''}</span></div><div><b>${w?nf.format(w.own):'–'}</b><span class="dim">deze week, ${w?nf.format(Math.round(w.cover*10)/10):0} van 7 dagen gemeten</span></div><div><b>${v.n?pct(v.own/v.pw-1):'nog onbekend'}</b><span class="dim">afwijking van PortWatch${v.n?`, over ${v.n} ${v.n===1?'dag':'dagen'}`:''}</span></div>`;
 }
-function chart(s){
-  const D=s.days,W=560,H=190,L=32,R=12,B=20,Y=8,bw=(W-L-R)/D.length,full=d=>d.cover>.98,max=Math.max(4,...D.map(d=>Math.max(d.pw||0,full(d)?d.E+d.W:0)));
-  const raw=max/4,p=10**Math.floor(Math.log10(raw)),step=Math.max(1,[1,2,5,10].find(k=>k*p>=raw)*p),top=Math.ceil(max/step)*step,y=v=>Y+(H-Y-B)*(1-v/top);let g='';
-  for(let v=0;v<=top;v+=step)g+=`<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#3a3a50"/><text x="${L-5}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
-  D.forEach((d,i)=>{const x=L+i*bw,b=bw-4;
-    if(d.pw){const h=y(0)-y(d.pw),r=Math.min(3,h);g+=`<path d="M${x+2},${y(0)}v${r-h}q0,${-r} ${r},${-r}h${b-2*r}q${r},0 ${r},${r}v${h-r}z" fill="var(--s1)"/>`}
-    if(full(d))g+=`<circle cx="${x+bw/2}" cy="${y(d.E+d.W)}" r="4.5" fill="var(--s2)" stroke="var(--surface2)" stroke-width="2"/>`;
-    if(i%7===6)g+=`<text x="${x+bw/2}" y="${H-4}" text-anchor="${i===34?'end':'middle'}">${short(d.date)}</text>`;
-    g+=`<rect class="hit" x="${x}" y="0" width="${bw}" height="${H-B}" fill="transparent" data-tip="${short(d.date)}&#10;PortWatch: ${d.pw??'nog niet'}${s.live?`&#10;AIS: ${d.cover?`${d.E+d.W} (${pct(d.cover)} gemeten)`:'geen meting'}`:''}"/>`});
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Doorvaarten per dag, ${esc(s.name)}">${g}</svg>`;
+function days(s){
+  if(open===null)open=new Set([s.days.at(-1)?.date]);
+  $('days').innerHTML=[...s.days].reverse().map(d=>{
+    const full=d.cover>.98,o=open.has(d.date);
+    let h=`<tr class="day" data-d="${d.date}"><td><button aria-expanded="${o}">${o?'▾':'▸'} ${date(d.date,{weekday:'short',day:'numeric',month:'short'})}</button></td><td><b>${nf.format(total(d))}</b></td><td>${share(d.cover)}</td><td>${d.pw??'<span class="dim">volgt</span>'}</td><td>${d.pw&&full?pct(total(d)/d.pw-1):'–'}</td></tr>`;
+    if(o){
+      let sum=0;const rows=d.m.map((m,i)=>{sum+=m[1]+m[2];const gap=i?(m[0]-d.m[i-1][0])/3600:0,late=gap>1.5?` <span class="${gap>3?'bad':'warn'}">${nf.format(Math.round(gap*10)/10)} uur na vorige</span>`:'';
+        const other=new Date(m[0]*1000).toISOString().slice(0,10)!==d.date;
+        return `<tr class="sub"><td>${hm(m[0])}${other?' <span class="dim">(dag erna)</span>':''}${late}</td><td>+${m[1]+m[2]}</td><td colspan="2" class="dim">${m[1]} ${esc(s.east)}, ${m[2]} ${esc(s.west)}</td><td>${sum}</td></tr>`});
+      h+=rows.length?`<tr class="sub"><td class="dim">Meting</td><td class="dim">Nieuw</td><td colspan="2" class="dim">Richting</td><td class="dim">Dagstand</td></tr>`+rows.reverse().join(''):'<tr class="sub"><td colspan="5" class="dim">Losse metingen niet meer bewaard</td></tr>';
+    }
+    return h}).join('')||'<tr><td colspan="5">Nog geen metingen</td></tr>';
+  $('days').querySelectorAll('.day').forEach(r=>r.onclick=()=>{const d=r.dataset.d;open.has(d)?open.delete(d):open.add(d);days(s)});
 }
-function bindTips(){document.querySelectorAll('.hit').forEach(r=>{r.onpointermove=e=>{const p=$('tip');p.textContent=r.dataset.tip;p.style.display='block';p.style.left=Math.min(e.clientX+12,innerWidth-p.offsetWidth-8)+'px';p.style.top=e.clientY+12+'px'};r.onpointerleave=()=>$('tip').style.display='none'})}
+const IS={yes:['yes','Yes staat vast'],no:['no','No staat vast'],'yes?':['yes maybe','Yes volgens telling'],'no?':['no maybe','No volgens telling'],count:['maybe','Geteld, niet geijkt'],open:['','Open']};
+function markets(s){
+  const W=s.weeks;if(!W.some(w=>w.from===week))week=(W.find(w=>w.markets.length)||W[0]).from;
+  const w=W.find(w=>w.from===week),ct=x=>x==null?'<span class="dim">geen aanbod</span>':Math.round(x*100)+'¢';
+  $('weeks').innerHTML=W.map(x=>`<button class="tab ${x.from===week?'active':''}" aria-pressed="${x.from===week}" data-w="${x.from}">${short(x.from)} – ${short(x.to)}</button>`).join('');
+  $('weeks').querySelectorAll('button').forEach(b=>b.onclick=()=>{week=b.dataset.w;markets(s)});
+  $('markets').innerHTML=w.markets.map(m=>`<tr><td>${nf.format(m.strike)}</td><td>${ct(m.yes)}</td><td>${ct(m.no)}</td><td><span class="pill ${IS[m.is][0]}">${IS[m.is][1]}</span></td></tr>`).join('')||'<tr><td colspan="4">Geen open markten</td></tr>';
+  const v=s.dev;
+  $('mnote').innerHTML=`Geteld: ${nf.format(w.own)} in ${nf.format(Math.round(w.cover*10)/10)} van ${w.n} dagen. PortWatch: ${w.pw_days?`${nf.format(w.pw)} in ${w.pw_days} dagen`:'nog niets'}. "Staat vast" komt alleen uit PortWatch-cijfers. "Volgens telling" ${v.n<7?`verschijnt na 7 vergeleken dagen (nu ${v.n})`:'rekent met de grootste dagafwijking tot nu toe en is geen garantie'}.${w.close?` Sluit ${new Date(w.close).toLocaleString('nl-NL',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} (jouw tijd).`:''} Prijzen van de laatste meting, zonder kosten.`;
+}
+
+// --- kaart ---
+function arrow(lat,lon,deg,color,size,label){
+  return L.marker([lat,lon],{interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:[size,size],html:`<div class="ship" style="width:${size}px;height:${size}px"><svg viewBox="0 0 20 20" style="transform:rotate(${deg}deg)"><path d="M10 1 17 18 10 14 3 18Z" fill="${color}" stroke="#0f0f13" stroke-width="1"/></svg><span style="position:relative">${label||''}</span></div>`})});
+}
+function drawMap(s){
+  if(!window.L){$('map').textContent='Kaart kon niet laden';return}
+  if(!map){
+    map=L.map('map',{scrollWheelZoom:false});
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:14,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+    layer=L.layerGroup().addTo(map);
+  }
+  map.invalidateSize();
+  if(map.sid!==s.id){
+    map.sid=s.id;map.setView([s.gate[0],s.gate[1]],s.zoom);line?.remove();
+    line=L.polyline(s.line,{color:'#fff',weight:3,dashArray:'7 5'}).addTo(map).bindTooltip('Meetlijn');
+  }
+  $('legend').innerHTML=`<i class="key" style="background:${N}"></i>naar ${esc(s.east)} &nbsp;<i class="key" style="background:${Z}"></i>naar ${esc(s.west)}`;
+  const g=s.gate,co=(v,p,n)=>`${Math.abs(v).toFixed(2).replace('.',',')}° ${v<0?n:p}`;
+  $('how').innerHTML=`Witte stippellijn: de meetlijn door ${co(g[0],'NB','ZB')}, ${co(g[1],'OL','WL')}, ${g[3]} zeemijl naar beide kanten. Elk uur vergelijkt de teller de vaarsporen van vrachtschepen en tankers met die lijn. Kruist een spoor de lijn, dan telt het schip mee, hooguit eens per 48 uur. Een cijfer in een pijl is het aantal schepen in dat vak.`;
+  const n=(F[s.id]||[]).length;$('slider').max=n;if(frame===null||frame===undefined||frame>n)frame=n;
+  $('slider').value=frame;$('play').disabled=!n;show(s);
+}
+async function show(s){
+  const f=(F[s.id]||[])[frame],g=s.gate;$('slider').value=frame;
+  if(f){
+    layer.clearLayers();
+    for(const [r,c,e,w] of f[1]){
+      const lat=s.box[0]+(r+.5)*s.cell,lon=s.box[1]+(c+.5)*s.cell,both=e&&w?s.cell/5:0;
+      if(e)arrow(lat+both,lon,g[2],N,Math.min(34,17+e*3),e>1?e:'').addTo(layer);
+      if(w)arrow(lat-both,lon,g[2]+180,Z,Math.min(34,17+w*3),w>1?w:'').addTo(layer);
+    }
+    const m=s.days.flatMap(d=>d.m).filter(m=>m[0]===f[0]),p=m.reduce((a,x)=>a+x[1]+x[2],0);
+    $('when').innerHTML=`<b>${dhm(f[0])}</b> <span class="dim">${m.length?`+${p} geteld`:'meting mislukt'}</span>`;return;
+  }
+  $('when').innerHTML='<b>Nu</b> <span class="dim">live laden…</span>';
+  const id=s.id,fresh=()=>sid===id&&frame>=(F[id]||[]).length;
+  try{
+    if(!s.live_at||now()-s.live_at>60){
+      const r=await fetch(`https://ais.openwaters.io/v1/vessels?bbox=${s.box.join()}&kind=vessel&max_age=30m`);if(!r.ok)throw Error(r.status);
+      s.ships=(await r.json()).features.filter(x=>{const p=x.properties;return x.geometry&&p.type>=70&&p.type<=89&&p.sog>3&&p.cog!=null});s.live_at=now();
+    }
+    if(!fresh())return;layer.clearLayers();
+    for(const x of s.ships){const [lon,lat]=x.geometry.coordinates,c=x.properties.cog,e=Math.abs((c-g[2]+540)%360-180)<90;arrow(lat,lon,c,e?N:Z,14).addTo(layer)}
+    $('when').innerHTML=`<b>Nu</b> <span class="dim">${s.ships.length} varend</span>`;
+  }catch(e){console.warn('live kaart',e);if(fresh()){layer.clearLayers();$('when').innerHTML='<b>Nu</b> <span class="dim">live niet bereikbaar</span>'}}
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Afspelen'}
+$('slider').oninput=e=>{stop();frame=+e.target.value;show(cur())};
+$('play').onclick=()=>{
+  if(timer)return stop();
+  const s=cur(),n=(F[s.id]||[]).length;if(frame>=n)frame=0;$('play').textContent='Stop';show(s);
+  timer=setInterval(()=>{frame++;show(s);if(frame>=n)stop()},800);
+};
+
 function log(){
   // De workflow hoort elk uur te draaien; een gat van meer dan 90 minuten is een gemiste run.
-  const L=S.log,live=S.straits.filter(s=>s.live),auto=L.filter(e=>e.by!=='lokaal'),by={schedule:'GitHub-schema',workflow_dispatch:'cron-job.org / handmatig',lokaal:'eerste vulling'};
-  const missed=(a,b)=>Math.max(0,Math.round((b-a)/3600)-1),since=now()-86400,recent=auto.filter(e=>e.t>since);
-  let miss=0;const points=[...L.filter(e=>e.t>since).map(e=>e.t),now()];for(let i=1;i<points.length;i++)miss+=missed(points[i-1],points[i]);
-  $('logsum').innerHTML=`Workflow-log: ${recent.length} automatische ${recent.length===1?'run':'runs'} in 24 uur, <span class="${miss?'bad':''}">${miss} gemist</span>${auto.length?`, laatste ${age(auto.at(-1).t)}`:''}`;
-  $('logbox').querySelector('thead tr').innerHTML='<th>Gestart</th><th class="l">Door</th><th>Duur</th>'+live.map(s=>`<th title="nieuw geteld / schepen in beeld">${esc(s.name)}</th>`).join('')+'<th>PortWatch t/m</th><th>Kalshi</th>';
-  const err=e=>`<span class="bad" title="${esc(e)}">fout</span>`,cols=live.length+5;let h='';
-  const tail=missed(L.at(-1)?.t??now(),now());if(tail)h+=`<tr class="gap"><td colspan="${cols}">Al ${tail+1} uur geen run: ${tail} gemist</td></tr>`;
-  for(let i=L.length-1;i>=Math.max(0,L.length-72);i--){const e=L[i];
-    h+=`<tr><td>${clock(e.t)}</td><td class="l">${/^\d+$/.test(e.run||'')?`<a href="https://github.com/jordankingventures/jk26/actions/runs/${e.run}">${esc(by[e.by]||e.by)}</a>`:esc(by[e.by]||e.by)}</td><td>${Math.floor(e.sec/60)}:${String(e.sec%60).padStart(2,'0')}</td>${live.map(s=>{const a=e.ais[s.id];return `<td>${!a?'–':a.err?err(a.err):`+${a.new} <span class="dim">/ ${a.ships}</span>`}</td>`}).join('')}<td>${e.pw.err?err(e.pw.err):short(e.pw.last)}</td><td>${e.kalshi.err?err(e.kalshi.err):e.kalshi.markets+' markten'}</td></tr>`;
-    const g=i?missed(L[i-1].t,e.t):0;if(g)h+=`<tr class="gap"><td colspan="${cols}">${g} ${g===1?'run':'runs'} gemist tussen ${clock(L[i-1].t)} en ${clock(e.t)}</td></tr>`}
+  const L=S.log,live=S.straits.filter(s=>s.live),auto=L.filter(e=>e.by!=='lokaal'),by={schedule:'GitHub-schema',workflow_dispatch:'cron-job.org / handmatig',lokaal:'Claude (test)'};
+  const missed=(a,b)=>Math.max(0,Math.round((b-a)/3600)-1),since=now()-86400,recent=auto.filter(e=>e.t>since),err=e=>`<span class="bad" title="${esc(e)}">fout</span>`;
+  let miss=0,h='';const pts=[...L.filter(e=>e.t>since).map(e=>e.t),now()];for(let i=1;i<pts.length;i++)miss+=missed(pts[i-1],pts[i]);
+  $('logsum').innerHTML=`Workflow-log: ${recent.length} automatische ${recent.length===1?'run':'runs'} in 24 uur, <span class="${miss?'bad':''}">${miss} gemist</span>`;
+  $('loghead').innerHTML='<th>Gestart (UTC)</th><th class="l">Door</th><th>Duur</th>'+live.map(s=>`<th>${esc(s.name)}</th>`).join('')+'<th>PortWatch t/m</th><th>Kalshi</th>';
+  const cols=live.length+5,tail=L.length?missed(L.at(-1).t,now()):0;if(tail)h+=`<tr><td class="warn" colspan="${cols}">Sinds de laatste run ${tail} gemist</td></tr>`;
+  for(let i=L.length-1;i>=Math.max(0,L.length-72);i--){const e=L[i],w=esc(by[e.by]||e.by);
+    h+=`<tr><td>${dhm(e.t)}</td><td class="l">${/^\d+$/.test(e.run||'')?`<a href="https://github.com/jordankingventures/jk26/actions/runs/${e.run}">${w}</a>`:w}</td><td>${Math.floor(e.sec/60)}:${String(e.sec%60).padStart(2,'0')}</td>${live.map(s=>{const a=e.ais[s.id];return `<td>${!a?'–':a.err?err(a.err):`+${a.new} <span class="dim">/ ${a.ships}</span>`}</td>`}).join('')}<td>${e.pw.err?err(e.pw.err):short(e.pw.last)}</td><td>${e.kalshi.err?err(e.kalshi.err):e.kalshi.markets+' markten'}</td></tr>`;
+    const g=i?missed(L[i-1].t,e.t):0;if(g)h+=`<tr><td class="warn" colspan="${cols}">${g} ${g===1?'run':'runs'} gemist</td></tr>`}
   $('log').innerHTML=h;
 }
 async function load(){
-  try{const r=await fetch('data.json?t='+Math.floor(now()/60),{cache:'no-store'});if(!r.ok)throw Error(r.status);S=await r.json();render()}
-  catch(e){console.error(e);$('status').innerHTML='<span class="badge err">Gegevens konden niet laden</span>'}
+  const get=async f=>{const r=await fetch(f+'?t='+Math.floor(now()/60),{cache:'no-store'});if(!r.ok)throw Error(f+' '+r.status);return r.json()};
+  try{
+    const [d,m]=await Promise.all([get('data.json'),get('map.json').catch(()=>({}))]);
+    const atEnd=frame==null||frame>=(F[sid]||[]).length;S=d;F=m;if(atEnd)frame=null;stop();render();
+  }catch(e){console.error(e);$('status').innerHTML='<b class="bad">Gegevens konden niet laden</b>'}
 }
+addEventListener('hashchange',()=>{sid=location.hash.slice(1);open=null;frame=null;stop();if(S)render()});
 load();setInterval(load,300000);
 </script>
 </body>

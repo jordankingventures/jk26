@@ -21,7 +21,8 @@ import model
 from straits import STRAITS
 
 HERE = Path(__file__).resolve().parent
-STATE, DATA = HERE / "state.json", HERE / "data.json"
+STATE, DATA, MAP = HERE / "state.json", HERE / "data.json", HERE / "map.json"
+LIVE = [s for s in STRAITS if s.get("gate")]
 TOKEN = os.environ.get("OPENWATERS_TOKEN", "")
 AGENT = os.environ.get("VESSEL_USER_AGENT") or "strait-transit-counter/2.0"
 
@@ -39,6 +40,8 @@ DEDUPE = 48 * H  # PortWatch telt hetzelfde schip pas na 48 uur opnieuw
 AREA_GAP, TRACK_GAP = 3.2, 5.5  # limieten zonder token: 20 gebieden, 12 sporen per minuut
 BUDGET = 25 * 60  # seconden voor alle zeestraten samen
 KEEP_LOG = 200
+KEEP_MAP = 72 * H
+KEEP_MEASUREMENTS = 14  # dagen
 
 
 def fetch(url, params=None, ais=False):
@@ -146,7 +149,25 @@ def crossings_in(doc, gate):
     return [c for c in (model.find_crossing(a, b, gate) for a, b in zip(pts, pts[1:])) if c]
 
 
-def measure(s, state, now, deadline):
+def map_frame(s, feats, now):
+    """Varende schepen per kaartvak en richting: [[rij, kolom, mee, tegen]].
+
+    Alleen aantallen: AISHub staat doorgeven van losse posities niet toe.
+    """
+    cells = {}
+    for f in feats:
+        p = f["properties"]
+        if (not f.get("geometry") or not commercial(p.get("type")) or (p.get("sog") or 0) <= 3
+                or p.get("cog") is None or now - epoch(p["seen"]) > H):
+            continue
+        lon, lat = f["geometry"]["coordinates"][:2]
+        k = int((lat - s["box"][0]) // s["cell"]), int((lon - s["box"][1]) // s["cell"])
+        along = abs((p["cog"] - s["gate"][2] + 180) % 360 - 180) < 90
+        cells.setdefault(k, [0, 0])[0 if along else 1] += 1
+    return [[*k, *v] for k, v in sorted(cells.items())]
+
+
+def measure(s, state, now, deadline, frames):
     """Meet één zeestraat. Geeft een logregel; 'err' betekent: telt niet als dekking."""
     log = {"ships": 0, "moving": 0, "tracks": 0, "new": 0}
     feats = area(s["box"])
@@ -159,6 +180,7 @@ def measure(s, state, now, deadline):
     if fresh < 2 or (len(usual) >= 12 and fresh < 0.4 * st.median(usual)):
         log["err"] = "veel minder schepen in beeld dan normaal"
         return log
+    frames.append([round(now), map_frame(s, feats.values(), now)])
     failed, hour = 0, int(now // H)
     for mmsi, key, typ, side in to_check(state["sides"], feats.values(), s["gate"], now):
         if any(x[0] == key and now - x[1] < DEDUPE for x in state["seen"]):
@@ -205,21 +227,33 @@ def covered_seconds(runs, start, end):
 
 
 def roll_up(state, now):
-    """Dagtotalen uit de passages. Dagen ouder dan het venster liggen vast."""
+    """Dagtotalen, en per dag de metingen: [tijd, mee, tegen, schepen varend in beeld].
+
+    Een doorvaart hoort bij de eerste meting erna, zodat de metingen precies optellen tot
+    het dagtotaal. Dagen ouder dan het venster liggen vast.
+    """
     runs = [r[0] for r in state["runs"]]
+    moving = {r[0]: r[1] for r in state["runs"]}
     if runs:
         d = max(utc_day(now - 3 * 86400), utc_day(runs[0] - REACH))
         while d <= utc_day(now):
             a = day_start(d)
             k = {"E": 0, "W": 0, "cargo": 0, "tanker": 0,
                  "cover": round(covered_seconds(runs, a, a + 86400) / 86400, 4)}
+            rows = {t: [t, 0, 0, moving[t]] for t in runs if a <= t < a + 86400}
             for _, t, direction, kind in state["seen"]:
                 if a <= t < a + 86400 and is_covered(t, runs):
                     k[direction] += 1
                     k["tanker" if kind == "T" else "cargo"] += 1
+                    x = runs[bisect_left(runs, t)]
+                    row = rows.setdefault(x, [x, 0, 0, moving[x]])
+                    row[1 if direction == "E" else 2] += 1
             if k["cover"]:
                 state["days"][str(d)] = k
+                state["meas"][str(d)] = [rows[t] for t in sorted(rows)]
             d += timedelta(days=1)
+    old = str(utc_day(now) - timedelta(days=KEEP_MEASUREMENTS))
+    state["meas"] = {d: v for d, v in state["meas"].items() if d > old}
     # Ruim genoeg bewaren om bovenstaand venster steeds volledig te kunnen herberekenen.
     state["seen"] = [s for s in state["seen"] if s[1] > now - 5 * 86400]
     state["runs"] = [r for r in state["runs"] if r[0] > now - 5 * 86400]
@@ -230,9 +264,9 @@ def roll_up(state, now):
 
 def get_portwatch(state, now):
     """{zeestraat: {date: totaal}}, met voor afgerekende dagen de eerste publicatie."""
-    names = {s["pw"]: s["id"] for s in STRAITS}
-    since = str(utc_day(now) - timedelta(days=260))
-    rows, off = {s["id"]: {} for s in STRAITS}, 0
+    names = {s["pw"]: s["id"] for s in LIVE}
+    since = str(utc_day(now) - timedelta(days=60))
+    rows, off = {s["id"]: {} for s in LIVE}, 0
     ids = ",".join(f"'{p}'" for p in names)
     while True:
         d = fetch(PW, {"where": f"portid in ({ids}) AND date >= '{since}'",
@@ -250,7 +284,7 @@ def get_portwatch(state, now):
     out = {}
     for sid, r in rows.items():
         last = date.fromisoformat(max(r)) if r else None
-        if not r or any(str(last - timedelta(days=i)) not in r for i in range(170)):
+        if not r or any(str(last - timedelta(days=i)) not in r for i in range(28)):
             raise RuntimeError(f"ontbrekende dagen bij {sid}")
         first = state["pw_first"].setdefault(sid, {})
         for d, v in r.items():
@@ -264,81 +298,93 @@ MONTHS = r"(\w{3} \d+, \d{4})"
 
 
 def get_series(ticker):
+    """Open weekmarkten met de prijs om nu direct Yes of No te kopen (laatprijzen)."""
     d = fetch(KALSHI, {"series_ticker": ticker, "status": "open", "limit": 200})
     time.sleep(0.3)
     iso = lambda x: str(datetime.strptime(x, "%b %d, %Y").date())
+    price = lambda x: float(x) if x and 0 < float(x) < 1 else None  # anders: geen aanbod
     out = []
     for m in d["markets"]:
-        text = m["rules_primary"] + " " + m.get("rules_secondary", "")
-        g = re.search(f"from {MONTHS} to {MONTHS}", text)
-        day = re.match(f"If {MONTHS} is the date", m["rules_primary"])
-        if not g or (m.get("strike_type") != "greater" and not day):
-            continue
-        out.append({"from": iso(g[1]), "to": iso(g[2]), "close": m["close_time"],
-                    "strike": iso(day[1]) if day else m["floor_strike"],
-                    "bid": float(m.get("yes_bid_dollars") or 0),
-                    "ask": float(m.get("yes_ask_dollars") or 0),
-                    "volume": round(float(m.get("volume_fp") or 0))})
+        g = re.search(f"from {MONTHS} to {MONTHS}",
+                      m["rules_primary"] + " " + m.get("rules_secondary", ""))
+        if g and m.get("strike_type") == "greater":
+            out.append({"from": iso(g[1]), "to": iso(g[2]), "close": m["close_time"],
+                        "strike": m["floor_strike"], "yes": price(m.get("yes_ask_dollars")),
+                        "no": price(m.get("no_ask_dollars"))})
     return sorted(out, key=lambda m: m["strike"])
 
 
 def get_markets():
-    return {t: get_series(t) for s in STRAITS for t in
-            (s["series"], s.get("peak"), s.get("max")) if t}
+    return {s["series"]: get_series(s["series"]) for s in LIVE}
 
 
-# --- samenvatten -------------------------------------------------------------
+# --- vergelijken --------------------------------------------------------------
 
-EMPTY = {"E": 0, "W": 0, "cargo": 0, "tanker": 0, "cover": 0}
+FULL = 0.98  # vanaf dit deel gemeten geldt een dag als volledig
+MIN_DAYS = 7  # zoveel vergeleken dagen nodig voor een marge
+
+
+def deviation(days):
+    """Eigen telling tegenover PortWatch, over dagen die volledig gemeten zijn."""
+    pairs = [(d["E"] + d["W"], d["pw"]) for d in days
+             if d["cover"] > FULL and d["pw"] and d["E"] + d["W"]]
+    if not pairs:
+        return {"n": 0}
+    ratios = [pw / own for own, pw in pairs]
+    return {"n": len(pairs), "own": sum(p[0] for p in pairs), "pw": sum(p[1] for p in pairs),
+            "low": round(min(ratios), 4), "high": round(max(ratios), 4)}
+
+
+def verdict(strike, days, dev):
+    """Is 'meer dan strike' al beslist? Geen voorspelling: alleen wat al geteld is.
+
+    yes/no: vast volgens officiële cijfers. yes?/no?: volgens eigen telling, met de grootste
+    dagafwijking tot nu toe als marge. count: geteld boven de grens, maar marge onbekend.
+    """
+    official = sum(d["pw"] or 0 for d in days)
+    if official > strike:
+        return "yes"
+    if all(d["pw"] is not None for d in days):
+        return "no"
+    own = sum(d["E"] + d["W"] for d in days if d["pw"] is None)
+    if dev["n"] < MIN_DAYS:
+        return "count" if official + own > strike else "open"
+    if official + own * dev["low"] > strike:
+        return "yes?"
+    if (all(d["pw"] is not None or d["cover"] > FULL for d in days)
+            and official + own * dev["high"] <= strike):
+        return "no?"
+    return "open"
 
 
 def summarize(s, state, pw, markets, now):
-    days, today = (state or {}).get("days", {}), utc_day(now)
-    count = lambda d: days.get(str(d), EMPTY)
-    total = lambda k: k["E"] + k["W"]
-    pairs = [(total(k), pw[date.fromisoformat(d)]) for d, k in days.items()
-             if k["cover"] > 0.98 and date.fromisoformat(d) in pw]
-    hist = model.history_params(pw)
-    cal = model.calibrate(pairs, noise_prior=hist["sd_day"])
+    today = utc_day(now)
+    empty = {"E": 0, "W": 0, "cover": 0}
 
-    weekly = markets.get(s["series"], [])
+    def day(d):
+        k = state["days"].get(str(d), empty)
+        return {"date": str(d), "E": k["E"], "W": k["W"], "cover": k["cover"], "pw": pw.get(d),
+                "m": state["meas"].get(str(d), [])}
+    every = [day(date.fromisoformat(d)) for d in sorted(state["days"])]
+    dev = deviation(every)
     this = model.monday(today)
-    spans = {m["from"]: m["to"] for m in weekly}
-    spans.setdefault(str(this), str(this + timedelta(days=6)))
+    spans = {str(this): str(this + timedelta(days=6)), **{m["from"]: m["to"] for m in markets}}
     weeks = []
     for a, b in sorted(spans.items()):
-        first, n = date.fromisoformat(a), (date.fromisoformat(b) - date.fromisoformat(a)).days + 1
-        ds = [first + timedelta(days=i) for i in range(n)]
-        ds = [{"date": str(d), "pw": pw.get(d), "ais": total(count(d)),
-               "cover": count(d)["cover"]} for d in ds]
-        pick = lambda t: [m for m in markets.get(t, []) if m["from"] == a]
-        cut = lambda m, p: {**{k: m[k] for k in ("strike", "bid", "ask", "volume")},
-                            "prob": round(p, 4)}
-        ms = pick(s["series"])
-        f = model.forecast(ds, hist, cal, [m["strike"] for m in ms])
-        w = {"from": a, "to": b, "days": ds, "close": ms[0]["close"] if ms else None,
-             "final": f["final"], "mean": round(f["mean"]), "low": round(f["low"]),
-             "high": round(f["high"]), "markets": [cut(m, f["probs"][m["strike"]]) for m in ms]}
-        if s.get("peak"):
-            peaks, share = model.simulate_peak([d["pw"] for d in ds], hist)
-            w["peak"] = [cut(m, sum(p > m["strike"] for p in peaks) / len(peaks))
-                         for m in pick(s["peak"])]
-            by_day = dict(zip((d["date"] for d in ds), share))
-            w["max"] = [cut(m, by_day.get(m["strike"], 0)) for m in pick(s["max"])]
-        weeks.append(w)
-    out = {"id": s["id"], "name": s["name"], "live": bool(s.get("gate")), "why": s.get("why"),
-           "east": s.get("east"), "west": s.get("west"),
-           "cal": {k: round(v, 4) for k, v in cal.items()},
-           "rmse": round(hist["week_rmse"]), "weeks": weeks,
-           "days": [{"date": str(d), "pw": pw.get(d), **count(d)}
-                    for d in (today - timedelta(days=i) for i in range(34, -1, -1))]}
-    if state:
-        runs = [r[0] for r in state["runs"]]
-        last = [x for x in state["seen"] if x[1] > now - 86400 and is_covered(x[1], runs)]
-        out["last24"] = {"n": len(last), "E": sum(x[2] == "E" for x in last),
-                         "W": sum(x[2] == "W" for x in last),
-                         "cover": round(covered_seconds(runs, now - 86400, now) / 86400, 4)}
-    return out
+        first = date.fromisoformat(a)
+        ds = [day(first + timedelta(days=i))
+              for i in range((date.fromisoformat(b) - first).days + 1)]
+        ms = [m for m in markets if m["from"] == a]
+        weeks.append({"from": a, "to": b, "close": ms[0]["close"] if ms else None,
+                      "own": sum(d["E"] + d["W"] for d in ds),
+                      "cover": round(sum(d["cover"] for d in ds), 2),
+                      "pw": sum(d["pw"] or 0 for d in ds),
+                      "pw_days": sum(d["pw"] is not None for d in ds), "n": len(ds),
+                      "markets": [{"strike": m["strike"], "yes": m["yes"], "no": m["no"],
+                                   "is": verdict(m["strike"], ds, dev)} for m in ms]})
+    return {**{k: s[k] for k in ("id", "name", "east", "west", "gate", "box", "cell", "zoom")},
+            "live": True, "line": model.gate_ends(s["gate"]), "dev": dev, "weeks": weeks,
+            "days": every[-35:]}
 
 
 def load(path, default):
@@ -351,18 +397,17 @@ def migrate(state, now):
         old = {k: state.get(k, d) for k, d in (("seen", []), ("runs", []), ("days", {}))}
         state = {"start": state.get("start", str(utc_day(now))), "straits": {"malacca": old},
                  "pw_first": {"malacca": state.get("pw_first", {})}, "log": []}
-    for s in STRAITS:
-        if s.get("gate"):
-            x = state["straits"].setdefault(s["id"], {})
-            for k, d in (("seen", []), ("runs", []), ("days", {}), ("sides", {})):
-                x.setdefault(k, d)
+    for s in LIVE:
+        x = state["straits"].setdefault(s["id"], {})
+        for k, d in (("seen", []), ("runs", []), ("days", {}), ("sides", {}), ("meas", {})):
+            x.setdefault(k, d)
     return state
 
 
 def main():
     now = time.time()
     state = migrate(load(STATE, {}), now)
-    old = load(DATA, {})
+    old, frames = load(DATA, {}), load(MAP, {})
     entry = {"t": round(now), "by": os.environ.get("GITHUB_EVENT_NAME", "lokaal"),
              "run": os.environ.get("GITHUB_RUN_ID"), "ais": {}}
 
@@ -373,13 +418,13 @@ def main():
             print("FOUT", fn.__name__, type(e).__name__, e)
             return None, f"{type(e).__name__}: {e}"[:160]
 
-    for s in STRAITS:
-        if s.get("gate"):
-            x = state["straits"][s["id"]]
-            log, err = attempt(measure, s, x, time.time(), now + BUDGET)
-            entry["ais"][s["id"]] = log or {"err": err}
-            roll_up(x, time.time())
-            print(s["id"], entry["ais"][s["id"]], flush=True)
+    for s in LIVE:
+        x, fr = state["straits"][s["id"]], frames.setdefault(s["id"], [])
+        log, err = attempt(measure, s, x, time.time(), now + BUDGET, fr)
+        entry["ais"][s["id"]] = log or {"err": err}
+        frames[s["id"]] = [f for f in fr if f[0] > now - KEEP_MAP]
+        roll_up(x, time.time())
+        print(s["id"], entry["ais"][s["id"]], flush=True)
     end = time.time()
     pw, err = attempt(get_portwatch, state, end)
     entry["pw"] = {"err": err} if err else {"last": str(max(max(v) for v in pw.values())),
@@ -388,12 +433,15 @@ def main():
     entry["kalshi"] = {"err": err} if err else {"markets": sum(map(len, markets.values()))}
     straits = old.get("straits", [])
     if pw:
-        straits = [summarize(s, state["straits"].get(s["id"]), pw[s["id"]], markets or {}, end)
+        straits = [summarize(s, state["straits"][s["id"]], pw[s["id"]],
+                             (markets or {}).get(s["series"], []), end) if s in LIVE else
+                   {"id": s["id"], "name": s["name"], "live": False, "why": s["why"]}
                    for s in STRAITS]
     entry["sec"] = round(time.time() - now)
     state["log"] = (state["log"] + [entry])[-KEEP_LOG:]
     data = {"updated": round(time.time()), "straits": straits, "log": state["log"]}
     STATE.write_text(json.dumps(state, separators=(",", ":")) + "\n")
+    MAP.write_text(json.dumps(frames, separators=(",", ":")) + "\n")
     DATA.write_text(json.dumps(data, separators=(",", ":")) + "\n")
     print("Klaar in", entry["sec"], "s:", entry["pw"], entry["kalshi"])
 

@@ -1,13 +1,14 @@
 # Vessel Counter
 
-Telt vrachtschepen en tankers in zeestraten en raamt de IMF PortWatch-weektotalen waarop
-Kalshi afrekent. Staat volledig los van de YouTube-teller.
+Telt vrachtschepen en tankers in zeestraten en vergelijkt die met de officiële
+cijfers van IMF PortWatch, waarop Kalshi afrekent. Er zit bewust geen voorspelling in. Staat volledig los van de YouTube-teller.
 
 - `index.html`: de pagina, op `/jk26/vessel/`
 - `straits.py`: de zeestraten, tellijnen en Kalshi-reeksen
-- `update.py`: één meting; `model.py`: tellijn en raming; `test_update.py`: tests
+- `update.py`: één meting; `model.py`: tellijn; `test_update.py`: tests
+- `map.json`: aantallen schepen per kaartvak, laatste 72 uur
 - `data.json`: wat de pagina toont; `state.json`: geheugen van de teller. Niet verwijderen,
-  want daarin staat de ijking.
+  want daarin staan de tellingen.
 - Workflow: `.github/workflows/vessel_traffic.yml`, elk uur. Valt er een run uit, dan haalt
   de volgende tot 3 uur terug in. Gemiste runs staan in het workflow-log op de pagina.
 

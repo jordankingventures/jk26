@@ -1,7 +1,7 @@
 """cd vessel && python3 -m unittest"""
 import math
 import unittest
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timezone
 from unittest import mock
 
 import model
@@ -34,7 +34,7 @@ def track(t0, a, b):
 
 
 def fresh():
-    return {"seen": [], "runs": [], "days": {}, "sides": {}}
+    return {"seen": [], "runs": [], "days": {}, "sides": {}, "meas": {}}
 
 
 def run(state, ships, now, crossing_at=None):
@@ -45,7 +45,7 @@ def run(state, ships, now, crossing_at=None):
             raise OSError("weg")
         return track(crossing_at - 900, -3, 3)
     with mock.patch.object(u, "fetch", fake), mock.patch.object(u.time, "sleep"):
-        return u.measure(S, state, now, float("inf"))
+        return u.measure(S, state, now, float("inf"), [])
 
 
 BACKGROUND = [ship(i, 20, 308) for i in range(10, 20)]
@@ -129,50 +129,66 @@ class Counting(unittest.TestCase):
         self.assertEqual(u.migrate(new, NOW), new)
 
 
-def history(level, spread):
-    return {date(2026, 12, 20) - timedelta(days=i): level + (i * 7) % (2 * spread + 1) - spread
-            for i in range(200)}
+def d(own=0, pw=None, cover=1):
+    return {"E": own, "W": 0, "pw": pw, "cover": cover}
 
 
-class Forecast(unittest.TestCase):
-    def test_uses_only_covered_part(self):
+class Compare(unittest.TestCase):
+    def test_deviation_uses_only_full_published_days(self):
+        x = u.deviation([d(110, 100), d(90, 100), d(5, 100, 0.1), d(100)])
+        self.assertEqual((x["n"], x["own"], x["pw"]), (2, 200, 200))
+        self.assertEqual(u.deviation([d(5)]), {"n": 0})
+
+    def test_verdict(self):
+        good = {"n": 7, "low": 0.9, "high": 1.1}
+        self.assertEqual(u.verdict(699, [d(0, 100)] * 7, good), "yes")
+        self.assertEqual(u.verdict(700, [d(0, 100)] * 7, good), "no")
+        self.assertEqual(u.verdict(199, [d(0, 100)] * 2 + [d(0, cover=0)] * 5, {"n": 0}), "yes")
+        self.assertEqual(u.verdict(629, [d(100)] * 7, good), "yes?")
+        self.assertEqual(u.verdict(700, [d(100)] * 7, good), "open")
+        self.assertEqual(u.verdict(771, [d(100)] * 7, good), "no?")
+        self.assertEqual(u.verdict(771, [d(100)] * 6 + [d(10, cover=0.1)], good), "open")
+        self.assertEqual(u.verdict(600, [d(100)] * 7, {"n": 0}), "count")
+        self.assertEqual(u.verdict(700, [d(100)] * 7, {"n": 0}), "open")
+
+    def test_measurements_add_up_to_day_total(self):
+        s = fresh()
+        day = u.day_start(date(2026, 12, 28))
+        s["seen"] = [[str(i), round(day + i * 1000), "EW"[i % 2], "C"] for i in range(170)]
+        s["runs"] = [[round(day + h * 3600 + 1380), 50, 2] for h in range(48)]
+        u.roll_up(s, day + 47.5 * 3600)
+        for k in ("2026-12-28", "2026-12-29"):
+            self.assertEqual(sum(r[1] for r in s["meas"][k]), s["days"][k]["E"])
+            self.assertEqual(sum(r[2] for r in s["meas"][k]), s["days"][k]["W"])
+        self.assertEqual(s["days"]["2026-12-28"]["E"] + s["days"]["2026-12-28"]["W"], 87)
+
+    def test_summary(self):
         s = fresh()
         s["days"]["2026-12-28"] = {"E": 5, "W": 4, "cargo": 9, "tanker": 0, "cover": 0.04}
-        w = u.summarize(S, s, history(220, 10), {}, NOW)["weeks"][0]
-        self.assertAlmostEqual(w["mean"], 7 * 220, delta=25)
+        ms = [{"from": "2026-12-28", "to": "2027-01-03", "close": "x", "strike": 8,
+               "yes": 0.9, "no": None}]
+        x = u.summarize(S, s, {date(2026, 12, 27): 200}, ms, NOW)
+        self.assertEqual((x["weeks"][0]["own"], x["weeks"][0]["markets"][0]["is"]), (9, "count"))
 
-    def test_calibration_corrects_a_biased_counter(self):
-        h = model.history_params(history(220, 10))
-        cal = model.calibrate([(400, 220)] * 14, h["sd_day"])
-        self.assertAlmostEqual(cal["ratio"], 0.55, delta=0.02)
-        f = model.forecast([{"pw": None, "ais": 380, "cover": 1}] * 7, h, cal)
-        self.assertAlmostEqual(f["mean"], 7 * 209, delta=35)
+    def test_market_prices(self):
+        m = {"rules_primary": "is above 16 from Dec 21, 2026 to Dec 27, 2026, then",
+             "strike_type": "greater", "floor_strike": 16, "close_time": "x",
+             "yes_ask_dollars": "0.5100", "no_ask_dollars": "1.0000"}
+        with mock.patch.object(u, "fetch", lambda *a: {"markets": [m]}), \
+                mock.patch.object(u.time, "sleep"):
+            x = u.get_series("X")[0]
+        self.assertEqual((x["yes"], x["no"], x["from"]), (0.51, None, "2026-12-21"))
 
-    def test_published_week_is_final(self):
-        h = model.history_params(history(220, 10))
-        f = model.forecast([{"pw": 200, "ais": 0, "cover": 0}] * 7, h, model.calibrate([]),
-                           [1399, 1400])
-        self.assertEqual(f["probs"], {1399: 1.0, 1400: 0.0})
-
-    def test_peak(self):
-        h = model.history_params(history(3, 2))
-        peaks, share = model.simulate_peak([None] * 7, h, 4000)
-        self.assertAlmostEqual(sum(share), 1, places=6)
-        self.assertTrue(all(abs(x - 1 / 7) < 0.03 for x in share))
-        peaks, share = model.simulate_peak([5, 5, 1, 1, 1, 1, 1], h, 50)
-        self.assertEqual((set(peaks), share[:2]), ({5}, [0.5, 0.5]))
-
-    def test_market_parsing(self):
-        ms = {"markets": [
-            {"rules_primary": "If ... is above 16 from Dec 21, 2026 to Dec 27, 2026, then",
-             "strike_type": "greater", "floor_strike": 16, "close_time": "x"},
-            {"rules_primary": "If Dec 25, 2026 is the date with the highest", "strike_type":
-             "custom", "rules_secondary": "from Dec 21, 2026 to Dec 27, 2026.", "close_time": "x"}]}
-        for i, want in enumerate((16, "2026-12-25")):
-            with mock.patch.object(u, "fetch", lambda *a: {"markets": [ms["markets"][i]]}), \
-                    mock.patch.object(u.time, "sleep"):
-                m = u.get_series("X")[0]
-            self.assertEqual((m["strike"], m["from"], m["to"]), (want, "2026-12-21", "2026-12-27"))
+    def test_map_has_counts_only(self):
+        f = u.map_frame(S, [ship(1, 20, 128), ship(2, 20, 128), ship(3, 20, 308),
+                            ship(4, 20, 128, sog=0), ship(5, 20, 128, typ=30)], NOW)
+        self.assertEqual([c[2:] for c in f], [[2, 1]])
+        for s in u.LIVE:
+            p, q = model.gate_ends(s["gate"])
+            for e in (p, q):
+                along, off = model.project(*e, s["gate"])
+                self.assertAlmostEqual(along, 0, delta=0.2)
+                self.assertAlmostEqual(abs(off), s["gate"][3], delta=0.2)
 
 
 if __name__ == "__main__":
