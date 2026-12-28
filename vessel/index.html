@@ -28,9 +28,10 @@ table{width:100%;border-collapse:collapse;font-size:.7rem}
 th{color:var(--muted);font-weight:600;font-size:.6rem;text-transform:uppercase;letter-spacing:.04em;text-align:right}td{text-align:right;font-variant-numeric:tabular-nums}
 th,td{padding:4px 10px;border-bottom:1px solid var(--border);white-space:nowrap}th:first-child,td:first-child,.l{text-align:left}
 tr:last-child>td{border-bottom:0}
+.grid th,.grid td{padding-left:7px;padding-right:7px}.grid th:first-child,.grid td:first-child{padding-left:12px}.grid th:last-child,.grid td:last-child{padding-right:12px}
 .day{cursor:pointer}.day:hover{background:var(--surface2)}
 .day button{font:inherit;font-weight:700;color:var(--text);background:none;border:0;cursor:pointer}
-.sub{background:var(--surface2)}.sub td{padding-top:3px;padding-bottom:3px;font-size:.66rem}.sub td:first-child{padding-left:26px}.sub td[colspan]{white-space:normal}
+.sub{background:var(--surface2)}.sub td{padding-top:3px;padding-bottom:3px;font-size:.66rem}.grid .sub td:first-child{padding-left:26px}
 .sum td{font-weight:700;border-bottom:2px solid var(--border)}
 .today td:first-child{box-shadow:inset 3px 0 var(--accent)}
 .range{padding:4px 12px 10px;border-bottom:1px solid var(--border)}.range b{font-size:.9rem}
@@ -44,8 +45,8 @@ tr:last-child>td{border-bottom:0}
 .time{display:flex;align-items:center;gap:10px;padding:8px 12px 0}.time input{flex:1;min-width:0;accent-color:var(--accent)}
 .key{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
 .none{padding:9px 12px}
-@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:520px){body{padding:14px 12px 40px}th,td{padding:5px 6px}#days td:first-child{white-space:normal}#days td:first-child .dim{display:inline-block}.sub td:first-child{padding-left:16px}#map{height:280px}}
+@media(max-width:940px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){body{padding:14px 12px 40px}th,td{padding:5px 6px}.grid th,.grid td{padding-left:4px;padding-right:4px}.grid th{letter-spacing:0}.grid th:first-child,.grid td:first-child{padding-left:8px}#days td:first-child>.dim{display:block}.grid .sub td:first-child{padding-left:16px}#map{height:280px}}
 </style>
 </head>
 <body>
@@ -57,7 +58,7 @@ tr:last-child>td{border-bottom:0}
   <div class="tabs" id="weeks" aria-label="Week"></div>
   <div class="grid">
     <div>
-      <section class="box"><div class="bar"><h2>Weektelling</h2><span class="dim">dagen en tijden in UTC, net als PortWatch</span></div><div class="scroll"><table><thead><tr><th>Dag</th><th>Geteld</th><th>Weekstand</th><th>PortWatch</th><th>Afwijking</th></tr></thead><tbody id="days"></tbody></table></div></section>
+      <section class="box"><div class="bar"><h2>Weektelling</h2><span class="dim">gemeten tijd per dag, in UTC</span></div><div class="scroll"><table><thead><tr><th>Dag</th><th>Geteld</th><th>Weekstand</th><th>PortWatch</th><th>Afwijking</th></tr></thead><tbody id="days"></tbody></table></div><p class="dim" id="dirs"></p></section>
     </div>
     <div>
       <section class="box"><div class="bar"><h2>Kalshi, weektotaal</h2><span class="dim" id="close"></span></div><div class="range" id="range"></div><div class="scroll"><table><thead><tr><th>Meer dan</th><th>Yes kopen</th><th>No kopen</th></tr></thead><tbody id="markets"></tbody></table><div id="extra"></div></div><p class="dim">Groen: grens onder de range. Rood: grens boven de range. Zonder kleur: binnen de range of nog onbekend. Geen garantie, behalve bij "definitief". Prijzen van de laatste meting, zonder kosten.</p></section>
@@ -76,7 +77,7 @@ const hm=t=>new Date(t*1000).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'
 const dhm=t=>new Date(t*1000).toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})+' '+hm(t);
 const age=t=>{const m=Math.max(0,Math.round((now()-t)/60));return m<90?`${m} min geleden`:`${Math.round(m/60)} uur geleden`};
 const pct=x=>(x>0?'+':x<0?'−':'')+Math.abs(x*100).toFixed(1).replace('.',',')+'%';
-const total=d=>d.E+d.W,share=c=>c>.98?'hele dag':`${nf.format(Math.round(c*240)/10)} uur`;
+const total=d=>d.E+d.W,share=c=>`${nf.format(Math.round(c*24))}/24 uur`;
 const N='var(--s1)',Z='var(--s2)';
 const V=3; // gelijk aan FORMAT in update.py
 let S,F={},sid=location.hash.slice(1),week,open=null,map,layer,line,frame,timer;
@@ -102,21 +103,23 @@ function weeks(s){
   const w=W.find(w=>w.from===week);days(s,w);markets(s,w);
 }
 function days(s,w){
+  const q=Math.round(s.gate[2]/90)%4,A='NOZW'[q],B='NOZW'[(q+2)%4]; // windrichting mee en tegen
+  $('dirs').textContent=`Richting: ${A} = naar ${s.east}, ${B} = naar ${s.west}`;
   const today=new Date().toISOString().slice(0,10);if(open===null)open=new Set([today]);
   let run=0;const rows=[];
   for(const d of w.days){
     if(d.date>today)continue;let h='';
     const o=open.has(d.date)&&d.m.length,some=d.cover>0;run+=total(d);
-    h+=`<tr class="${d.m.length?'day':''} ${d.date===today?'today':''}" data-d="${d.date}"><td>${d.m.length?`<button aria-expanded="${!!o}">${o?'▾':'▸'} `:'<span class="dim">'}${date(d.date,{weekday:'short',day:'numeric',month:'short'})}${d.m.length?'</button>':'</span>'}${some&&d.cover<=.98?` <span class="dim">${share(d.cover)} gemeten</span>`:''}</td><td>${some?`<b>${nf.format(total(d))}</b>`:'–'}</td><td>${some?nf.format(run):'–'}</td><td>${d.pw??(d.date<=today?'<span class="dim">volgt</span>':'–')}</td><td>${d.pw&&d.cover>.98?pct(total(d)/d.pw-1):'–'}</td></tr>`;
+    h+=`<tr class="${d.m.length?'day':''} ${d.date===today?'today':''}" data-d="${d.date}"><td>${d.m.length?`<button aria-expanded="${!!o}">${o?'▾':'▸'} `:'<span class="dim">'}${date(d.date,{weekday:'short',day:'numeric',month:'short'})}${d.m.length?'</button>':'</span>'}${some&&d.cover<=.98?` <span class="dim">${share(d.cover)}</span>`:''}</td><td>${some?`<b>${nf.format(total(d))}</b>`:'–'}</td><td>${some?nf.format(run):'–'}</td><td>${d.pw??(d.date<=today?'<span class="dim">volgt</span>':'–')}</td><td>${d.pw&&d.cover>.98?pct(total(d)/d.pw-1):'–'}</td></tr>`;
     if(o){
       let sum=0;h+='<tr class="sub"><td class="dim">Meting</td><td class="dim">Nieuw</td><td colspan="2" class="dim">Richting</td><td class="dim">Dagstand</td></tr>';
       const ms=[];d.m.forEach((m,i)=>{sum+=m[1]+m[2];const gap=i?(m[0]-d.m[i-1][0])/3600:0,late=gap>1.5?` <span class="${gap>3?'bad':'warn'}">${nf.format(Math.round(gap*10)/10)} uur na vorige</span>`:'',other=new Date(m[0]*1000).toISOString().slice(0,10)!==d.date;
-        ms.unshift(`<tr class="sub"><td>${hm(m[0])}${other?' <span class="dim">(dag erna)</span>':''}${late}</td><td>+${m[1]+m[2]}</td><td colspan="2" class="dim">${m[1]} ${esc(s.east)}, ${m[2]} ${esc(s.west)}</td><td>${sum}</td></tr>`)});h+=ms.join('');
+        ms.unshift(`<tr class="sub"><td>${hm(m[0])}${other?' <span class="dim">(dag erna)</span>':''}${late}</td><td>+${m[1]+m[2]}</td><td colspan="2" class="dim">${m[1]} ${A} · ${m[2]} ${B}</td><td>${sum}</td></tr>`)});h+=ms.join('');
     }
     rows.unshift(h);
   }
   const pw=w.days.filter(d=>d.pw!=null),cov=w.days.reduce((a,d)=>a+d.cover,0),both=w.days.filter(d=>d.pw&&d.cover>.98),sumPw=a=>a.reduce((x,d)=>x+d.pw,0);
-  const h=`<tr class="sum"><td>Week <span class="dim">${nf.format(Math.round(cov*10)/10)} van ${w.days.length} dagen gemeten</span></td><td>${cov?nf.format(own(w)):'–'}</td><td></td><td>${pw.length?nf.format(sumPw(pw))+(pw.length<w.days.length?` <span class="dim">(${pw.length} d)</span>`:''):'<span class="dim">volgt</span>'}</td><td>${both.length?pct(both.reduce((a,d)=>a+total(d),0)/sumPw(both)-1):'–'}</td></tr>`;
+  const h=`<tr class="sum"><td>Week <span class="dim">${nf.format(Math.round(cov*10)/10)}/${w.days.length} dagen</span></td><td>${cov?nf.format(own(w)):'–'}</td><td></td><td>${pw.length?nf.format(sumPw(pw))+(pw.length<w.days.length?` <span class="dim">(${pw.length} d)</span>`:''):'<span class="dim">volgt</span>'}</td><td>${both.length?pct(both.reduce((a,d)=>a+total(d),0)/sumPw(both)-1):'–'}</td></tr>`;
   $('days').innerHTML=h+(rows.join('')||`<tr><td colspan="5" class="dim">Begint op ${date(w.from,{weekday:'long',day:'numeric',month:'long'})} om 00:00 UTC</td></tr>`);
   $('days').querySelectorAll('.day').forEach(r=>r.onclick=()=>{const d=r.dataset.d;open.has(d)?open.delete(d):open.add(d);days(s,w)});
 }
