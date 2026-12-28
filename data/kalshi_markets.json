@@ -1,7 +1,7 @@
 {
   "series_ticker": "KXYTVIEWSW",
   "monthly_series_ticker": "KXYTVIEWSHIGH",
-  "fetched_at": "2026-12-28T23:25:44Z",
+  "fetched_at": "2026-12-28T23:31:12Z",
   "artists": {
     "ariana": {
       "artist_name": "Ariana Grande",
@@ -2564,10 +2564,10 @@
               "ticker": "KXYTVIEWSHIGH-KAT27JAN-24.0M",
               "floor_strike": 24000000,
               "label": "Above 24M",
-              "yes_bid": 0.25,
+              "yes_bid": 0.22,
               "yes_ask": 0.64,
               "no_bid": 0.36,
-              "no_ask": 0.75
+              "no_ask": 0.78
             },
             {
               "ticker": "KXYTVIEWSHIGH-KAT27JAN-25.0M",
@@ -3263,8 +3263,8 @@
             "floor_strike": 7000000,
             "label": "Above 7M",
             "yes_bid": 0.0,
-            "yes_ask": 0.25,
-            "no_bid": 0.75,
+            "yes_ask": 0.2,
+            "no_bid": 0.8,
             "no_ask": 1.0
           },
           {
@@ -3299,8 +3299,8 @@
             "floor_strike": 8000000,
             "label": "Above 8M",
             "yes_bid": 0.0,
-            "yes_ask": 0.04,
-            "no_bid": 0.96,
+            "yes_ask": 0.03,
+            "no_bid": 0.97,
             "no_ask": 1.0
           }
         ]
@@ -4122,10 +4122,10 @@
           "ticker": "KXYTVIEWSW-TAT27JAN03-2.1M",
           "floor_strike": 2100000,
           "label": "Above 2.1M",
-          "yes_bid": 0.85,
+          "yes_bid": 0.86,
           "yes_ask": 0.99,
           "no_bid": 0.01,
-          "no_ask": 0.15
+          "no_ask": 0.14
         },
         {
           "ticker": "KXYTVIEWSW-TAT27JAN03-2.2M",
@@ -5423,10 +5423,10 @@
               "ticker": "KXYTVIEWSHIGH-TAY27JAN-15.0M",
               "floor_strike": 15000000,
               "label": "Above 15M",
-              "yes_bid": 0.68,
+              "yes_bid": 0.67,
               "yes_ask": 0.78,
               "no_bid": 0.22,
-              "no_ask": 0.32
+              "no_ask": 0.33
             },
             {
               "ticker": "KXYTVIEWSHIGH-TAY27JAN-15.1M",
