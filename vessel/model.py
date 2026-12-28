@@ -14,10 +14,10 @@ def project(lat, lon, gate):
     return x * math.sin(a) + y * math.cos(a), x * math.cos(a) - y * math.sin(a)
 
 
-def find_crossing(p, q, gate):
+def find_crossing(p, q, gate, max_gap=MAX_GAP_S):
     """Passage tussen twee posities (t, lat, lon), of None. Geeft (tijd, 'E'|'W')."""
     dt = q[0] - p[0]
-    if dt <= 0 or dt > MAX_GAP_S:
+    if dt <= 0 or dt > max_gap:
         return None
     s0, o0 = project(p[1], p[2], gate)
     s1, o1 = project(q[1], q[2], gate)

@@ -175,11 +175,63 @@ class Compare(unittest.TestCase):
         s["days"]["2026-12-28"] = {"E": 5, "W": 4, "cargo": 9, "tanker": 0, "cover": 0.04}
         ms = [{"from": "2026-12-28", "to": "2027-01-03", "close": "x", "strike": 8,
                "yes": 0.9, "no": None}]
-        x = u.summarize(S, s, {date(2026, 12, 29): 200}, ms, NOW)
+        x = u.summarize(S, s, {date(2026, 12, 29): 200}, {S["series"]: ms}, NOW)
         w = x["weeks"][0]
         self.assertEqual((len(x["weeks"]), len(w["days"]), w["days"][0]["E"]), (1, 7, 5))
         self.assertEqual((w["days"][1]["pw"], w["range"]["min"], w["markets"][0]["side"]),
                          (200, 200, "yes"))
+
+    def test_weak_strait_never_gets_a_range_from_own_count(self):
+        h = next(s for s in STRAITS if s["id"] == "hormuz")
+        s = fresh()
+        for i in range(14, 28):
+            s["days"][f"2026-12-{i}"] = {"E": 5, "W": 5, "cargo": 10, "tanker": 0, "cover": 1}
+        pw = {date(2026, 12, i): 5 for i in range(14, 21)}
+        x = u.summarize(h, s, pw, {}, NOW)
+        self.assertEqual(x["dev"]["n"], 7)
+        self.assertEqual([w["range"] and w["range"]["min"] for w in x["weeks"]], [35, None, None])
+
+    def test_peak_side(self):
+        ds = [{"date": f"2026-12-{21 + i}", "pw": v} for i, v in enumerate([3, 7, 1])]
+        self.assertEqual([u.peak_side(k, ds) for k in (6, 7, "2026-12-22", "2026-12-21")],
+                         ["yes", "no", "yes", "no"])
+        ds.append({"date": "2026-12-24", "pw": None})
+        self.assertEqual([u.peak_side(k, ds) for k in (6, 7, "2026-12-22", "2026-12-21")],
+                         ["yes", None, None, "no"])
+
+    def test_hormuz_before_and_after(self):
+        h = next(s for s in STRAITS if s["id"] == "hormuz")
+        dubai, fujairah = (25.4, 55.3), (25.2, 56.45)
+        p, q = (0, *dubai), (20 * 3600, *fujairah)
+        self.assertEqual(model.find_crossing(p, q, h["gate"], h["gap"] * 3600)[1], "E")
+        self.assertIsNone(model.find_crossing(p, q, h["gate"]))
+        f = lambda la, lo: {"geometry": {"coordinates": [lo, la]},
+                            "properties": {"seen": iso(NOW - 60)}}
+        self.assertTrue(u.heard_both_sides([f(*dubai), f(*fujairah)], h["gate"], NOW))
+        self.assertFalse(u.heard_both_sides([f(*dubai)], h["gate"], NOW))
+
+    def test_portwatch_busy(self):
+        full = lambda n: {s["id"]: {str(date(2026, 12, 20) - u.timedelta(days=i)): n
+                                    for i in range(40)} for s in u.LIVE}
+        busy = mock.Mock(side_effect=RuntimeError("vol"))
+        st = {"pw_first": {}}
+        with mock.patch.object(u.time, "sleep"), mock.patch.object(u, "pw_from_api", busy), \
+                mock.patch.object(u, "pw_from_csv", lambda s: full(5)):
+            self.assertEqual(u.get_portwatch(st, NOW)[1], "download")
+            self.assertEqual(busy.call_count, 4)
+            # maandag: niets nieuws te verwachten, dus één poging en dan de bewaarde cijfers
+            pw, via = u.get_portwatch(st, NOW)
+            self.assertEqual((via, busy.call_count, pw["suez"][date(2026, 12, 20)]),
+                             ("bewaard", 5, 5))
+
+    def test_first_publication_is_kept(self):
+        rows = lambda n: {s["id"]: {str(date(2026, 12, 27) - u.timedelta(days=i)): n
+                                    for i in range(40)} for s in u.LIVE}
+        st, tue = {"pw_first": {}}, NOW + 86400
+        for n in (5, 9):
+            with mock.patch.object(u, "pw_from_api", lambda s: rows(n)):
+                pw, _ = u.get_portwatch(st, tue)
+        self.assertEqual((pw["cape"][date(2026, 12, 21)], pw["cape"][date(2026, 12, 20)]), (5, 9))
 
     def test_market_prices(self):
         m = {"rules_primary": "is above 16 from Dec 21, 2026 to Dec 27, 2026, then",

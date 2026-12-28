@@ -30,11 +30,27 @@ STRAITS = [
      "gate": (25.0, 120.0, 35, 90), "box": (22.8, 117.5, 27.2, 121.9),
      "cell": 0.2, "zoom": 7,
      "east": "noord", "west": "zuid"},
+    # `weak`: te weinig ontvangst voor een betrouwbare telling. De teller loopt mee, maar
+    # de Kalshi-range volgt hier alleen uit officiële cijfers. `gap` is het langste gat in
+    # uren tussen "voor" en "na" de lijn dat nog als één passage telt.
     {"id": "suez", "name": "Suezkanaal", "pw": "chokepoint1", "series": "KXSUEZWEEKLY",
-     "why": "in het kanaal is bijna geen AIS-ontvangst"},
+     "gate": (31.2, 32.33, 180, 8), "box": (30.0, 31.6, 32.2, 33.2),
+     "cell": 0.05, "zoom": 9, "gap": 24, "east": "Rode Zee", "west": "Middellandse Zee",
+     "weak": "Alleen de noordingang bij Port Said is soms te horen. Schepen die alleen "
+             "Port Said aandoen kunnen onterecht meetellen."},
+    # De lijn loopt over het schiereiland Musandam: wie van Dubai naar Fujairah gaat,
+    # is door de zeestraat gevaren, ook als er onderweg niets te horen was.
     {"id": "hormuz", "name": "Hormuz", "pw": "chokepoint6", "series": "KXHORMUZWEEKLY",
      "peak": "KXHORMUZPEAK", "max": "KXHORMUZMAX",
-     "why": "in de zeestraat is geen AIS-ontvangst en schepen zetten hun zender vaak uit"},
+     "gate": (26.1, 56.25, 90, 75), "box": (24.0, 54.0, 27.6, 58.5),
+     "cell": 0.2, "zoom": 7, "gap": 36, "east": "Golf van Oman", "west": "Perzische Golf",
+     "weak": "In de zeestraat zelf is geen ontvangst. Een schip telt als het eerst aan de ene "
+             "en later aan de andere kant te zien is. Veel schepen varen zonder signaal of met "
+             "een valse positie, dus de telling is waarschijnlijk te laag."},
     {"id": "babelmandeb", "name": "Bab el-Mandeb", "pw": "chokepoint4",
-     "series": "KXBABELMANDEBWEEKLY", "why": "er is geen AIS-ontvangst"},
+     "series": "KXBABELMANDEBWEEKLY",
+     "gate": (12.65, 43.35, 150, 25), "box": (11.5, 42.3, 14.5, 45.0),
+     "cell": 0.1, "zoom": 8, "gap": 24, "east": "Golf van Aden", "west": "Rode Zee",
+     "weak": "In de Rode Zee en de Golf van Aden is geen ontvangst. De telling begint vanzelf "
+             "als daar een ontvanger bijkomt."},
 ]

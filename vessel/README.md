@@ -14,7 +14,9 @@ cijfers van IMF PortWatch, waarop Kalshi afrekent. Er zit bewust geen voorspelli
 
 De workflow heeft geen eigen schema: cron-job.org start hem, zoals bij de andere workflows.
 
-Suez, Hormuz en Bab el-Mandeb worden niet live geteld: daar is te weinig AIS-ontvangst.
+Suez, Hormuz en Bab el-Mandeb (`weak` in `straits.py`) hebben te weinig AIS-ontvangst. Daar telt een
+schip als het eerst voor en later achter de lijn te zien is; de range volgt er alleen uit PortWatch.
+Is PortWatch te druk, dan gebruikt de teller de download van dezelfde dataset of de laatst bekende cijfers.
 
 Optionele secrets: `OPENWATERS_TOKEN` (gratis, hogere limieten) en `VESSEL_USER_AGENT`
 (Open Waters vraagt om een app-naam met contactadres). De openbare bestanden bevatten geen
