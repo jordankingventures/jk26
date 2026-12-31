@@ -9,6 +9,9 @@ cijfers van IMF PortWatch, waarop Kalshi afrekent. Er zit bewust geen voorspelli
 - `map.json`: aantallen schepen per kaartvak, laatste 72 uur
 - `data.json`: wat de pagina toont; `state.json`: geheugen van de teller. Niet verwijderen,
   want daarin staan de tellingen.
+- `history/`: groeit alleen aan, om later te vergelijken met PortWatch. `passages-*`: per doorvaart
+  type, lengte (m), diepgang (m), snelheid (knopen) en wel of geen IMO-nummer. `measurements-*`: ontvangst
+  per meting. `portwatch.csv`: officiële aantallen per soort; een revisie is een extra regel.
 - Workflow: `.github/workflows/vessel_traffic.yml`, elk uur. Valt er een run uit, dan haalt
   de volgende tot 3 uur terug in.
 

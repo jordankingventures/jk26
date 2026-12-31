@@ -83,6 +83,61 @@ def day_start(d):
     return datetime(d.year, d.month, d.day, tzinfo=timezone.utc).timestamp()
 
 
+# --- geschiedenis, om later te zien welke schepen PortWatch anders telt ---------
+
+HISTORY = HERE / "history"
+PASSAGE = ["strait", "date", "hour", "direction", "type", "length", "draught", "speed", "imo"]
+MEASUREMENT = ["strait", "time", "ships", "moving", "tracks", "new", "error"]
+KINDS = ["n_container", "n_dry_bulk", "n_general_cargo", "n_roro", "n_tanker"]
+PUBLISHED = ["strait", "date", "fetched", "n_total", *KINDS]
+
+
+def bucket(x, edges):
+    """Klasse als '100-150'; leeg als het schip niets of nul opgeeft."""
+    if not x or x < 0:
+        return ""
+    lo = max((e for e in edges if e <= x), default=0)
+    hi = min((e for e in edges if e > x), default=None)
+    return f"{lo}-{hi}" if hi else f"{lo}+"
+
+
+def passage(sid, t, direction, p, doc=None):
+    """Eén anonieme regel per doorvaart: klassen en het uur, geen naam, nummer of positie."""
+    speed = ""
+    if doc:
+        q = doc["properties"]
+        near = [(abs(epoch(a) - t), v) for a, v in zip(q["times"], q.get("sog") or [])
+                if v is not None]
+        speed = round(min(near)[1]) if near else ""
+    at = datetime.fromtimestamp(t, timezone.utc)
+    return [sid, str(at.date()), at.hour, direction, p.get("type"),
+            bucket(p.get("length"), (50, 100, 150, 200, 250, 300)),
+            bucket(p.get("draught"), (4, 6, 8, 10, 12, 15)), speed, int(bool(p.get("imo")))]
+
+
+def append_csv(name, header, rows):
+    if not rows:
+        return
+    HISTORY.mkdir(exist_ok=True)
+    path = HISTORY / name
+    new = not path.exists()
+    with path.open("a", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerows(([header] if new else []) + rows)
+
+
+def save_published(kinds, now):
+    """Officiële cijfers per soort. Een revisie komt er als extra regel bij."""
+    path, last = HISTORY / "portwatch.csv", {}
+    if path.exists():
+        with path.open(newline="") as f:
+            last = {(r[0], r[1]): r[3:] for r in list(csv.reader(f))[1:]}
+    stamp = datetime.fromtimestamp(now, timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
+    append_csv(path.name, PUBLISHED, [
+        [sid, d, stamp, *v] for sid, r in kinds.items() for d, v in sorted(r.items())
+        if d >= PW_FIRST and last.get((sid, d)) != [str(x) for x in v]])
+
+
 def commercial(t):
     """AIS-typen 70-79 (vracht) en 80-89 (tanker): het dichtst bij wat PortWatch telt."""
     return t is not None and 70 <= t <= 89
@@ -184,7 +239,7 @@ def heard_both_sides(feats, gate, now):
     return len(sides) == 2
 
 
-def measure(s, state, now, deadline, frames):
+def measure(s, state, now, deadline, frames, passages=None):
     """Meet één zeestraat. Geeft een logregel; 'err' betekent: telt niet als dekking."""
     log = {"ships": 0, "moving": 0, "tracks": 0, "new": 0}
     feats = area(s["box"])
@@ -204,6 +259,7 @@ def measure(s, state, now, deadline, frames):
         return log
     frames.append([round(now), map_frame(s, feats.values(), now)])
     failed, hour = 0, int(now // H)
+    props = {int(f["id"]): f["properties"] for f in feats.values()}
     for mmsi, key, typ, side in to_check(state["sides"], feats.values(), s["gate"], now):
         if any(x[0] == key and now - x[1] < DEDUPE for x in state["seen"]):
             state["sides"][key] = [side, hour]
@@ -221,6 +277,8 @@ def measure(s, state, now, deadline, frames):
             for t, direction in crossings_in(doc, s["gate"], gap)[-1:]:
                 state["seen"].append([key, round(t), direction, "T" if typ >= 80 else "C"])
                 log["new"] += 1
+                if passages is not None:
+                    passages.append(passage(s["id"], t, direction, props[mmsi], doc))
             state["sides"][key] = [side, hour]
         except urllib.error.HTTPError as e:
             failed += e.code != 404
@@ -292,14 +350,14 @@ def pw_from_api(since):
     ids = ",".join(f"'{p}'" for p in names)
     while True:
         d = fetch(PW, {"where": f"portid in ({ids}) AND date >= '{since}'",
-                       "outFields": "portid,date,n_total", "orderByFields": "date,portid",
+                       "outFields": ",".join(["portid", "date", "n_total", *KINDS]), "orderByFields": "date,portid",
                        "resultOffset": off, "resultRecordCount": 1000, "f": "json"})
         if "features" not in d:  # drukte komt terug als gewoon antwoord met een foutmelding
             raise RuntimeError(f"PortWatch: {d.get('error', 'onverwacht antwoord')}")
         for f in d["features"]:
             a = f["attributes"]
             if a["n_total"] is not None:
-                rows[names[a["portid"]]][a["date"][:10]] = a["n_total"]
+                rows[names[a["portid"]]][a["date"][:10]] = [a["n_total"], *(a[k] for k in KINDS)]
         off += len(d["features"])
         if not d.get("exceededTransferLimit") or not d["features"]:
             return rows
@@ -314,12 +372,13 @@ def pw_from_csv(since):
         for x in csv.DictReader(io.TextIOWrapper(r, "utf-8-sig")):
             d = x["date"][:10].replace("/", "-")
             if x["portid"] in names and d >= since and x["n_total"]:
-                rows[names[x["portid"]]][d] = int(x["n_total"])
+                rows[names[x["portid"]]][d] = [int(x["n_total"]),
+                                                   *(int(x[k] or 0) for k in KINDS)]
     return rows
 
 
 def get_portwatch(state, now):
-    """({zeestraat: {date: totaal}}, bron), met voor afgerekende dagen de eerste publicatie.
+    """({zeestraat: {date: totaal}}, bron, nieuw opgehaalde rijen per soort), met voor afgerekende dagen de eerste publicatie.
 
     PortWatch zit vaak vol. Zonder antwoord gelden de laatst bekende cijfers, zodat de
     pagina toch ververst. Vanaf dinsdag hoort de vorige week er te zijn: dan volhouden.
@@ -355,7 +414,7 @@ def get_portwatch(state, now):
             raise error
         rows, via = {}, "bewaard"
     for sid, r in rows.items():
-        merged = {**known.get(sid, {}), **r}
+        merged = {**known.get(sid, {}), **{d: v[0] for d, v in r.items()}}
         known[sid] = {d: v for d, v in sorted(merged.items()) if d >= since}
     out = {}
     for sid, r in known.items():
@@ -364,7 +423,7 @@ def get_portwatch(state, now):
             if d >= PW_FIRST:
                 first.setdefault(d, v)
         out[sid] = {date.fromisoformat(d): first.get(d, v) for d, v in r.items()}
-    return out, via
+    return out, via, rows
 
 
 MONTHS = r"(\w{3} \d+, \d{4})"
@@ -520,14 +579,23 @@ def main():
 
     for s in LIVE:
         x, fr = state["straits"][s["id"]], frames.setdefault(s["id"], [])
-        log, err = attempt(measure, s, x, time.time(), now + BUDGET, fr)
+        passages = []
+        log, err = attempt(measure, s, x, time.time(), now + BUDGET, fr, passages)
         entry["ais"][s["id"]] = log or {"err": err}
         frames[s["id"]] = [f for f in fr if f[0] > now - KEEP_MAP]
         roll_up(x, time.time(), 96 if s.get("weak") else 48)
+        month, e = datetime.fromtimestamp(now, timezone.utc).strftime("%Y-%m"), log or {}
+        attempt(append_csv, f"passages-{month}.csv", PASSAGE, passages)
+        attempt(append_csv, f"measurements-{month}.csv", MEASUREMENT, [[
+            s["id"], datetime.fromtimestamp(now, timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
+            *(e.get(k, "") for k in ("ships", "moving", "tracks", "new")),
+            err or e.get("err", "")]])
         print(s["id"], entry["ais"][s["id"]], flush=True)
     end = time.time()
     got, err = attempt(get_portwatch, state, end)
-    pw, via = got or (None, None)
+    pw, via, kinds = got or (None, None, None)
+    if kinds:
+        attempt(save_published, kinds, end)
     entry["pw"] = {"err": err} if err else {"last": str(min(max(v) for v in pw.values())),
                                             "via": via}
     markets, err = attempt(get_markets)

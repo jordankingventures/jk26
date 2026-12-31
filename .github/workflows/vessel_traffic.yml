@@ -1,7 +1,7 @@
 name: Vessel Traffic
 
 # Staat los van de YouTube-teller: draait alleen vessel/update.py en commit alleen
-# vessel/state.json, vessel/data.json en vessel/map.json.
+# vessel/state.json, vessel/data.json, vessel/map.json en vessel/history/.
 on:
   # Alleen handmatig/via API te starten: cron-job.org start deze workflow elk uur.
   # Een overgeslagen run is geen probleem: het script haalt tot 3 uur terug in.
@@ -36,7 +36,7 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add vessel/state.json vessel/data.json vessel/map.json
+          git add vessel/state.json vessel/data.json vessel/map.json vessel/history
           if git diff --staged --quiet; then
             echo "Geen wijzigingen om te committen"
             exit 0

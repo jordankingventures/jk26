@@ -1,5 +1,6 @@
 """cd vessel && python3 -m unittest"""
 import math
+import tempfile
 import unittest
 from datetime import date, datetime, timezone
 from unittest import mock
@@ -211,7 +212,7 @@ class Compare(unittest.TestCase):
         self.assertFalse(u.heard_both_sides([f(*dubai)], h["gate"], NOW))
 
     def test_portwatch_busy(self):
-        full = lambda n: {s["id"]: {str(date(2026, 12, 20) - u.timedelta(days=i)): n
+        full = lambda n: {s["id"]: {str(date(2026, 12, 20) - u.timedelta(days=i)): [n] * 6
                                     for i in range(40)} for s in u.LIVE}
         busy = mock.Mock(side_effect=RuntimeError("vol"))
         st = {"pw_first": {}}
@@ -220,18 +221,32 @@ class Compare(unittest.TestCase):
             self.assertEqual(u.get_portwatch(st, NOW)[1], "download")
             self.assertEqual(busy.call_count, 4)
             # maandag: niets nieuws te verwachten, dus één poging en dan de bewaarde cijfers
-            pw, via = u.get_portwatch(st, NOW)
+            pw, via, _ = u.get_portwatch(st, NOW)
             self.assertEqual((via, busy.call_count, pw["suez"][date(2026, 12, 20)]),
                              ("bewaard", 5, 5))
 
     def test_first_publication_is_kept(self):
-        rows = lambda n: {s["id"]: {str(date(2026, 12, 27) - u.timedelta(days=i)): n
+        rows = lambda n: {s["id"]: {str(date(2026, 12, 27) - u.timedelta(days=i)): [n] * 6
                                     for i in range(40)} for s in u.LIVE}
         st, tue = {"pw_first": {}}, NOW + 86400
         for n in (5, 9):
             with mock.patch.object(u, "pw_from_api", lambda s: rows(n)):
-                pw, _ = u.get_portwatch(st, tue)
+                pw, *_ = u.get_portwatch(st, tue)
         self.assertEqual((pw["cape"][date(2026, 12, 21)], pw["cape"][date(2026, 12, 20)]), (5, 9))
+
+    def test_history(self):
+        doc = {"properties": {"times": [iso(NOW - 600), iso(NOW)], "sog": [11.6, 3]}}
+        p = {"type": 70, "length": 150, "draught": 0, "name": "GEHEIM", "mmsi": 123456789}
+        row = u.passage("cape", NOW - 500, "E", p, doc)
+        self.assertEqual(row[3:], ["E", 70, "150-200", "", 12, 0])
+        self.assertEqual((u.bucket(340, (50, 300)), u.bucket(20, (50, 300))), ("300+", "0-50"))
+        self.assertNotIn("GEHEIM", str(row))
+        self.assertNotIn("123456789", str(row))
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(u, "HISTORY", u.Path(d)):
+            for n in (5, 5, 6):  # tweede keer ongewijzigd, derde keer een revisie
+                u.save_published({"cape": {"2026-12-28": [n] * 6, "2026-12-01": [n] * 6}}, NOW)
+            lines = (u.Path(d) / "portwatch.csv").read_text().splitlines()
+        self.assertEqual([x.split(",")[3] for x in lines], ["n_total", "5", "6"])
 
     def test_market_prices(self):
         m = {"rules_primary": "is above 16 from Dec 21, 2026 to Dec 27, 2026, then",
