@@ -88,10 +88,22 @@ def _pt_day(slot):
     return (slot - PT_OFFSET - timedelta(minutes=1)).date()
 
 
-def rolling_blocks(log, now=None, days=14):
+def special_days(data_file):
+    """Feestdagen ("special_days" in analysis_data.json) als set van dates: afwijkend
+    kijkpatroon, dus niet bruikbaar als voorbeeld voor een gewone dag."""
+    try:
+        with open(os.path.join(os.path.dirname(data_file), "analysis_data.json")) as f:
+            return {datetime.strptime(d, "%Y-%m-%d").date() for d in json.load(f).get("special_days", {})}
+    except (OSError, ValueError):
+        return set()
+
+
+def rolling_blocks(log, now=None, days=14, special=frozenset()):
     """[[eindtijd blok (unix-minuten), werkelijk, verwacht, laag, hoog, laag7, hoog7], ...] (None
     waar onbekend) voor de laatste `days` dagen (00:00-00:00 UTC-10), inclusief de nog komende
     blokken van vandaag (alleen een verwachting). laag/hoog = de normale spreiding
+    Feestdagen (`special`) tellen nergens als voorbeeld mee: in plaats daarvan wordt
+    verder teruggekeken tot de vorige gewone dag(en). laag/hoog = de normale spreiding
     van DEZELFDE weekdag: het laagste en hoogste aandeel van dit blok in de dag
     over de afgelopen 4 weken, x het verwachte dagtotaal. laag7/hoog7 = de 2e en
     6e van de 7 dagen ervoor (alle weekdagen), meegeschaald met de verwachting."""
@@ -113,11 +125,20 @@ def rolling_blocks(log, now=None, days=14):
         per_day.setdefault(_pt_day(t), []).append(v)
     day_total = {d: sum(v) for d, v in per_day.items() if len(v) == 12}
 
+    def previous_days(day, n=7, reach=21):
+        """De laatste `n` gewone dagen voor `day` (feestdagen overgeslagen)."""
+        found = (day - timedelta(days=i) for i in range(1, reach + 1))
+        return [d for d in found if d not in special][:n]
+
+    def same_weekdays(day):
+        """Dezelfde weekdag in de weken ervoor, zonder feestdagen (kandidaten, nieuwste eerst)."""
+        found = (day - timedelta(days=7 * w) for w in range(1, 9))
+        return [d for d in found if d not in special]
+
     def weekday_factor(day):
         ratios = []
-        for w in range(1, 5):
-            d = day - timedelta(days=7 * w)
-            base = [day_total[x] for x in (d - timedelta(days=i) for i in range(1, 8)) if x in day_total]
+        for d in same_weekdays(day)[:4]:
+            base = [day_total[x] for x in previous_days(d) if x in day_total]
             if d in day_total and len(base) >= 5:
                 ratios.append(day_total[d] / statistics.median(base))
         return statistics.median(ratios) if len(ratios) >= 2 else 1.0
@@ -125,7 +146,7 @@ def rolling_blocks(log, now=None, days=14):
     def expected(t):
         day = _pt_day(t)
         # voor de hele dag dezelfde 7 voorgaande dagen (ook voor blokken die nog komen)
-        hist = [blocks.get(t - timedelta(days=i)) for i in range(1, 8)]
+        hist = [blocks.get(t - timedelta(days=(day - d).days)) for d in previous_days(day)]
         hist = sorted(x for x in hist if x is not None)
         if len(hist) < 5:
             return None
@@ -138,11 +159,12 @@ def rolling_blocks(log, now=None, days=14):
         shares, lows, highs = [], [], []
         for j in range(12):
             vals = []
-            for w in range(1, 5):
-                d = day - timedelta(days=7 * w)
+            for d in same_weekdays(day):
                 t = datetime(d.year, d.month, d.day, FIRST_SLOT, tzinfo=timezone.utc) + SLOT * j
                 if t in blocks and day_total.get(d):
                     vals.append(blocks[t] / day_total[d])
+                if len(vals) == 4:
+                    break
             if len(vals) < 3:
                 return None
             shares.append(statistics.median(vals))
@@ -197,7 +219,7 @@ def write_status(data_file, log):
     minutes.sort()
     with open(status_path(data_file), "w") as f:
         try:
-            roll = rolling_blocks(log, now)
+            roll = rolling_blocks(log, now, special=special_days(data_file))
         except Exception as exc:  # de meting zelf mag hier nooit op stuklopen
             print(f"rollende verwachting overgeslagen: {exc}")
             roll = []
