@@ -249,12 +249,12 @@ def measure(s, state, now, deadline, frames, passages=None):
         and (f["properties"].get("sog") or 0) > 3
         and now - epoch(f["properties"]["seen"]) < 1800)
     usual = [r[1] for r in state["runs"] if len(r) > 2]
-    if s.get("weak"):
-        if not heard_both_sides(feats.values(), s["gate"], now):
-            to_check(state["sides"], feats.values(), s["gate"], now)
-            log["err"] = NO_RECEPTION
-            return log
-    elif fresh < 2 or (len(usual) >= 12 and fresh < 0.4 * st.median(usual)):
+    if not heard_both_sides(feats.values(), s["gate"], now):
+        # Zonder schepen voor en na de lijn valt er niets te tellen: geen dekking.
+        to_check(state["sides"], feats.values(), s["gate"], now)
+        log["err"] = NO_RECEPTION
+        return log
+    if not s.get("weak") and (fresh < 2 or (len(usual) >= 12 and fresh < 0.4 * st.median(usual))):
         log["err"] = "veel minder schepen in beeld dan normaal"
         return log
     frames.append([round(now), map_frame(s, feats.values(), now)])
@@ -317,6 +317,7 @@ def roll_up(state, now, keep=48):
     runs = [r[0] for r in state["runs"]]
     moving = {r[0]: r[1] for r in state["runs"]}
     if runs:
+        state["last"] = runs[-1]
         d = max(utc_day(now - 3 * 86400), utc_day(runs[0] - REACH))
         while d <= utc_day(now):
             a = day_start(d)
@@ -543,7 +544,7 @@ def summarize(s, state, pw, prices, now):
                           for k, title in (("peak", "Hoogste dagwaarde"), ("max", "Drukste dag"))
                           if s.get(k)]})
     return {**{k: s[k] for k in ("id", "name", "east", "west", "gate", "box", "cell", "zoom")},
-            "weak": s.get("weak"), "line": model.gate_ends(s["gate"]), "dev": dev, "weeks": weeks}
+            "weak": s.get("weak"), "last": state.get("last"), "line": model.gate_ends(s["gate"]), "dev": dev, "weeks": weeks}
 
 
 def load(path, default):

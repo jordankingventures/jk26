@@ -86,10 +86,12 @@ const cur=()=>S.straits.find(s=>s.id===sid);
 function render(){
   if(!cur())sid=S.straits[0].id;
   const s=cur(),last=S.log.at(-1);
-  $('status').innerHTML=last?`Laatste meting ${age(last.t)}${now()-last.t>3*3600?' <b class="bad">verouderd</b>':''}${last.ais[s.id]?.err?` <b class="bad" title="${esc(last.ais[s.id].err)}">${s.weak?'geen bruikbare ontvangst':'meting hier mislukt'}</b>`:''}`:'Nog geen meting';
+  $('status').innerHTML=last?`Laatste meting ${age(last.t)}${now()-last.t>3*3600?' <b class="bad">verouderd</b>':''}${last.ais[s.id]?.err?` <b class="bad" title="${esc(last.ais[s.id].err)}">geen bruikbare ontvangst</b>`:''}`:'Nog geen meting';
   $('straits').innerHTML=S.straits.map(x=>`<button class="tab ${x.id===sid?'active':''} ${x.weak?'off':''}" aria-pressed="${x.id===sid}" data-i="${esc(x.id)}" ${x.weak?'title="Telling onbetrouwbaar"':''}>${x.weak?'⚠ ':''}${esc(x.name)}</button>`).join('');
   $('straits').querySelectorAll('button').forEach(b=>b.onclick=()=>{sid=b.dataset.i;history.replaceState(null,'','#'+sid);open=null;frame=null;stop();render()});
-  $('main').hidden=false;$('none').hidden=!s.weak;
+  const stil=!s.weak&&now()-(s.last||0)>3*3600;
+  $('main').hidden=false;$('none').hidden=!s.weak&&!stil;
+  if(stil)$('none').innerHTML=`<b class="warn">⚠ Live telling ligt stil${s.last?` sinds ${dhm(s.last)} UTC`:''}.</b> De gratis AIS-bron ontvangt hier geen of te weinig schepen. PortWatch en Kalshi worden nog wel ververst.`;
   if(s.weak)$('none').innerHTML=`<b class="warn">⚠ Telling onbetrouwbaar.</b> ${esc(s.weak)} De range hieronder gebruikt alleen officiële PortWatch-cijfers.`;
   weeks(s);drawMap(s);
 }

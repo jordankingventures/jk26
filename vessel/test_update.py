@@ -49,7 +49,7 @@ def run(state, ships, now, crossing_at=None):
         return u.measure(S, state, now, float("inf"), [])
 
 
-BACKGROUND = [ship(i, 20, 308) for i in range(10, 20)]
+BACKGROUND = [ship(i, 20, 308) for i in range(10, 20)] + [ship(20, -20, 128)]
 
 
 class Geometry(unittest.TestCase):
@@ -199,6 +199,14 @@ class Compare(unittest.TestCase):
         ds.append({"date": "2026-12-24", "pw": None})
         self.assertEqual([u.peak_side(k, ds) for k in (6, 7, "2026-12-22", "2026-12-21")],
                          ["yes", None, None, "no"])
+
+    def test_one_sided_reception_is_no_coverage(self):
+        s = fresh()
+        one_side = [x for x in BACKGROUND if x["id"] != 20]
+        self.assertEqual(run(s, one_side, NOW)["err"], u.NO_RECEPTION)
+        self.assertEqual(s["runs"], [])
+        u.roll_up(s, NOW)
+        self.assertEqual(s["days"], {})
 
     def test_hormuz_before_and_after(self):
         h = next(s for s in STRAITS if s["id"] == "hormuz")
